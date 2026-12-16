@@ -1,0 +1,50 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="Privacy" description="Privacy policy for www.limnium.org, operated by Ribose Inc.">
+  <section class="mx-auto max-w-6xl px-5 pb-6 pt-16 sm:px-8">
+    <h1 class="text-3xl font-semibold sm:text-4xl">Privacy policy</h1>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+      This site is an informational publication for Limnium, operated by Ribose Inc. It is served as static files and
+      collects no personal data.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <h2 class="text-xl font-semibold">Information on this site</h2>
+    <div class="mt-4 max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-soft">
+      <p>www.limnium.org uses no analytics trackers, advertising cookies, or user accounts.</p>
+      <p>
+        The theme toggle stores your light or dark display preference in your browser’s
+        <code class="font-mono text-[0.85em]">localStorage</code> under the key
+        <code class="font-mono text-[0.85em]">limnium-theme</code>. This value remains on your device and is never
+        transmitted to any server.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <h2 class="text-xl font-semibold">Hosting and server logs</h2>
+    <div class="mt-4 max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-soft">
+      <p>
+        This site is hosted on GitHub Pages. Standard HTTP request metadata such as IP address, user agent, and
+        requested path may be processed by GitHub as part of serving static pages.
+      </p>
+      <p>
+        Links to external sites, including www.ribose.com and github.com, are governed by the privacy policies of
+        those respective services.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-8 pb-16 sm:px-8">
+    <h2 class="text-xl font-semibold">Contact</h2>
+    <div class="mt-4 max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-soft">
+      <p>
+        Questions about this privacy policy may be directed to
+        <a class="text-accent underline underline-offset-4 hover:text-ink" href="https://www.ribose.com" rel="noopener">Ribose</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

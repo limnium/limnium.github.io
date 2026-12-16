@@ -1,0 +1,5 @@
+id: limnium
+name: Limnium
+base: https://www.limnium.org
+contentDir: src/content/news
+outDir: dist/news-data
