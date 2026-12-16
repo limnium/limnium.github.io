@@ -1,0 +1,118 @@
+---
+import { NAV, SITE } from '~/data/site'
+const path = Astro.url.pathname
+const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`)
+const isActive = (href: string) => norm(path) === norm(href)
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-lake-950/85 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <a href="/" class="flex flex-none items-center gap-2.5" aria-label="Limnium home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="text-accent">
+        <path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3.5-1.6 4-1.2" />
+        <path d="M3 19c2.5-2 4.5-2 7 0s4.5 2 7 0 3.5-1.6 4-1.2" />
+        <path d="M12 4v7M8.5 7.5 12 4l3.5 3.5" />
+      </svg>
+      <span class="text-lg font-semibold tracking-tight">Limnium</span>
+    </a>
+
+    <nav class="hidden items-center md:flex" aria-label="Site">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'px-3 text-sm transition-colors',
+              isActive(item.href) ? 'font-medium text-ink' : 'text-muted hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2.5">
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle color theme"
+        title="Toggle color theme"
+        aria-pressed="false"
+        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-lake-800 text-muted transition-colors hover:border-line-strong hover:text-ink"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <a
+        href={SITE.github}
+        class="hidden rounded-lg border border-line bg-lake-800 px-3 py-1.5 text-xs text-soft transition-colors hover:border-line-strong hover:text-ink sm:inline-block"
+      >
+        GitHub
+      </a>
+
+      <details class="relative md:hidden">
+        <summary
+          class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-lake-800 text-muted"
+          aria-label="Menu"
+        >
+          <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+            <path d="M0 1h16M0 5h16M0 9h16" stroke="currentColor" stroke-width="1.5"></path>
+          </svg>
+        </summary>
+        <nav
+          class="absolute right-0 top-11 z-50 flex w-64 flex-col rounded-xl border border-line bg-lake-800 p-4 shadow-xl"
+          aria-label="Site menu"
+        >
+          {
+            NAV.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'border-b border-line px-2 py-2.5 text-sm last:border-b-0',
+                  isActive(item.href) ? 'font-medium text-accent' : 'text-muted',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a href={SITE.github} class="mt-2 px-2 py-2.5 text-sm text-muted">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('theme-toggle')
+    if (!btn) return
+    const syncAria = () => {
+      const light = document.documentElement.classList.contains('light')
+      btn.setAttribute('aria-pressed', String(light))
+    }
+    syncAria()
+    btn.addEventListener('click', () => {
+      const nextLight = !document.documentElement.classList.contains('light')
+      document.documentElement.classList.toggle('light', nextLight)
+      try {
+        localStorage.setItem('limnium-theme', nextLight ? 'light' : 'dark')
+      } catch {}
+      syncAria()
+    })
+    const mq = window.matchMedia('(prefers-color-scheme: light)')
+    mq.addEventListener('change', (e) => {
+      try {
+        if (!localStorage.getItem('limnium-theme')) {
+          document.documentElement.classList.toggle('light', e.matches)
+          syncAria()
+        }
+      } catch {}
+    })
+  })()
+</script>

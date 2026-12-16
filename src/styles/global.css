@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-lake-950: #070d1a;
+  --color-lake-900: #0b1427;
+  --color-lake-800: #111b30;
+  --color-lake-700: #182643;
+  --color-line: #1e2c47;
+  --color-line-strong: #2c3f62;
+  --color-ink: #f4f7fb;
+  --color-soft: #c5d0e1;
+  --color-muted: #8a9bb6;
+  --color-faint: #5e708d;
+  --color-accent: #22d3ee;
+  --color-accent-2: #3b82f6;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-lake-950);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1100px 520px at 80% -10%, rgba(34, 211, 238, 0.1), transparent 60%),
+    radial-gradient(900px 480px at 10% 0%, rgba(59, 130, 246, 0.12), transparent 55%),
+    var(--color-lake-950);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.3);
+}
+
+/* Light theme: overrides the palette variables; pages keep their classes. */
+html.light {
+  color-scheme: light;
+  --color-lake-950: #f6f9ff;
+  --color-lake-900: #eef3fc;
+  --color-lake-800: #ffffff;
+  --color-lake-700: #e2e9f6;
+  --color-line: #d3dcec;
+  --color-line-strong: #b7c4db;
+  --color-ink: #0b1226;
+  --color-soft: #33415c;
+  --color-muted: #5a6883;
+  --color-faint: #7c89a3;
+  --color-accent: #0e7490;
+  --color-accent-2: #1d4ed8;
+}
+
+html.light body {
+  background:
+    radial-gradient(1100px 520px at 80% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+    radial-gradient(900px 480px at 10% 0%, rgba(59, 130, 246, 0.08), transparent 55%),
+    var(--color-lake-950);
+}
+
+html.light ::selection {
+  background: rgba(34, 211, 238, 0.25);
+}
