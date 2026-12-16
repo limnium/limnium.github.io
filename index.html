@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limnium — calm, deep backup</title>
+  <meta name="description" content="Limnium is backup and multi-tier access without compromises: Time-Machine-class incrementals, sub-file deduplication, verified integrity with parity repair, client-side encryption, and random-access restore from any snapshot, on any tier.">
+  <meta name="theme-color" content="#080f1e">
+  <link rel="canonical" href="https://www.limnium.org/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:title" content="Limnium — calm, deep backup">
+  <meta property="og:description" content="Time-Machine-class incrementals, sub-file dedup, verified integrity with parity repair, client-side encryption, and random-access restore from any snapshot, on any tier.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.limnium.org/">
+  <meta property="og:image" content="https://www.limnium.org/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Limnium">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Limnium — calm, deep backup">
+  <meta name="twitter:description" content="Backup and multi-tier access without compromises — sub-file dedup, verified integrity, client-side encryption, random-access restore.">
+  <meta name="twitter:image" content="https://www.limnium.org/og.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Limnium",
+      "description": "Backup and multi-tier access system with sub-file deduplication, Merkle-verified integrity, client-side encryption, and random-access restore.",
+      "url": "https://www.limnium.org/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  </script>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8 13 3.8v4c0 3.1-2.1 5.4-5 6.5-2.9-1.1-5-3.4-5-6.5v-4L8 1.8Z"/><path d="m5.8 7.9 1.5 1.5 3-3.2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 16 16"><path d="m8 2 6 3-6 3-6-3 6-3Z"/><path d="m2 7.8 6 3 6-3"/><path d="m2 10.8 6 3 6-3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1.4"/><path d="M5.4 7.2V5.4a2.6 2.6 0 0 1 5.2 0v1.8"/><circle cx="8" cy="10.3" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-tiers" viewBox="0 0 16 16"><ellipse cx="8" cy="3.8" rx="5.2" ry="1.9"/><path d="M2.8 3.8v4c0 1 2.3 1.9 5.2 1.9s5.2-.9 5.2-1.9v-4"/><path d="M2.8 7.8v4c0 1 2.3 1.9 5.2 1.9s5.2-.9 5.2-1.9v-4"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 16 16"><path d="M8 2.4v7.2"/><path d="m5 6.8 3 3 3-3"/><path d="M2.8 10.2v2.4h10.4v-2.4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.7 1.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.2 8.4 3.3 3.1 6.3-6.9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10"/><path d="m9 4 4 4-4 4"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.4" y="5.4" width="7.8" height="7.8" rx="1.4"/><path d="M10.6 5.4V4.2a1.4 1.4 0 0 0-1.4-1.4H4.2a1.4 1.4 0 0 0-1.4 1.4v5a1.4 1.4 0 0 0 1.4 1.4h1.2"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Limnium home">
+        <span class="brand-tile" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.9 9.6a5.1 5.1 0 0 1 10.2 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round"/>
+            <path d="M4.6 9.6a3.4 3.4 0 0 1 6.8 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round" opacity=".82"/>
+            <path d="M6.3 9.6a1.7 1.7 0 0 1 3.4 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round" opacity=".64"/>
+          </svg>
+        </span>
+        <span class="brand-text">Limnium</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <svg class="icon"><use href="#i-menu"/></svg>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#status">Status</a>
+        <a class="nav-github" href="https://github.com/limnium/limnium" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg> GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Local-first backup &amp; multi-tier access</p>
+          <h1 id="hero-title">Backup that <br><span class="grad-text">goes deeper.</span></h1>
+          <p class="hero-lede">
+            <strong>Limnium</strong> — “the place of the lake” — is a backup and
+            multi-tier access system without the compromises of Time Machine,
+            CCC, or cloud-backup tools. Sub-file deduplication, verified
+            integrity, client-side encryption, and restore that fetches only
+            the bytes it needs.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart">Get started <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-secondary" href="https://github.com/limnium/limnium" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-github"/></svg> View on GitHub
+            </a>
+          </div>
+          <ul class="hero-chips" aria-label="Highlights">
+            <li><svg class="icon"><use href="#i-check"/></svg> BLAKE3 verified</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Client-side encrypted</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> NVMe → cold tiers</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Pure Rust</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="app-shot">
+            <div class="app-titlebar">
+              <span class="traffic"><i></i><i></i><i></i></span>
+              <span class="app-title">Limnium — Overview</span>
+              <span class="app-title-spacer"></span>
+            </div>
+            <div class="app-body">
+              <aside class="mini-sidebar">
+                <div class="mini-nav active"><span class="mini-nav-icon"></span>Overview</div>
+                <div class="mini-nav"><span class="mini-nav-icon"></span>Timeline</div>
+                <div class="mini-nav"><span class="mini-nav-icon"></span>Explore</div>
+                <div class="mini-nav"><span class="mini-nav-icon"></span>Restore</div>
+                <div class="mini-nav"><span class="mini-nav-icon"></span>Review</div>
+                <div class="mini-nav"><span class="mini-nav-icon"></span>Costs</div>
+                <div class="mini-vault-card">
+                  <span class="mini-vault-name">lake.vault</span>
+                  <span class="mini-vault-state"><i></i> Protected · local vault</span>
+                </div>
+              </aside>
+              <div class="mini-main">
+                <div class="mini-head">
+                  <div>
+                    <strong>Overview</strong>
+                    <span>Protection at a glance</span>
+                  </div>
+                  <span class="mini-pill"><i></i> Live</span>
+                </div>
+                <div class="mini-hero">
+                  <svg class="mini-ripples" viewBox="0 0 220 220" fill="none">
+                    <circle cx="136" cy="110" r="18" stroke="#22d3ee" stroke-opacity=".30"/>
+                    <circle cx="136" cy="110" r="36" stroke="#22d3ee" stroke-opacity=".24"/>
+                    <circle cx="136" cy="110" r="56" stroke="#22d3ee" stroke-opacity=".19"/>
+                    <circle cx="136" cy="110" r="78" stroke="#22d3ee" stroke-opacity=".14"/>
+                    <circle cx="136" cy="110" r="102" stroke="#22d3ee" stroke-opacity=".09"/>
+                  </svg>
+                  <div class="mini-eyebrow"><svg class="icon"><use href="#i-shield"/></svg> VAULT PROTECTION <span class="mini-status"><i></i> Protected</span></div>
+                  <div class="mini-hero-row">
+                    <div>
+                      <div class="mini-metric">5.2 TB logical <span>→</span> 1.8 TB stored</div>
+                      <div class="mini-sub">412 snapshots · deduplicated, compressed, verified</div>
+                    </div>
+                    <div class="mini-ratio"><strong>2.9×</strong><span>space saved</span></div>
+                  </div>
+                </div>
+                <div class="mini-cards">
+                  <div class="mini-card">
+                    <span class="mini-label"><svg class="icon"><use href="#i-clock"/></svg> RPO SCHEDULE</span>
+                    <strong>every 1h</strong>
+                    <span>last snapshot 3 m ago · next in 57 m</span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="mini-label"><svg class="icon"><use href="#i-shield"/></svg> VAULT HEALTH</span>
+                    <strong>99.2% verified</strong>
+                    <span class="mini-bar"><i></i></span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="mini-label"><svg class="icon"><use href="#i-layers"/></svg> SNAPSHOTS</span>
+                    <strong>412</strong>
+                    <span>1.8 TB on disk · 5.2 TB logical</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature strip -->
+    <section class="trust-strip" aria-label="Capabilities at a glance">
+      <div class="container trust-grid">
+        <div><strong>Sub-file</strong><span>dedup across snapshots and machines</span></div>
+        <div><strong>Flat</strong><span>content-addressed slabs, thin manifests</span></div>
+        <div><strong>Verified</strong><span>Merkle roots, parity repair, scrubs</span></div>
+        <div><strong>Yours</strong><span>client-side keys, air-gapped default</span></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Why Limnium</p>
+          <h2 id="features-title">No compromises,<br>by construction.</h2>
+          <p class="section-lede">
+            Most backup tools make you choose: cheap but slow, fast but opaque,
+            simple but fragile. Limnium's vault model is designed so the
+            trade-offs disappear.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h3>Sub-file deduplication</h3>
+            <p>Content-defined chunking finds shared bytes across snapshots and machines. A 20&nbsp;GB VM with 1&nbsp;MB changed costs megabytes, not gigabytes — no more “exclude the VM” advice.</p>
+            <span class="feature-tag">content-defined chunks</span>
+          </article>
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <h3>Flat snapshots, O(1) history</h3>
+            <p>One vault is one content-addressed slab namespace; snapshots are thin manifests. Lookup is O(1) at any history depth — no snapshot chains to replay.</p>
+            <span class="feature-tag">no layer chains</span>
+          </article>
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>Verified integrity &amp; repair</h3>
+            <p>Every drop is BLAKE3-checked on decode. Merkle-verified manifests, per-frame commitments on seekable containers, parity repair, and scheduled scrubs catch silent bit-rot early.</p>
+            <span class="feature-tag">BLAKE3 · parity · scrub</span>
+          </article>
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+            <h3>Encryption that stays yours</h3>
+            <p>Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls.</p>
+            <span class="feature-tag">client-side · air-gapped</span>
+          </article>
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-tiers"/></svg></span>
+            <h3>Multi-tier storage</h3>
+            <p>Age slabs from NVMe to warm object storage to Glacier-class cold tiers. Tier plans project monthly cost; warm-back shows retrieval cost before you spend a cent.</p>
+            <span class="feature-tag">NVMe → S3 → Glacier</span>
+          </article>
+          <article class="feature-card reveal">
+            <span class="feature-icon"><svg class="icon"><use href="#i-restore"/></svg></span>
+            <h3>Restore only what you need</h3>
+            <p>Fetch any file from any snapshot with a ranged restore. Point-in-time <code>ls</code>/<code>cat</code>/<code>diff</code>, delta sync into an existing tree, and metadata fidelity across macOS, Linux and Windows.</p>
+            <span class="feature-tag">ranged restore · metadata fidelity</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">One daemon. Any client. One vault.</h2>
+          <p class="section-lede">
+            <code>limniumd</code> owns schedules, the OS event journal, snapshot
+            execution, restore orchestration and scrubs. The <code>limnium</code>
+            CLI and the GPUI desktop app are clients over local IPC — every
+            feature is drivable from either.
+          </p>
+        </div>
+
+        <ol class="steps">
+          <li class="step-card reveal">
+            <span class="step-num">01</span>
+            <h3>Capture</h3>
+            <p>A stat pre-filter and the OS event journal (FSEvents / inotify / USN) find changed files only. Unchanged files are carried forward by reference.</p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">02</span>
+            <h3>Seal</h3>
+            <p>Changed bytes are chunked into immutable, content-addressed slabs and made durable before the snapshot manifest commits. A crash can orphan a slab, never tear a snapshot.</p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">03</span>
+            <h3>Restore</h3>
+            <p>Pick any snapshot and path. Limnium fetches only the ranges needed, verifies every decode, and materializes files with their metadata — or syncs deltas into a live tree.</p>
+          </li>
+        </ol>
+
+        <div class="principles reveal">
+          <h3 class="principles-title">Principles we treat as laws</h3>
+          <div class="principle-grid">
+            <div class="principle">
+              <svg class="icon"><use href="#i-shield"/></svg>
+              <div><strong>Trust law</strong><span>Only exact content-hash duplicates auto-resolve. Everything similar goes to a review queue with a decision report and vault-backed undo.</span></div>
+            </div>
+            <div class="principle">
+              <svg class="icon"><use href="#i-clock"/></svg>
+              <div><strong>Crash-safe by construction</strong><span>Single writer with an advisory lock; slabs are durable before manifests commit, pinned by repeated mid-snapshot kill tests.</span></div>
+            </div>
+            <div class="principle">
+              <svg class="icon"><use href="#i-restore"/></svg>
+              <div><strong>Honest cost</strong><span>Any command touching a paid provider prints the projected cost first. Manifests never live on a retrieval-class tier.</span></div>
+            </div>
+            <div class="principle">
+              <svg class="icon"><use href="#i-layers"/></svg>
+              <div><strong>Determinism</strong><span>Identical inputs produce identical image bytes; parallel work is re-sequenced and output ordering is stable.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="architecture-card reveal" aria-label="Architecture">
+          <div class="arch-node arch-daemon">
+            <span class="arch-label">daemon</span>
+            <strong>limniumd</strong>
+            <span>schedules · journal · snapshots · restores · scrubs</span>
+          </div>
+          <div class="arch-connector" aria-hidden="true"></div>
+          <div class="arch-clients">
+            <div class="arch-node">
+              <span class="arch-label">client</span>
+              <strong>limnium</strong>
+              <span>CLI — every feature drivable from the terminal</span>
+            </div>
+            <div class="arch-node">
+              <span class="arch-label">client</span>
+              <strong>Limnium app</strong>
+              <span>GPUI desktop — overview, timeline, explorer, restore, review</span>
+            </div>
+            <div class="arch-node arch-ipc">
+              <span class="arch-label">transport</span>
+              <strong>Local IPC</strong>
+              <span>Unix socket / Windows named pipe · JSON-RPC</span>
+            </div>
+          </div>
+          <div class="arch-engine">
+            <span class="arch-label">format engine</span>
+            <strong>limnifs</strong>
+            <span>Pure Rust, format-only: content-addressed slabs, seekable frames, codecs, Merkle integrity — no cloud, no daemon, no policy.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section class="section" id="quickstart" aria-labelledby="quickstart-title">
+      <div class="container quickstart-grid">
+        <div class="quickstart-copy reveal">
+          <p class="eyebrow">Quickstart</p>
+          <h2 id="quickstart-title">Running in a few minutes.</h2>
+          <p class="section-lede">
+            Build from source with Cargo (Rust 1.85+). The vault lives where
+            you tell it to; nothing leaves your machine unless you configure a
+            remote or provider.
+          </p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Incremental, deduplicated snapshots into a local vault</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Restore any file or subtree from any snapshot</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Retention policies with <code>--dry-run</code> previews</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Resident daemon with schedule, IPC and desktop UI</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-secondary" href="https://github.com/limnium/limnium" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-github"/></svg> limnium/limnium
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/limnium/limnium/tree/main/docs/use-cases.md" target="_blank" rel="noopener">
+              Use cases <svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="terminal reveal">
+          <div class="terminal-bar">
+            <span class="traffic"><i></i><i></i><i></i></span>
+            <span class="terminal-title">terminal</span>
+            <button class="copy-btn" type="button" data-copy="quickstart-code" aria-label="Copy quickstart commands">
+              <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+            </button>
+          </div>
+          <pre class="terminal-body" id="quickstart-code"><code><span class="prompt">$</span> cargo build --release
+<span class="prompt">$</span> export PATH="$PWD/target/release:$PATH"
+
+<span class="prompt">$</span> limnium init
+<span class="prompt">$</span> limnium backup ~/Documents --tag first
+<span class="prompt">$</span> limnium snapshots
+<span class="prompt">$</span> limnium status
+<span class="prompt">$</span> limnium restore 1 --to /tmp/restored
+<span class="prompt">$</span> limnium verify --frames --sample 64</code></pre>
+          <div class="terminal-foot">
+            <span>macOS · Linux · Windows</span>
+            <span>Engine v0.3.69 · crates.io</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status -->
+    <section class="section section-alt" id="status" aria-labelledby="status-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Project status</p>
+          <h2 id="status-title">First usable version — end to end.</h2>
+          <p class="section-lede">
+            Local backups work end to end today: incremental snapshots,
+            restores, verification, retention and the two-Mac recovery
+            workflow, driven from the CLI, a resident daemon, or the desktop app.
+          </p>
+        </div>
+
+        <div class="status-grid">
+          <article class="status-card reveal">
+            <span class="status-dot ok" aria-hidden="true"></span>
+            <h3>Works today</h3>
+            <ul class="status-list">
+              <li>Incremental content-deduplicated vaults &amp; random-access restore</li>
+              <li>BLAKE3 verification, frame-level audits, parity repair &amp; scrub</li>
+              <li>GFS retention, per-path rules, legal holds &amp; dry-run previews</li>
+              <li>Consolidation for the two-Mac recovery workflow with decision reports</li>
+              <li>Tier plans, warm-back estimates, sparse containers &amp; multi-host vaults</li>
+              <li>Client-side encryption, key envelopes, signing &amp; 3-2-1 redundancy audits</li>
+            </ul>
+          </article>
+          <article class="status-card reveal">
+            <span class="status-dot accent" aria-hidden="true"></span>
+            <h3>Under the hood</h3>
+            <ul class="status-list">
+              <li>Resident daemon (<code>limniumd</code>) over local IPC</li>
+              <li>GPUI desktop app: overview, timeline, explorer, restore, review, costs, settings</li>
+              <li>Format engine <code>limnifs</code> on crates.io (v0.3.69)</li>
+              <li>Nightly 10k-snapshot soak workflow pinning product-scale behaviour</li>
+              <li>Pure Rust · MSRV 1.85 · no C dependencies in product paths</li>
+            </ul>
+          </article>
+          <article class="status-card reveal">
+            <span class="status-dot warn" aria-hidden="true"></span>
+            <h3>Next in the open</h3>
+            <p class="status-copy">
+              The roadmap lives as an issue tree on GitHub. Engine perf and
+              format-v2 work happens in the LimniFS repository; product issues
+              track tiers, providers and recovery workflows.
+            </p>
+            <div class="status-links">
+              <a href="https://github.com/limnium/limnium/issues/1" target="_blank" rel="noopener">Product roadmap <svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a href="https://github.com/limnium/limnium" target="_blank" rel="noopener">limnium/limnium <svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a href="https://github.com/limnifs/limnifs" target="_blank" rel="noopener">limnifs/limnifs <svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div class="cta-copy">
+            <p class="eyebrow">The place of the lake</p>
+            <h2>Back up once.<br>Trust it forever.</h2>
+            <p>Open source, built in the open. Read the code, run the tests,
+              or start protecting your own machine in minutes.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://github.com/limnium/limnium" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-github"/></svg> Explore the repository
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">Quickstart <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Limnium home">
+          <span class="brand-tile" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2.9 9.6a5.1 5.1 0 0 1 10.2 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round"/>
+              <path d="M4.6 9.6a3.4 3.4 0 0 1 6.8 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round" opacity=".82"/>
+              <path d="M6.3 9.6a1.7 1.7 0 0 1 3.4 0" stroke="#07101d" stroke-width="1.55" stroke-linecap="round" opacity=".64"/>
+            </svg>
+          </span>
+          <span class="brand-text">Limnium</span>
+        </a>
+        <p>Calm, deep backup. λίμνη — the place of the lake.</p>
+      </div>
+      <nav class="footer-col" aria-label="Product">
+        <h4>Product</h4>
+        <a href="https://github.com/limnium/limnium" target="_blank" rel="noopener">limnium/limnium</a>
+        <a href="https://github.com/limnium/limnium/issues/1" target="_blank" rel="noopener">Roadmap</a>
+        <a href="https://github.com/limnium/limnium/tree/main/docs/use-cases.md" target="_blank" rel="noopener">Use cases</a>
+      </nav>
+      <nav class="footer-col" aria-label="Engine and docs">
+        <h4>Engine &amp; docs</h4>
+        <a href="https://github.com/limnifs/limnifs" target="_blank" rel="noopener">limnifs/limnifs</a>
+        <a href="https://github.com/limnium/limnium/tree/main/docs" target="_blank" rel="noopener">Documentation</a>
+        <a href="https://github.com/limnium/limnium/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a>
+      </nav>
+      <nav class="footer-col" aria-label="Domains">
+        <h4>Limnium</h4>
+        <a href="https://limnium.com">limnium.com</a>
+        <a href="https://limnium.net">limnium.net</a>
+        <a href="https://www.limnium.org">www.limnium.org</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 The Limnium Authors</span>
+      <span>Built in the open · macOS · Linux · Windows</span>
+    </div>
+  </footer>
+
+  <script src="/main.js" defer></script>
+</body>
+</html>
