@@ -60,7 +60,8 @@ const principles = [
       client-side encryption, and restore that fetches only the bytes it needs.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href="/docs/" class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">Get started</a>
+      <a href="/download/" class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">Download for macOS</a>
+      <a href="/docs/getting-started/" class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">Get started</a>
       <a href="https://github.com/limnium" class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">View on GitHub</a>
     </div>
     <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
@@ -94,8 +95,7 @@ const principles = [
     <h2 class="text-3xl font-semibold tracking-tight">One daemon. Any client. One vault.</h2>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
       <code class="rounded bg-lake-800 px-1.5 py-0.5 font-mono text-sm">limniumd</code> owns schedules, the OS event
-      journal, snapshot execution, restore orchestration and scrubs. The
-      <code class="rounded bg-lake-800 px-1.5 py-0.5 font-mono text-sm">limnium</code> CLI and the GPUI desktop app are
+      journal, snapshot execution, restore orchestration and scrubs. The <code class="rounded bg-lake-800 px-1.5 py-0.5 font-mono text-sm">limnium</code> CLI and the GPUI desktop app are
       clients over local IPC — every feature is drivable from either.
     </p>
     <div class="mt-10 grid gap-5 sm:grid-cols-3">
@@ -133,8 +133,7 @@ limnium snapshots
 limnium restore 1 --to /tmp/restored
 limnium verify</code></pre>
     <p class="mt-4 text-sm text-muted">
-      Build from source with <code class="font-mono">cargo build --release</code> (Rust 1.85+). Full CLI reference in
-      <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/">the docs</a>.
+      Install the macOS app from <a class="text-accent underline underline-offset-4 hover:text-ink" href="/download/">the download page</a>, follow the <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/getting-started/">getting-started guide</a>, or build from source with <code class="font-mono">cargo build --release</code> (Rust 1.85+). Full CLI reference in <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/">the docs</a>.
     </p>
   </section>
 </BaseLayout>

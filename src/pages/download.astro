@@ -1,0 +1,272 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { RELEASES } from '~/data/site'
+import { SECURITY_POINTS, SYSTEM_REQUIREMENTS, VERIFY_STEPS } from '~/data/download'
+---
+
+<BaseLayout
+  title="Download"
+  description="Download Limnium for macOS — a signed and notarized universal DMG for macOS 14+, plus Homebrew cask and CLI formula instructions, verification commands, and security defaults."
+>
+  <section class="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">Download</p>
+    <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      Get Limnium for macOS.
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
+      <strong class="text-ink">Limnium</strong> is a signed, notarized universal app for macOS 14 and later: local backup
+      with sub-file deduplication, verified integrity, client-side encryption, and random-access restore.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        id="download-dmg"
+        href={RELEASES.latest}
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-lake-950 hover:opacity-90"
+      >
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M10 3v10M6 9l4 4 4-4M4 16h12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="download-label">Download for macOS</span>
+      </a>
+      <a
+        href={RELEASES.page}
+        rel="noopener"
+        class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink"
+        >View releases on GitHub ↗</a
+      >
+    </div>
+    <p id="download-status" role="status" aria-live="polite" class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+      Release artifacts are published on GitHub Releases. The button looks up the latest release and links straight to
+      its <code class="font-mono text-[0.85em]">Limnium-*.dmg</code> when one exists; otherwise it opens the releases page.
+    </p>
+    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+      <li>macOS 14 Sonoma or later</li>
+      <li>Universal: Apple silicon + Intel</li>
+      <li>Signed and notarized</li>
+      <li><code class="font-mono text-[0.9em]">brew install --cask limnium</code></li>
+    </ul>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-4 sm:px-8" aria-labelledby="release-status">
+    <div class="max-w-3xl rounded-xl border border-line bg-lake-900 p-5 sm:p-6">
+      <p class="text-xs uppercase tracking-[0.16em] text-accent">Release status</p>
+      <h2 id="release-status" class="mt-2 text-lg font-semibold">Honest about what is published.</h2>
+      <p class="mt-2 text-sm leading-relaxed text-soft">
+        Limnium is at its first usable version. Signed DMG artifacts appear on the <a class="text-accent underline underline-offset-4 hover:text-ink" href={RELEASES.page} rel="noopener">GitHub releases page</a> as releases are cut. If no DMG is listed there yet, this page does not invent a version or link to a file that does not exist — use the <a class="text-accent underline underline-offset-4 hover:text-ink" href="#cli">build-from-source path</a> for the CLI and daemon, or watch the releases page.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" aria-labelledby="requirements">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">System requirements</p>
+    <h2 id="requirements" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">
+      One universal app for modern Macs.
+    </h2>
+    <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      {
+        SYSTEM_REQUIREMENTS.map((item) => (
+          <article class="rounded-xl border border-line bg-lake-800 p-6">
+            <p class="text-xs uppercase tracking-[0.16em] text-accent">{item.label}</p>
+            <h3 class="mt-2 text-lg font-semibold">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" aria-labelledby="install">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">Install</p>
+    <h2 id="install" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">Two ways to install.</h2>
+    <div class="mt-8 grid gap-5 lg:grid-cols-2">
+      <article class="min-w-0 rounded-xl border border-line bg-lake-800 p-6">
+        <h3 class="text-xl font-semibold">Direct download (DMG)</h3>
+        <ol class="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-soft">
+          <li>
+            Download the latest <code class="rounded bg-lake-900 px-1 py-0.5 font-mono text-[0.85em]">Limnium-*.dmg</code> from the <a class="text-accent underline underline-offset-4 hover:text-ink" href={RELEASES.page} rel="noopener">GitHub releases page</a> using the button above.
+          </li>
+          <li>Open the DMG and drag <strong class="text-ink">Limnium</strong> to <code class="font-mono text-[0.85em]">/Applications</code>.</li>
+          <li>Eject the disk image, then launch Limnium from Applications.</li>
+        </ol>
+        <p class="mt-4 text-sm leading-relaxed text-muted">
+          If no DMG is published yet, the download button opens the releases page instead of pointing at a version that
+          does not exist.
+        </p>
+      </article>
+
+      <article class="min-w-0 rounded-xl border border-line bg-lake-800 p-6">
+        <h3 class="text-xl font-semibold">Homebrew cask</h3>
+        <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-lake-900 p-4 font-mono text-sm leading-relaxed text-soft"><code>brew install --cask limnium</code></pre>
+        <p class="mt-4 text-sm leading-relaxed text-soft">
+          The cask installs <code class="font-mono text-[0.85em]">Limnium.app</code> from the signed DMG
+          (<code class="font-mono text-[0.85em]">auto_updates true</code>; Sparkle owns post-install updates). The cask
+          becomes installable through Homebrew once accepted; until then, use the DMG above. The recipe lives in the
+          product repository at <code class="font-mono text-[0.85em]">packaging/homebrew-cask/limnium.rb</code>.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Homebrew’s <code class="font-mono text-[0.85em]">zap</code> removes only app caches, preferences, and saved
+          state — never <code class="font-mono text-[0.85em]">~/.limnium</code>, vaults, or keys.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" aria-labelledby="verify">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">Verification</p>
+    <h2 id="verify" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">Verify what you downloaded.</h2>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+      The DMG and the app inside it are signed with a Developer ID and notarized/stapled. Checksums and the DMG come
+      from the same GitHub release. Run the checksum check in the folder holding the downloaded assets; run the others
+      after dragging Limnium to Applications.
+    </p>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {
+        VERIFY_STEPS.map((step) => (
+          <article class="min-w-0 rounded-xl border border-line bg-lake-800 p-5">
+            <h3 class="font-semibold">{step.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-soft">{step.body}</p>
+            <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-lake-900 p-4 font-mono text-xs leading-relaxed text-soft"><code>{step.code}</code></pre>
+          </article>
+        ))
+      }
+    </div>
+    <p class="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
+      If Gatekeeper refuses the app, do not bypass it blindly: confirm the SHA-256 checksum against <code class="font-mono text-[0.85em]">SHA256SUMS</code> from the same release and read the <code class="font-mono text-[0.85em]">spctl</code> output. Security reports follow the process in the <a class="text-accent underline underline-offset-4 hover:text-ink" href="https://github.com/limnium/limnium/blob/main/SECURITY.md" rel="noopener">security policy</a>.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" aria-labelledby="cli">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">CLI and daemon</p>
+    <h2 id="cli" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">
+      The CLI ships in the app — or install it on its own.
+    </h2>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <div class="min-w-0">
+        <h3 class="text-xl font-semibold">Inside Limnium.app</h3>
+        <p class="mt-2 text-sm leading-relaxed text-soft">
+          The app bundle includes <code class="font-mono text-[0.85em]">limnium</code> and <code class="font-mono text-[0.85em]">limniumd</code> in <code class="font-mono text-[0.85em]">/Applications/Limnium.app/Contents/Helpers</code>. Add the helpers to your PATH and check them:
+        </p>
+        <pre class="mt-4 overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
+limnium --version
+limniumd --version</code></pre>
+        <p class="mt-4 text-sm leading-relaxed text-muted">
+          The GUI is a client of <code class="font-mono text-[0.85em]">limniumd</code>; the same vault works from both.
+        </p>
+      </div>
+
+      <div class="min-w-0">
+        <h3 class="text-xl font-semibold">Homebrew formula</h3>
+        <p class="mt-2 text-sm leading-relaxed text-soft">
+          The CLI/daemon formula builds <code class="font-mono text-[0.85em]">limnium</code> and <code class="font-mono text-[0.85em]">limniumd</code> from the release tag source:
+        </p>
+        <pre class="mt-4 overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>brew install limnium</code></pre>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Available once the formula is accepted into Homebrew. The template lives at <code class="font-mono text-[0.85em]">packaging/homebrew-formula/limnium.rb</code> in the product repository, and its test runs <code class="font-mono text-[0.85em]">limnium --version</code>.
+        </p>
+
+        <h3 class="mt-6 text-xl font-semibold">Build from source</h3>
+        <p class="mt-2 text-sm leading-relaxed text-soft">With Rust 1.85 or later:</p>
+        <pre class="mt-4 overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>git clone https://github.com/limnium/limnium
+cd limnium
+cargo build --release --locked -p limnium-cli --bins
+export PATH="$PWD/target/release:$PATH"</code></pre>
+      </div>
+    </div>
+    <p class="mt-6 max-w-3xl text-sm leading-relaxed text-soft">
+      New to the commands? The <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/getting-started/#cli-quickstart">getting-started CLI quickstart</a> walks from first snapshot through restore, and <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/">the docs</a> hold the command reference.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" aria-labelledby="security">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">Security, privacy, and updates</p>
+    <h2 id="security" class="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">
+      Quiet by default, on your side by construction.
+    </h2>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+      {
+        SECURITY_POINTS.map((point) => (
+          <article class="rounded-xl border border-line bg-lake-800 p-5">
+            <h3 class="font-semibold">{point.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-soft">{point.body}</p>
+          </article>
+        ))
+      }
+    </div>
+    <p class="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
+      Read the <a class="text-accent underline underline-offset-4 hover:text-ink" href="https://github.com/limnium/limnium/blob/main/docs/security/threat-model.md" rel="noopener">threat model</a>, the <a class="text-accent underline underline-offset-4 hover:text-ink" href="/privacy/">site privacy policy</a>, and the <a class="text-accent underline underline-offset-4 hover:text-ink" href="/docs/getting-started/#security">getting-started security notes</a>.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-12 pb-16 sm:px-8" aria-labelledby="download-next">
+    <div class="rounded-2xl border border-line bg-lake-900 p-7 sm:p-10">
+      <p class="text-xs uppercase tracking-[0.2em] text-accent">Next</p>
+      <h2 id="download-next" class="mt-3 text-3xl font-semibold tracking-tight">Install, then make a first snapshot.</h2>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+        The getting-started guide covers onboarding, sources, schedules, restore, and the CLI quickstart.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/docs/getting-started/" class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">Getting started guide</a>
+        <a href="/docs/" class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">Docs</a>
+        <a href={RELEASES.page} rel="noopener" class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">GitHub Releases ↗</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { RELEASES } from '~/data/site'
+
+  const link = document.getElementById('download-dmg')
+  const label = document.getElementById('download-label')
+  const status = document.getElementById('download-status')
+
+  type ReleaseAsset = { name?: unknown; browser_download_url?: unknown }
+  type LatestRelease = { tag_name?: unknown; assets?: unknown }
+
+  if (link && status) {
+    const setStatus = (text: string) => {
+      status.textContent = text
+    }
+    setStatus('Checking GitHub Releases for the latest DMG…')
+
+    fetch(RELEASES.apiLatest, { headers: { Accept: 'application/vnd.github+json' } })
+      .then((response) => {
+        if (response.status === 404) return null
+        if (!response.ok) throw new Error(`GitHub API responded ${response.status}`)
+        return response.json() as Promise<unknown>
+      })
+      .then((payload: unknown) => {
+        if (payload === null) {
+          setStatus(
+            'No published release was found on GitHub Releases yet. The button opens the releases page, where artifacts appear when published.',
+          )
+          return
+        }
+        const release = (payload ?? {}) as LatestRelease
+        const assets: ReleaseAsset[] = Array.isArray(release.assets) ? (release.assets as ReleaseAsset[]) : []
+        const dmg = assets.find((asset) => {
+          const name = asset?.name
+          return typeof name === 'string' && /^Limnium-.*\.dmg$/i.test(name)
+        })
+        const dmgName = typeof dmg?.name === 'string' ? dmg.name : ''
+        const url = typeof dmg?.browser_download_url === 'string' ? dmg.browser_download_url : ''
+
+        if (dmg && url.startsWith(RELEASES.downloadPrefix)) {
+          link.setAttribute('href', url)
+          const version = typeof release.tag_name === 'string' ? release.tag_name : ''
+          if (label) label.textContent = version ? `Download ${version} for macOS` : 'Download for macOS'
+          setStatus(
+            `Latest release${version ? ` ${version}` : ''}: ${dmgName}. The button downloads the signed DMG from GitHub.`,
+          )
+        } else {
+          setStatus(
+            'No published DMG was found on GitHub Releases yet. The button opens the releases page, where artifacts appear when published.',
+          )
+        }
+      })
+      .catch(() => {
+        setStatus('Could not reach GitHub right now. The button opens the releases page, where published artifacts are listed.')
+      })
+  }
+</script>
