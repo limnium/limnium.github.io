@@ -3,35 +3,58 @@ import '../styles/global.css'
 import Header from '~/components/Header.astro'
 import Footer from '~/components/Footer.astro'
 import { SITE } from '~/data/site'
+import { DEFAULT_LOCALE, LOCALE_META, type Locale } from '~/i18n/config'
+import { alternateLinks, t } from '~/i18n'
+import { localePath, normalizePath, stripLocale } from '~/i18n/routes'
 
 interface Props {
   title: string
   description?: string
   noindex?: boolean
+  locale?: Locale
+  /** Canonical, unprefixed route path this page represents, e.g. `/about/`. */
+  routePath?: string
+  /** Set false for pages that should not advertise locale alternates. */
+  alternates?: boolean
 }
-const { title, description = SITE.description, noindex = false } = Astro.props
-const pageTitle = title === 'Limnium' ? 'Limnium — calm, deep backup' : `${title} — Limnium`
-const canonical = new URL(Astro.url.pathname, Astro.site)
+const props = Astro.props
+const locale: Locale = props.locale ?? DEFAULT_LOCALE
+const title = props.title
+const description = props.description ?? t(locale, 'site.description')
+const noindex = props.noindex ?? false
+const canonicalRoute = normalizePath(props.routePath ?? stripLocale(Astro.url.pathname))
+const canonical = new URL(localePath(locale, canonicalRoute), Astro.site)
+const htmlLang = LOCALE_META[locale].htmlLang
+const showLocaleLinks = !noindex && props.alternates !== false
+const alternates = showLocaleLinks
+  ? alternateLinks(Astro.site ?? SITE.url, canonicalRoute, localePath)
+  : []
 ---
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang={htmlLang} class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    {
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+      ))
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Limnium" />
-    <meta property="og:title" content={pageTitle} />
+    <meta property="og:locale" content={LOCALE_META[locale].ogLocale} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL('/og.png', Astro.site)} />
     <script is:inline>
@@ -50,12 +73,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-lake-950"
     >
-      Skip to content
+      {t(locale, 'common.skipToContent')}
     </a>
-    <Header />
+    <Header locale={locale} routePath={canonicalRoute} showLanguageSwitcher={showLocaleLinks} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} routePath={canonicalRoute} showLanguageSwitcher={showLocaleLinks} />
   </body>
 </html>
