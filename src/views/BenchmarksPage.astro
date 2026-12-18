@@ -1,0 +1,216 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import {
+  RATIO_ROWS,
+  THROUGHPUT_ROWS,
+  TOOLS,
+  SCORECARD_URL,
+  BENCH_REPO_URL,
+  MEASURED_AT,
+  type Verdict,
+} from '~/data/benchmarks'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string) => t(locale, key)
+
+const verdictClass: Record<Verdict, string> = {
+  win: 'border-accent/50 bg-accent/10 text-accent',
+  parity: 'border-line-strong bg-lake-900 text-soft',
+  tie: 'border-line-strong bg-lake-900 text-soft',
+  gap: 'border-line bg-lake-900 text-muted',
+}
+const verdictLabel: Record<Verdict, string> = {
+  win: 'WIN',
+  parity: 'PARITY',
+  tie: 'TIE',
+  gap: 'GAP',
+}
+const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
+---
+
+<BaseLayout
+  title={tr('meta.benchmarks.title')}
+  description={tr('meta.benchmarks.description')}
+  locale={locale}
+  routePath="/benchmarks/"
+>
+  <section class="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">Benchmarks</p>
+    <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+      Measured, not asserted.
+    </h1>
+    <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft">
+      LimniFS is benchmarked against the formats you would actually choose between — tar+xz,
+      squashfs, dwarfs, erofs and zstd — on source trees, model weights and synthetic
+      fixtures. Ratios are exact and reproducible; timings are single-shot readings, not
+      marketing peaks. Updated {MEASURED_AT}.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <h2 class="text-2xl font-semibold tracking-tight">Compression ratio</h2>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-soft">
+      Best LimniFS profile vs the best competitor on each dataset (lower is better).
+      <strong class="text-ink">WIN</strong> beats the best competitor,
+      <strong class="text-ink">PARITY</strong> is within 0.1 pp,
+      <strong class="text-ink">GAP</strong> is larger — we publish those too.
+    </p>
+    <div class="mt-6 overflow-x-auto rounded-xl border border-line bg-lake-800">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="border-b border-line text-xs uppercase tracking-[0.12em] text-faint">
+          <tr>
+            <th class="px-4 py-3 font-medium">Dataset</th>
+            <th class="px-4 py-3 font-medium">Profile</th>
+            <th class="px-4 py-3 text-right font-medium">LimniFS</th>
+            <th class="px-4 py-3 text-right font-medium">Best competitor</th>
+            <th class="px-4 py-3 font-medium">Tool</th>
+            <th class="px-4 py-3 font-medium">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            RATIO_ROWS.map((row) => (
+              <tr class="border-b border-line/60 last:border-b-0">
+                <td class="px-4 py-3 text-ink">{row.dataset}</td>
+                <td class="px-4 py-3 font-mono text-xs text-muted">{row.profile}</td>
+                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifs}</td>
+                <td class="px-4 py-3 text-right font-mono text-soft">{row.competitor}</td>
+                <td class="px-4 py-3 text-muted">{row.tool}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class:list={[
+                      'rounded border px-1.5 py-0.5 font-mono text-[11px]',
+                      verdictClass[row.verdict],
+                    ]}
+                  >
+                    {verdictLabel[row.verdict]}
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
+      Full tables, re-measurements and methodology:
+      <a class="text-accent underline underline-offset-4 hover:text-ink" href={SCORECARD_URL}>
+        docs/sota-scorecard.md
+      </a>. The tiny-files gap is a fidelity cost: LimniFS keeps nanosecond mtimes; at equal
+      second-resolution fidelity it is 13.89% vs squashfs-zstd15's 34.59%.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <h2 class="text-2xl font-semibold tracking-tight">Create &amp; extract throughput</h2>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-soft">
+      MB/s, balanced profile: LimniFS create vs squashfs-zstd15 create, and LimniFS extract
+      vs unsquashfs.
+    </p>
+    <div class="mt-6 overflow-x-auto rounded-xl border border-line bg-lake-800">
+      <table class="w-full min-w-[640px] text-left text-sm">
+        <thead class="border-b border-line text-xs uppercase tracking-[0.12em] text-faint">
+          <tr>
+            <th class="px-4 py-3 font-medium">Dataset</th>
+            <th class="px-4 py-3 text-right font-medium">LimniFS create</th>
+            <th class="px-4 py-3 text-right font-medium">squashfs-zstd15 create</th>
+            <th class="px-4 py-3 text-right font-medium">LimniFS extract</th>
+            <th class="px-4 py-3 text-right font-medium">unsquashfs extract</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            THROUGHPUT_ROWS.map((row) => (
+              <tr class="border-b border-line/60 last:border-b-0">
+                <td class="px-4 py-3 text-ink">{row.dataset}</td>
+                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifsCreate}</td>
+                <td class="px-4 py-3 text-right font-mono text-soft">{row.squashfsCreate}</td>
+                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifsExtract}</td>
+                <td class="px-4 py-3 text-right font-mono text-soft">{row.unsquashfsExtract}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
+      The ratio profile (max-ratio) is slower by design — it trades create speed for size.
+      Timings are single-shot host readings; the repository's CI perf gates are the timing
+      authority.
+    </p>
+  </section>
+
+  {
+    gaps.length > 0 && (
+      <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <h2 class="text-2xl font-semibold tracking-tight">Where we do not win (yet)</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          {gaps.map((row) => (
+            <article class="rounded-xl border border-line bg-lake-800 p-5">
+              <h3 class="font-semibold text-ink">{row.dataset}</h3>
+              <p class="mt-1 font-mono text-xs text-muted">
+                {row.limnifs} vs {row.competitor} ({row.tool})
+              </p>
+              {row.note && <p class="mt-2 text-sm leading-relaxed text-soft">{row.note}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <h2 class="text-2xl font-semibold tracking-tight">How we measure</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <article class="rounded-xl border border-line bg-lake-800 p-5">
+        <h3 class="font-semibold">Harness</h3>
+        <p class="mt-2 text-sm leading-relaxed text-soft">
+          Every number comes from <code class="font-mono">limnifs-bench run --all</code> on the
+          same machine: LimniFS via the library, competitors via their own tools at their
+          strongest shipped settings. Ratios are deterministic; timings are single-shot and
+          informational.
+        </p>
+        <a
+          class="mt-3 inline-block text-sm text-accent underline underline-offset-4 hover:text-ink"
+          href={BENCH_REPO_URL}
+        >
+          limnifs-bench ↗
+        </a>
+      </article>
+      <article class="rounded-xl border border-line bg-lake-800 p-5">
+        <h3 class="font-semibold">Corpora</h3>
+        <p class="mt-2 text-sm leading-relaxed text-soft">
+          Real source trees (php, python, linux), model weights (gpt2, resnet50, whisper-tiny), a
+          real CSV dump (taxi) and deterministic synthetic fixtures (FITS, CSV, WAV, zeros,
+          random, repetitive, tiny-files) — so the synthetic half can be re-measured nightly in
+          CI.
+        </p>
+      </article>
+      <article class="rounded-xl border border-line bg-lake-800 p-5 sm:col-span-2">
+        <h3 class="font-semibold">Tools compared</h3>
+        <ul class="mt-3 space-y-1.5 text-sm text-soft">
+          {
+            TOOLS.map(([name, desc]) => (
+              <li>
+                <span class="font-mono text-xs text-ink">{name}</span> — {desc}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+    <p class="mt-6 text-sm text-muted">
+      <a
+        class="text-accent underline underline-offset-4 hover:text-ink"
+        href={SCORECARD_URL}
+      >
+        Read the full scorecard ↗
+      </a>
+    </p>
+  </section>
+</BaseLayout>
