@@ -1,0 +1,12 @@
+---
+import TermsPage from '~/views/TermsPage.astro'
+import { localeStaticPaths, parseLocale } from '~/i18n/config'
+
+export function getStaticPaths() {
+  return localeStaticPaths()
+}
+
+const locale = parseLocale(Astro.params.locale)
+---
+
+<TermsPage locale={locale} />

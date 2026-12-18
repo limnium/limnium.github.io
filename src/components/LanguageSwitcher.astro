@@ -1,0 +1,75 @@
+---
+import { LOCALES, LOCALE_META, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import { localePath, normalizePath } from '~/i18n/routes'
+
+interface Props {
+  locale: Locale
+  routePath: string
+  variant?: 'header' | 'footer'
+}
+const { locale, routePath, variant = 'header' } = Astro.props
+const normalizedRoute = normalizePath(routePath)
+const current = LOCALE_META[locale]
+const options = LOCALES.map((code) => ({
+  code,
+  label: LOCALE_META[code].label,
+  htmlLang: LOCALE_META[code].htmlLang,
+  href: localePath(code, normalizedRoute),
+  current: code === locale,
+}))
+---
+
+{
+  variant === 'header' ? (
+    <details class="language-switcher relative">
+      <summary
+        class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-line bg-lake-800 px-2.5 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
+        aria-label={t(locale, 'common.languageSwitcher')}
+        title={t(locale, 'common.languageSwitcher')}
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
+        </svg>
+        <span class="hidden sm:inline">{current.label}</span>
+        <span class="sr-only sm:hidden">{current.label}</span>
+      </summary>
+      <ul class="absolute right-0 top-11 z-50 max-h-80 w-48 overflow-y-auto rounded-xl border border-line bg-lake-800 p-2 text-sm shadow-xl">
+        {options.map((option) => (
+          <li>
+            <a
+              href={option.href}
+              hreflang={option.code}
+              lang={option.htmlLang}
+              aria-current={option.current ? 'true' : undefined}
+              class:list={[
+                'block rounded-lg px-3 py-2 transition-colors',
+                option.current ? 'bg-lake-900 font-medium text-accent' : 'text-muted hover:text-ink',
+              ]}
+            >
+              {option.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <nav aria-label={t(locale, 'common.languageSwitcher')} class="language-switcher flex flex-wrap items-center gap-x-3 gap-y-1">
+      {options.map((option) => (
+        <a
+          href={option.href}
+          hreflang={option.code}
+          lang={option.htmlLang}
+          aria-current={option.current ? 'true' : undefined}
+          class:list={[
+            'hover:text-ink',
+            option.current ? 'font-medium text-ink' : '',
+          ]}
+        >
+          {option.label}
+        </a>
+      ))}
+    </nav>
+  )
+}

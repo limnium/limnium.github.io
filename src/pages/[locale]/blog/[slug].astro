@@ -1,0 +1,24 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import BlogPostPage from '~/views/BlogPostPage.astro'
+import { NON_DEFAULT_LOCALES, type Locale } from '~/i18n/config'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news', ({ data }) => !data.draft)
+  return NON_DEFAULT_LOCALES.flatMap((locale) =>
+    posts.map((post) => ({
+      params: { locale, slug: post.id },
+      props: { post, locale },
+    })),
+  )
+}
+
+interface Props {
+  post: CollectionEntry<'news'>
+  locale: Locale
+}
+
+const { post, locale } = Astro.props
+---
+
+<BlogPostPage post={post} locale={locale} />

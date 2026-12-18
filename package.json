@@ -8,7 +8,9 @@
     "build": "astro build && newsmlg2 emit --config spoke.yaml",
     "preview": "astro preview",
     "check": "astro check",
-    "check:conformance": "node scripts/site-conformance-check.mjs"
+    "check:conformance": "node scripts/site-conformance-check.mjs",
+    "i18n:status": "node scripts/i18n-status.mjs",
+    "i18n:check": "node scripts/i18n-status.mjs --strict"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

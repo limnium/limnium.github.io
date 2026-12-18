@@ -1,0 +1,155 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+
+const features = [
+  {
+    title: 'Sub-file deduplication',
+    body: 'Content-defined chunking finds shared bytes across snapshots and machines. A 20 GB VM with 1 MB changed costs megabytes, not gigabytes — no more "exclude the VM" advice.',
+    tag: 'content-defined chunks',
+  },
+  {
+    title: 'Flat snapshots, O(1) history',
+    body: 'One vault is one content-addressed slab namespace; snapshots are thin manifests. Lookup is O(1) at any history depth — no snapshot chains to replay.',
+    tag: 'no layer chains',
+  },
+  {
+    title: 'Verified integrity & repair',
+    body: 'Every drop is BLAKE3-checked on decode. Merkle-verified manifests, per-frame commitments on seekable containers, parity repair, and scheduled scrubs catch silent bit-rot early.',
+    tag: 'BLAKE3 · parity · scrub',
+  },
+  {
+    title: 'Encryption that stays yours',
+    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls.',
+    tag: 'client-side · air-gapped',
+  },
+  {
+    title: 'Multi-tier storage',
+    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers. Tier plans project monthly cost; warm-back shows retrieval cost before you spend a cent.',
+    tag: 'NVMe → S3 → Glacier',
+  },
+  {
+    title: 'Restore only what you need',
+    body: 'Fetch any file from any snapshot with a ranged restore. Point-in-time ls / cat / diff, delta sync into an existing tree, and metadata fidelity across macOS, Linux and Windows.',
+    tag: 'ranged restore · metadata fidelity',
+  },
+]
+
+const steps = [
+  { n: '01', name: 'Capture', body: 'A stat pre-filter and the OS event journal (FSEvents / inotify / USN) find changed files only. Unchanged files are carried forward by reference.' },
+  { n: '02', name: 'Seal', body: 'Changed bytes are chunked into immutable, content-addressed slabs and made durable before the snapshot manifest commits. A crash can orphan a slab, never tear a snapshot.' },
+  { n: '03', name: 'Restore', body: 'Pick any snapshot and path. Limnium fetches only the ranges needed, verifies every decode, and materializes files with their metadata — or syncs deltas into a live tree.' },
+]
+
+const principles = [
+  ['Trust law', 'Only exact content-hash duplicates auto-resolve. Everything similar goes to a review queue with a decision report and vault-backed undo.'],
+  ['Crash-safe by construction', 'Single writer with an advisory lock; slabs are durable before manifests commit, pinned by repeated mid-snapshot kill tests.'],
+  ['Honest cost', 'Any command touching a paid provider prints the projected cost first. Manifests never live on a retrieval-class tier.'],
+  ['Determinism', 'Identical inputs produce identical image bytes; parallel work is re-sequenced and output ordering is stable.'],
+]
+---
+
+<BaseLayout title={tr('meta.home.title')} description={tr('meta.home.description')} locale={locale} routePath="/">
+  <section class="mx-auto max-w-6xl px-5 pb-10 pt-20 sm:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-accent">{tr('home.eyebrow')}</p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+      {tr('home.title')}
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
+      <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
+      <a href={localePath(locale, '/docs/getting-started/')} class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">{tr('home.cta.getStarted')}</a>
+      <a href="https://github.com/limnium" class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">{tr('home.cta.github')}</a>
+    </div>
+    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+      <li>{tr('home.badge.blake3')}</li>
+      <li>{tr('home.badge.encrypted')}</li>
+      <li>{tr('home.badge.tiers')}</li>
+      <li>{tr('home.badge.rust')}</li>
+    </ul>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+    <h2 class="text-3xl font-semibold tracking-tight">{tr('home.features.heading')}</h2>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+      {tr('home.features.intro')}
+    </p>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((f) => (
+          <article class="rounded-xl border border-line bg-lake-800 p-6">
+            <h3 class="text-lg font-semibold">{f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{f.body}</p>
+            <p class="mt-4 text-xs text-faint">{f.tag}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+    <h2 class="text-3xl font-semibold tracking-tight">{tr('home.architecture.heading')}</h2>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+      <Fragment
+        set:html={tr('home.architecture.intro', {
+          daemon: '<code class="rounded bg-lake-800 px-1.5 py-0.5 font-mono text-sm">limniumd</code>',
+          cli: '<code class="rounded bg-lake-800 px-1.5 py-0.5 font-mono text-sm">limnium</code>',
+        })}
+      />
+    </p>
+    <div class="mt-10 grid gap-5 sm:grid-cols-3">
+      {
+        steps.map((s) => (
+          <article class="rounded-xl border border-line bg-lake-900 p-6">
+            <p class="font-mono text-xs text-accent">{s.n}</p>
+            <h3 class="mt-2 text-lg font-semibold">{s.name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{s.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+    <h2 class="text-3xl font-semibold tracking-tight">{tr('home.principles.heading')}</h2>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {
+        principles.map(([title, body]) => (
+          <article class="rounded-xl border border-line bg-lake-800 p-6">
+            <h3 class="font-semibold">{title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+    <h2 class="text-3xl font-semibold tracking-tight">{tr('home.quickstart.heading')}</h2>
+    <pre class="mt-6 max-w-3xl overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>limnium init
+limnium backup ~/Documents --tag first
+limnium snapshots
+limnium restore 1 --to /tmp/restored
+limnium verify</code></pre>
+    <p class="mt-4 text-sm text-muted">
+      <Fragment
+        set:html={tr('home.quickstart.text', {
+          download: `<a class="text-accent underline underline-offset-4 hover:text-ink" href="${localePath(locale, '/download/')}">${tr('home.quickstart.link.download')}</a>`,
+          gettingStarted: `<a class="text-accent underline underline-offset-4 hover:text-ink" href="${localePath(locale, '/docs/getting-started/')}">${tr('home.quickstart.link.gettingStarted')}</a>`,
+          build: '<code class="font-mono">cargo build --release</code>',
+          docs: `<a class="text-accent underline underline-offset-4 hover:text-ink" href="${localePath(locale, '/docs/')}">${tr('home.quickstart.link.docs')}</a>`,
+        })}
+      />
+    </p>
+  </section>
+</BaseLayout>
