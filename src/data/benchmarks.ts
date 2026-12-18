@@ -28,9 +28,9 @@ export interface RatioRow {
 
 /** Compression ratio — best LimniFS profile vs the best competitor per dataset. */
 export const RATIO_ROWS: RatioRow[] = [
-  { dataset: 'php source tree', profile: 'max-ratio', limnifs: '8.74%', competitor: '8.80%', tool: 'tar+xz-6', verdict: 'win' },
-  { dataset: 'linux source tree', profile: 'max-ratio', limnifs: '10.26%', competitor: '10.35%', tool: 'tar+xz-6', verdict: 'win' },
-  { dataset: 'python source tree', profile: 'max-ratio', limnifs: '20.91%', competitor: '20.67%', tool: 'tar+xz-6', verdict: 'gap' },
+  { dataset: 'php source tree', profile: 'max-ratio', limnifs: '8.61%', competitor: '8.80%', tool: 'tar+xz-6', verdict: 'win' },
+  { dataset: 'linux source tree', profile: 'max-ratio', limnifs: '10.04%', competitor: '10.35%', tool: 'tar+xz-6', verdict: 'win' },
+  { dataset: 'python source tree', profile: 'max-ratio', limnifs: '20.62%', competitor: '20.67%', tool: 'tar+xz-6', verdict: 'win' },
   { dataset: 'gpt2 weights', profile: 'max-ratio', limnifs: '83.68%', competitor: '83.69%', tool: 'tar+xz-6', verdict: 'win' },
   { dataset: 'resnet50 weights', profile: 'max-ratio', limnifs: '92.55%', competitor: '92.51%', tool: 'tar+xz-6', verdict: 'parity' },
   { dataset: 'whisper-tiny weights', profile: 'max-ratio', limnifs: '45.31%', competitor: '45.27%', tool: 'tar+xz-6', verdict: 'parity' },
