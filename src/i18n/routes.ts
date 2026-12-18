@@ -11,6 +11,7 @@ export const PAGE_ROUTES = {
   docs: '/docs/',
   gettingStarted: '/docs/getting-started/',
   features: '/features/',
+  benchmarks: '/benchmarks/',
   privacy: '/privacy/',
   terms: '/terms/',
   blog: '/blog/',
@@ -20,6 +21,7 @@ export type PageRouteKey = keyof typeof PAGE_ROUTES
 
 export const NAV_ROUTES: ReadonlyArray<{ key: PageRouteKey; labelKey: string }> = [
   { key: 'features', labelKey: 'nav.features' },
+  { key: 'benchmarks', labelKey: 'nav.benchmarks' },
   { key: 'docs', labelKey: 'nav.docs' },
   { key: 'download', labelKey: 'nav.download' },
   { key: 'about', labelKey: 'nav.about' },

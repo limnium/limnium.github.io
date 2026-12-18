@@ -1,0 +1,12 @@
+---
+import BenchmarksPage from '~/views/BenchmarksPage.astro'
+import { localeStaticPaths, parseLocale } from '~/i18n/config'
+
+export function getStaticPaths() {
+  return localeStaticPaths()
+}
+
+const locale = parseLocale(Astro.params.locale)
+---
+
+<BenchmarksPage locale={locale} />
