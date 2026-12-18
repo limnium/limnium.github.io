@@ -121,4 +121,8 @@ export const WHATS_NEW_COMMANDS = [
     cmd: 'limnium setup --local',
     note: 'Local-only preset: vault, common sources, 1-hour RPO, GFS retention defaults, and health notifications.',
   },
+  {
+    cmd: 'limnium schedule --pause',
+    note: 'Pause scheduled snapshot cycles (limnium schedule --resume restarts them); manual backups still run. In the packaged macOS app the menu-bar extra offers Pause/Resume, Open Limnium, and Back Up Now, and new alerts post native macOS notifications.',
+  },
 ]

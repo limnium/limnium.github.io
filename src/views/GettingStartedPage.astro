@@ -180,10 +180,18 @@ const onboardingSteps = [
         </p>
         <pre class="mt-4 overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>limnium init                                    # ~/.limnium/vault (or --vault DIR)
 limnium schedule --source ~/Documents --rpo 5m  # what to protect, how often
+limnium schedule --pause                        # pause scheduled cycles (manual backups still run)
+limnium schedule --resume                       # resume scheduled cycles
 limnium daemon install                          # launchd (macOS) / systemd (Linux)
 limnium daemon status                           # installed? loaded?
 limnium status --daemon                         # CLI as a client of the daemon
 limnium --daemon schedule --list                # inspect the active schedule</code></pre>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+          Scheduled snapshots can be paused without stopping manual backups: use the macOS menu-bar extra's
+          Pause/Resume action or <code class="font-mono text-[0.85em]">limnium schedule --pause</code> /
+          <code class="font-mono text-[0.85em]">--resume</code> (add <code class="font-mono text-[0.85em]">--daemon</code>
+          for the running daemon).
+        </p>
       </div>
       <div class="min-w-0">
         <h3 class="text-xl font-semibold">{tr('gettingStarted.firstSnapshot')}</h3>
