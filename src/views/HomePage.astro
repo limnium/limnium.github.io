@@ -37,6 +37,11 @@ const features = [
     tag: 'exact · near · perceptual · monitor',
   },
   {
+    title: 'Native macOS notifications and menu-bar extra',
+    body: 'The packaged app posts a macOS notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. A menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume for scheduled snapshots; pause persists in the daemon and manual backups still run. Both ride audited native shims under GPUI 0.2.2; Linux and Windows stay with in-app alerts, webhooks, and the CLI.',
+    tag: 'LimniumNotify.dylib · LimniumStatus.dylib · pause/resume',
+  },
+  {
     title: 'Time Machine and iCloud, exceeded',
     body: 'Recovery plans, self-contained recovery kits, and checksum verification; guided local and serve targets; an opt-in APFS snapshot hook; one-command local setup; iPhone/iPad backup import with restore validation; Photos library backup and export; and debounced continuous encrypted sync driven by the OS event journal.',
     tag: 'recovery kits · device + photo backup · continuous sync',
@@ -64,6 +69,10 @@ const features = [
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-19-native-notifications-menu-bar/',
+    title: 'Native macOS notifications and a menu-bar extra: alerts, progress, and pause/resume at a glance',
+  },
   {
     href: '/blog/2026-12-18-limnium-ai-enabled/',
     title: 'Limnium is now AI-enabled: bring your own model to review duplicates and organize folders',
@@ -109,7 +118,8 @@ const principles = [
       Recent progress: an opt-in AI assistant that brings your own OpenAI-compatible model,
       Time Machine and iCloud parity with recovery kits and continuous sync, a live volume
       sunburst with vault-backed safe cleanup, perceptual duplicate detection across images and
-      audio, in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and
+      audio, native macOS alert notifications and a menu-bar extra with pause/resume scheduled
+      snapshots, in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and
       Windows packages, recovery kits, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
@@ -123,6 +133,7 @@ const principles = [
       <li>{tr('home.badge.tiers')}</li>
       <li>{tr('home.badge.rust')}</li>
       <li>AI assistant (opt-in)</li>
+      <li>macOS notifications + menu bar</li>
       <li>Linux + Windows CLI</li>
       <li>11 locales</li>
     </ul>
