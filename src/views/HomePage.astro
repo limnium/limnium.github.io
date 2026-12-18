@@ -18,28 +18,67 @@ const features = [
   },
   {
     title: 'Flat snapshots, O(1) history',
-    body: 'One vault is one content-addressed slab namespace; snapshots are thin manifests. Lookup is O(1) at any history depth — no snapshot chains to replay.',
-    tag: 'no layer chains',
+    body: 'One vault is one content-addressed slab namespace; snapshots are thin manifests. Lookup is O(1) at any history depth — no snapshot chains to replay. Search names, paths, metadata, or opt-in content across every snapshot and time-travel with diff, ls, cat, and versions.',
+    tag: 'no layer chains · search · time travel',
   },
   {
-    title: 'Verified integrity & repair',
-    body: 'Every drop is BLAKE3-checked on decode. Merkle-verified manifests, per-frame commitments on seekable containers, parity repair, and scheduled scrubs catch silent bit-rot early.',
-    tag: 'BLAKE3 · parity · scrub',
+    title: 'Opt-in AI assistant',
+    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or a remote HTTPS gateway. Review duplicate clusters, plan and apply folder organization with vault-backed undo, and ask read-only questions about vault and space summaries. Advisory under the Trust law, dry-run sends nothing, credentials stay as env:/file: references, and prompts carry paths and metadata — never file contents.',
+    tag: 'bring your own model · advisory · dry-run',
+  },
+  {
+    title: 'Live space explorer and safe cleanup',
+    body: 'A live volume sunburst with Reveal and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to Trash, undo from a pre-cleanup vault snapshot. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
+    tag: 'sunburst · reclaim simulator · vault undo',
+  },
+  {
+    title: 'Perceptual duplicates and alerts',
+    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF; rotation-canonical) and audio (WAV, MP3, FLAC, OGG, M4A, AAC) — pure Rust, no C. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
+    tag: 'exact · near · perceptual · monitor',
+  },
+  {
+    title: 'Time Machine and iCloud, exceeded',
+    body: 'Recovery plans, self-contained recovery kits, and checksum verification; guided local and serve targets; an opt-in APFS snapshot hook; one-command local setup; iPhone/iPad backup import with restore validation; Photos library backup and export; and debounced continuous encrypted sync driven by the OS event journal.',
+    tag: 'recovery kits · device + photo backup · continuous sync',
+  },
+  {
+    title: 'Verified integrity, recovery, and security',
+    body: 'Every drop is BLAKE3-checked on decode. Merkle-verified manifests, per-frame commitments, parity repair, scheduled scrubs and restore drills catch silent bit-rot early. WORM Object Lock with a signed audit chain, ransomware anomaly detection with legal-hold pinning, and a declarative policy engine cover the worst day.',
+    tag: 'BLAKE3 · parity · WORM · drills',
   },
   {
     title: 'Encryption that stays yours',
-    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls.',
+    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls. Air-gapped by default: nothing leaves the machine until you explicitly configure a provider or model endpoint.',
     tag: 'client-side · air-gapped',
   },
   {
-    title: 'Multi-tier storage',
-    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers. Tier plans project monthly cost; warm-back shows retrieval cost before you spend a cent.',
-    tag: 'NVMe → S3 → Glacier',
+    title: 'Multi-tier storage over pure-Rust HTTPS',
+    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible and WebDAV providers run in-process over rustls with a pure-Rust crypto provider and Mozilla roots; credentials stay as references and every paid action previews cost first.',
+    tag: 'NVMe → S3 → Glacier · SigV4 · rustls',
   },
   {
-    title: 'Restore only what you need',
-    body: 'Fetch any file from any snapshot with a ranged restore. Point-in-time ls / cat / diff, delta sync into an existing tree, and metadata fidelity across macOS, Linux and Windows.',
-    tag: 'ranged restore · metadata fidelity',
+    title: 'Restore only what you need — everywhere',
+    body: 'Fetch any file from any snapshot with a ranged restore, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar and deb packages; Windows CLI and daemon zip; 11 interface locales.',
+    tag: 'macOS · Linux · Windows · 11 locales',
+  },
+]
+
+const latestPosts = [
+  {
+    href: '/blog/2026-12-18-limnium-ai-enabled/',
+    title: 'Limnium is now AI-enabled: bring your own model to review duplicates and organize folders',
+  },
+  {
+    href: '/blog/2026-12-18-daisydisk-gemini-exceeded/',
+    title: 'DaisyDisk and Gemini, exceeded: live sunburst, vault-backed safe cleanup, and perceptual dedup',
+  },
+  {
+    href: '/blog/2026-12-19-beyond-time-machine-icloud/',
+    title: 'Beyond Time Machine and iCloud: recovery kits, continuous sync, and device/photo backup',
+  },
+  {
+    href: '/blog/2026-12-19-pure-rust-https-linux-ci-packages/',
+    title: 'Pure-Rust HTTPS, Linux desktop CI, and cross-platform packages',
   },
 ]
 
@@ -66,6 +105,13 @@ const principles = [
     <p class="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
+      Recent progress: an opt-in AI assistant that brings your own OpenAI-compatible model,
+      Time Machine and iCloud parity with recovery kits and continuous sync, a live volume
+      sunburst with vault-backed safe cleanup, perceptual duplicate detection across images and
+      audio, in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and
+      Windows packages, recovery kits, and 11 interface locales.
+    </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
       <a href={localePath(locale, '/docs/getting-started/')} class="rounded-lg border border-line bg-lake-800 px-5 py-2.5 text-sm font-semibold text-soft hover:border-line-strong hover:text-ink">{tr('home.cta.getStarted')}</a>
@@ -76,6 +122,9 @@ const principles = [
       <li>{tr('home.badge.encrypted')}</li>
       <li>{tr('home.badge.tiers')}</li>
       <li>{tr('home.badge.rust')}</li>
+      <li>AI assistant (opt-in)</li>
+      <li>Linux + Windows CLI</li>
+      <li>11 locales</li>
     </ul>
   </section>
 
@@ -94,6 +143,35 @@ const principles = [
           </article>
         ))
       }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-6 sm:px-8">
+    <div class="rounded-2xl border border-line bg-lake-900 p-6 sm:p-8">
+      <p class="text-xs uppercase tracking-[0.2em] text-accent">Latest</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight">What changed recently</h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        {
+          latestPosts.map((post) => (
+            <li>
+              <a
+                href={localePath(locale, post.href)}
+                class="text-sm leading-relaxed text-accent underline underline-offset-4 hover:text-ink"
+              >
+                {post.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-5 text-sm">
+        <a
+          href={localePath(locale, '/blog/')}
+          class="text-accent underline underline-offset-4 hover:text-ink"
+        >
+          All news
+        </a>
+      </p>
     </div>
   </section>
 
