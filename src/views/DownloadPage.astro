@@ -166,10 +166,11 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
       }
     </div>
     <p class="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
-      The GPUI desktop app ships on macOS and Linux (Wayland/X11 with Vulkan). Windows ships the CLI and daemon over
-      named-pipe IPC and the service installer; the pinned GPUI 0.2.2 has no Windows target. On macOS, the packaged app
-      also adds a native menu-bar extra (status, live progress, Open Limnium, Back Up Now, Pause/Resume) and opt-in
-      native alert notifications; Linux and Windows keep alerts in-app and in opt-in webhooks under GPUI 0.2.2, with
+      The GPUI desktop app ships on macOS, Linux (Wayland/X11 with Vulkan), and Windows (Win32/DirectX, MSVC) with
+      named-pipe IPC, a Win32 notification-area tray, and an optional WiX MSI. On macOS, the packaged app also adds a
+      native menu-bar extra (status, live progress, Open Limnium, Back Up Now, Pause/Resume) and opt-in native alert
+      notifications; Linux and Windows use their native trays (StatusNotifierItem / Win32) and keep OS alert
+      notifications in-app/webhooks, with
       <code class="font-mono text-[0.85em]">limnium schedule --pause</code> /
       <code class="font-mono text-[0.85em]">--resume</code> in the CLI. See the
       <a class="text-accent underline underline-offset-4 hover:text-ink" href={localePath(locale, '/features/')}>features page</a>
