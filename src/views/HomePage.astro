@@ -28,13 +28,13 @@ const features = [
   },
   {
     title: 'Live space explorer and safe cleanup',
-    body: 'A live volume sunburst with Reveal and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to Trash, undo from a pre-cleanup vault snapshot. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
-    tag: 'sunburst · reclaim simulator · vault undo',
+    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash (macOS NSFileManager shim; freedesktop.org on Linux, with rename fallback and --trash-dir), undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
+    tag: 'sunburst · reclaim simulator · native Trash · vault undo',
   },
   {
     title: 'Perceptual duplicates and alerts',
-    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF; rotation-canonical) and audio (WAV, MP3, FLAC, OGG, M4A, AAC) — pure Rust, no C. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
-    tag: 'exact · near · perceptual · monitor',
+    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF, HEIC/HEIF, AVIF; rotation-canonical), audio (WAV, MP3, FLAC, OGG, M4A, AAC), and the first keyframe of AV1 video in MP4/MOV — pure Rust, no C, via heifer for HEIF/AVIF and AV1. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
+    tag: 'exact · near · perceptual · HEIC/AVIF/AV1 · monitor',
   },
   {
     title: 'Native macOS notifications and menu-bar extra',
@@ -62,6 +62,11 @@ const features = [
     tag: 'NVMe → S3 → Glacier · SigV4 · rustls',
   },
   {
+    title: 'Dropbox, Google Drive, and OneDrive over OAuth2',
+    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. SFTP/SSH stays blocked: no pure-Rust SSH crypto backend exists within MSRV 1.85 without C or assembly, and no SFTP dependency was added.',
+    tag: 'device code · loopback PKCE · token refs',
+  },
+  {
     title: 'Restore only what you need — everywhere',
     body: 'Fetch any file from any snapshot with a ranged restore, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar and deb packages; Windows CLI and daemon zip; 11 interface locales.',
     tag: 'macOS · Linux · Windows · 11 locales',
@@ -69,6 +74,10 @@ const features = [
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-19-oauth-quicklook-heic-avif/',
+    title: 'OAuth cloud providers, Quick Look, native Trash, and HEIC/AVIF/AV1 dedup',
+  },
   {
     href: '/blog/2026-12-19-native-notifications-menu-bar/',
     title: 'Native macOS notifications and a menu-bar extra: alerts, progress, and pause/resume at a glance',
@@ -115,12 +124,14 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: an opt-in AI assistant that brings your own OpenAI-compatible model,
-      Time Machine and iCloud parity with recovery kits and continuous sync, a live volume
-      sunburst with vault-backed safe cleanup, perceptual duplicate detection across images and
-      audio, native macOS alert notifications and a menu-bar extra with pause/resume scheduled
-      snapshots, in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and
-      Windows packages, recovery kits, and 11 interface locales.
+      Recent progress: OAuth2 storage providers for Dropbox, Google Drive, and OneDrive, macOS
+      Quick Look previews and OS-native Trash, perceptual duplicate detection across HEIC/HEIF,
+      AVIF, and AV1 video keyframes alongside images and audio, an opt-in AI assistant that
+      brings your own OpenAI-compatible model, Time Machine and iCloud parity with recovery
+      kits and continuous sync, a live volume sunburst with vault-backed safe cleanup, native
+      macOS alert notifications and a menu-bar extra with pause/resume scheduled snapshots,
+      in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and Windows
+      packages, recovery kits, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
@@ -134,6 +145,8 @@ const principles = [
       <li>{tr('home.badge.rust')}</li>
       <li>AI assistant (opt-in)</li>
       <li>macOS notifications + menu bar</li>
+      <li>Quick Look + native Trash</li>
+      <li>Dropbox · Drive · OneDrive</li>
       <li>Linux + Windows CLI</li>
       <li>11 locales</li>
     </ul>
