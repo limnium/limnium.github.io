@@ -133,11 +133,12 @@ const onboardingSteps = [
     <div class="mt-6 max-w-3xl rounded-xl border border-line bg-lake-900 p-5">
       <p class="text-xs uppercase tracking-[0.16em] text-accent">Linux and Windows</p>
       <p class="mt-2 text-sm leading-relaxed text-soft">
-        The release workflow also builds a Linux tarball and optional .deb (CLI, daemon, and the GPUI app when built)
-        and a Windows CLI/daemon zip. Linux and Windows artifacts are unsigned and verified by
+        The release workflow also builds a Linux tarball, optional .deb and .rpm (CLI, daemon, and the GPUI app when
+        built) and a Windows zip with CLI, daemon, and desktop app (plus an optional WiX MSI). Linux and Windows
+        artifacts are unsigned and verified by
         <code class="font-mono text-[0.85em]">SHA256SUMS-linux</code> /
         <code class="font-mono text-[0.85em]">SHA256SUMS-windows</code> plus the GitHub Actions build provenance.
-        Windows has no desktop app on the pinned GPUI 0.2.2. A signed, notarized macOS DMG requires the owner’s
+        A signed, notarized macOS DMG requires the owner’s
         Developer ID, notary, and Sparkle secrets; until a release is cut, the download page points at GitHub Releases
         instead of inventing a version.
       </p>

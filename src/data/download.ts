@@ -75,9 +75,9 @@ limnium daemon install`,
   },
   {
     platform: 'Windows',
-    title: 'Windows x86_64 (CLI and daemon)',
+    title: 'Windows x86_64 (CLI, daemon, desktop app)',
     artifacts: 'limnium-X.Y.Z-x86_64-windows.zip',
-    body: 'Built by the release workflow: limnium.exe, limniumd.exe, README, and inner SHA256SUMS. Named-pipe IPC and the Service Control Manager installer are supported. There is no Windows desktop app on the pinned GPUI 0.2.2. Windows artifacts are unsigned; verify with SHA256SUMS-windows and the GitHub Actions build provenance.',
+    body: 'Built by the release workflow: limnium.exe, limniumd.exe, limnium-app.exe, README, and inner SHA256SUMS, plus an optional WiX MSI when candle.exe/light.exe are available. The desktop app speaks named-pipe IPC and includes the Win32 notification-area tray; the Service Control Manager installer is supported. Windows artifacts are unsigned; verify with SHA256SUMS-windows and the GitHub Actions build provenance.',
     code: `Expand-Archive limnium-X.Y.Z-x86_64-windows.zip
 Get-FileHash -Algorithm SHA256 limnium-X.Y.Z-x86_64-windows.zip
 .\\limnium.exe daemon install`,
