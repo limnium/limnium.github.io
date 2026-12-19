@@ -28,18 +28,18 @@ const features = [
   },
   {
     title: 'Live space explorer and safe cleanup',
-    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash (macOS NSFileManager shim; freedesktop.org on Linux, with rename fallback and --trash-dir), undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
-    tag: 'sunburst · reclaim simulator · native Trash · vault undo',
+    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash — macOS NSFileManager shim, freedesktop.org on Linux, and the Windows Recycle Bin via SHFileOperationW with FOF_ALLOWUNDO (deterministic $Recycle.Bin report marker; Explorer Restore or the vault backup recovers it) — with rename fallback, graceful native fallback, and --trash-dir, then undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
+    tag: 'sunburst · reclaim simulator · Recycle Bin / Trash · vault undo',
   },
   {
     title: 'Perceptual duplicates and alerts',
-    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF, HEIC/HEIF, AVIF; rotation-canonical), audio (WAV, MP3, FLAC, OGG, M4A, AAC), and the first keyframe of AV1 video in MP4/MOV — pure Rust, no C, via heifer for HEIF/AVIF and AV1. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
-    tag: 'exact · near · perceptual · HEIC/AVIF/AV1 · monitor',
+    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar layouts, HEIC/HEIF, AVIF; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1 video in MP4/MOV and Matroska/WebM — pure Rust, no C, via heifer for HEIF/AVIF and AV1, symphonia-opus for Opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
+    tag: 'exact · near · perceptual · Opus/ALAC/AV1 · monitor',
   },
   {
-    title: 'Native macOS notifications and menu-bar extra',
-    body: 'The packaged app posts a macOS notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. A menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume for scheduled snapshots; pause persists in the daemon and manual backups still run. Both ride audited native shims under GPUI 0.2.2; Linux and Windows stay with in-app alerts, webhooks, and the CLI.',
-    tag: 'LimniumNotify.dylib · LimniumStatus.dylib · pause/resume',
+    title: 'Notifications, menu-bar extra, and Linux tray',
+    body: 'The packaged macOS app posts a macOS notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. A macOS menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions when a session bus and tray host are present and is a graceful no-op otherwise. Pause persists in the daemon (limnium schedule --pause / --resume) and manual backups still run; Windows tray remains unavailable under GPUI 0.2.2.',
+    tag: 'LimniumNotify.dylib · Linux SNI tray · pause/resume',
   },
   {
     title: 'Time Machine and iCloud, exceeded',
@@ -74,6 +74,10 @@ const features = [
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-19-recycle-bin-linux-tray-media-formats/',
+    title: 'Windows Recycle Bin, a Linux tray, and broader media dedup: ALAC, Opus, planar TIFF, Matroska/WebM, and AV1',
+  },
   {
     href: '/blog/2026-12-19-oauth-quicklook-heic-avif/',
     title: 'OAuth cloud providers, Quick Look, native Trash, and HEIC/AVIF/AV1 dedup',
@@ -125,11 +129,13 @@ const principles = [
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
       Recent progress: OAuth2 storage providers for Dropbox, Google Drive, and OneDrive, macOS
-      Quick Look previews and OS-native Trash, perceptual duplicate detection across HEIC/HEIF,
-      AVIF, and AV1 video keyframes alongside images and audio, an opt-in AI assistant that
-      brings your own OpenAI-compatible model, Time Machine and iCloud parity with recovery
-      kits and continuous sync, a live volume sunburst with vault-backed safe cleanup, native
-      macOS alert notifications and a menu-bar extra with pause/resume scheduled snapshots,
+      Quick Look previews and OS-native Trash — including the Windows Recycle Bin — a Linux
+      StatusNotifierItem tray, perceptual duplicate detection across HEIC/HEIF, AVIF, AV1
+      video keyframes in MP4/MOV and Matroska/WebM, ALAC/AIFF/CAF/ADPCM/Opus audio, planar
+      TIFF, and Matroska/WebM audio, an opt-in AI assistant that brings your own
+      OpenAI-compatible model, Time Machine and iCloud parity with recovery kits and
+      continuous sync, a live volume sunburst with vault-backed safe cleanup, native macOS
+      alert notifications and a menu-bar extra with pause/resume scheduled snapshots,
       in-process pure-Rust HTTPS for S3 and WebDAV, Linux desktop CI with Linux and Windows
       packages, recovery kits, and 11 interface locales.
     </p>
@@ -144,8 +150,8 @@ const principles = [
       <li>{tr('home.badge.tiers')}</li>
       <li>{tr('home.badge.rust')}</li>
       <li>AI assistant (opt-in)</li>
-      <li>macOS notifications + menu bar</li>
-      <li>Quick Look + native Trash</li>
+      <li>macOS notifications + Linux tray</li>
+      <li>Quick Look + Recycle Bin</li>
       <li>Dropbox · Drive · OneDrive</li>
       <li>Linux + Windows CLI</li>
       <li>11 locales</li>
