@@ -23,7 +23,7 @@ const features = [
   },
   {
     title: 'Opt-in AI assistant',
-    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant, Review → Ask AI for review (advisory) with Trust-law badges, and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
+    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant (config, dry-run/live test, and a read-only Q&A panel with optional vault context or path, bounded answer, and usage/cost), Review → Ask AI for review (advisory) with Trust-law badges and live and/or snapshot scans (--from-snapshots/--include-snapshots/--seq), and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, recorded source SHA-256 fingerprints rechecked at apply, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
     tag: 'bring your own model · daemon IPC · advisory · dry-run',
   },
   {
@@ -33,7 +33,7 @@ const features = [
   },
   {
     title: 'Perceptual duplicates and alerts',
-    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar layouts and palette images at 1/2/4/8-bit depths with strips or tiles and Predictor 2, HEIC/HEIF, AVIF, plus HEIC/HEIF/AVIF image sequences; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC including IMA4 ADPCM, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1, HEVC, VP9, and H.264 video in MP4/MOV and Matroska/WebM (H.264 VUI colour metadata drives range and BT.601/709/2020 matrix; VP9-in-ISOBMFF fixtures included) — pure Rust, no C, via heifer/heifer-av1-dec/heifer-hevc-dec, vp9dec, rusty_h264-decoder, and symphonia-opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
+    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar layouts, palette images at 1/2/4/8-bit depths with strips or tiles, JPEG-in-TIFF palette compression, and Predictor 2 for every palette depth, HEIC/HEIF, AVIF, plus HEIC/HEIF/AVIF image sequences; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC including IMA4 ADPCM and MACE3/MACE6, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1, HEVC, VP9, and H.264 video in MP4/MOV and Matroska/WebM (H.264 VUI colour metadata drives range and BT.601/709/2020 matrix; HDR PQ/HLG tone mapping via ST 2084/BT.2100, BT.2020/P3→BT.709, extended Reinhard; VP9-in-ISOBMFF fixtures included) — pure Rust, no C, via heifer/heifer-av1-dec/heifer-hevc-dec, vp9dec, rusty_h264-decoder, and symphonia-opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
     tag: 'exact · near · perceptual · HEVC/VP9/H.264 · monitor',
   },
   {
@@ -63,12 +63,12 @@ const features = [
   },
   {
     title: 'Multi-tier storage over pure-Rust HTTPS',
-    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key); credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
+    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key), add mTLS client certificates (--tls-client-ca/--tls-require-client-cert, tls_client_ca/require_client_cert) and live certificate, key, and client-CA reload without restart, and report TLS diagnostics via limnium --json serve (tls, mtls, tls_info); library clients use HttpClient::with_client_auth. Credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
     tag: 'NVMe → S3 → Glacier · SigV4 · rustls · serve TLS',
   },
   {
     title: 'Dropbox, Google Drive, OneDrive, and pure-Rust SFTP',
-    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers; Ed25519/ECDSA/RSA host keys and publickey auth plus Unix ssh-agent; keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. Residual: no OpenSSH certificates, Windows ssh-agent, or ProxyCommand.',
+    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers (aes192-ctr included) with hmac-sha2-256/512 and encrypt-then-MAC variants; Ed25519/ECDSA/RSA host keys and OpenSSH host certificates verified through @cert-authority known_hosts, plus Ed25519/ECDSA/RSA publickey auth and ssh-agent (Unix socket, Windows OpenSSH named pipe); keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias) with Match blocks (all, host, originalhost, user); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. Residual: user certificates/CertificateFile, ProxyCommand, other Match criteria, and port or remote forwarding.',
     tag: 'device code · loopback PKCE · SFTP + ProxyJump',
   },
   {
@@ -79,6 +79,10 @@ const features = [
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-20-final-sota-polish-ai-qa-mtls-ssh-certs-hdr/',
+    title: 'AI Q&A, serve mTLS with live reload, SFTP host certificates and Match blocks, and HDR perceptual dedup',
+  },
   {
     href: '/blog/2026-12-20-ai-console-serve-tls-keychain-advanced-sftp/',
     title: 'AI in the daemon and GUI, native serve TLS, OS-keychain credentials, expanded SFTP, and cross-platform notifications',
@@ -141,19 +145,18 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: native in-process HTTPS for limnium serve (--tls-cert/--tls-key, serve.json
-      tls_cert/tls_key) and OS-keychain credential references (macOS Keychain, Linux Secret Service,
-      Windows Credential Manager) with limnium secret set/delete; the opt-in AI assistant wired
-      through daemon IPC and the desktop app (Settings → AI assistant, advisory duplicate review with
-      Trust-law badges, live-disk AI folder organizer with typed plan-id confirmation and undo); an
-      expanded pure-Rust SFTP provider (chacha20-poly1305/AES-GCM/AES-CTR, Ed25519/ECDSA/RSA host
-      keys, publickey auth and ssh-agent, keyboard-interactive, ssh_config, ProxyJump chains,
-      posix-rename/fsync); cross-platform native notifications (Linux org.freedesktop.Notifications,
-      Windows tray balloons), HTTPS webhooks, optional Linux AppImage packaging; and deeper
-      perceptual dedup (AIFF-C IMA4 ADPCM, palette TIFF 1/2/4/8 bps with tiles and Predictor 2,
-      H.264 VUI colour metadata, VP9-in-ISOBMFF fixtures). Earlier waves added the Windows desktop
-      app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash, recovery kits,
-      continuous sync, the live sunburst, and 11 interface locales.
+      Recent progress: a read-only Q&A panel in Settings → AI assistant (question, optional vault context
+      or path, dry-run/live Ask, bounded answer, usage/cost), snapshot-scan AI duplicate review, and
+      organizer source SHA-256 fingerprints rechecked at apply; limnium serve mTLS client certificates
+      (--tls-client-ca/--tls-require-client-cert), live certificate/key/client-CA reload without restart,
+      tls_info diagnostics in serve --json, and HttpClient::with_client_auth; SFTP aes192-ctr,
+      hmac-sha2-512 and ETM MACs, Windows ssh-agent named-pipe auth, ssh_config Match blocks, and
+      OpenSSH host certificates with @cert-authority verification; and deeper perceptual dedup
+      (JPEG-in-TIFF palette, sub-byte palette Predictor 2, AIFF-C MACE3/MACE6, and PQ/HLG HDR tone
+      mapping with BT.2020/P3→BT.709 and extended Reinhard). Earlier waves added native serve TLS,
+      OS-keychain credentials, the AI assistant over daemon IPC and GUI, cross-platform notifications,
+      the Windows desktop app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash,
+      recovery kits, continuous sync, the live sunburst, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
@@ -165,9 +168,9 @@ const principles = [
       <li>{tr('home.badge.encrypted')}</li>
       <li>{tr('home.badge.tiers')}</li>
       <li>{tr('home.badge.rust')}</li>
-      <li>AI assistant (opt-in)</li>
+      <li>AI assistant + Q&A</li>
       <li>Native alerts on macOS · Linux · Windows</li>
-      <li>Serve TLS · OS-keychain secrets</li>
+      <li>Serve mTLS · live TLS reload</li>
       <li>Quick Look + Recycle Bin</li>
       <li>SFTP · Dropbox · Drive · OneDrive</li>
       <li>Linux + Windows apps</li>
