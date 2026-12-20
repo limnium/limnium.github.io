@@ -63,13 +63,13 @@ const features = [
   },
   {
     title: 'Multi-tier storage over pure-Rust HTTPS',
-    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key), add mTLS client certificates (--tls-client-ca/--tls-require-client-cert, tls_client_ca/require_client_cert) and live certificate, key, and client-CA reload without restart, and report TLS diagnostics via limnium --json serve (tls, mtls, tls_info); library clients use HttpClient::with_client_auth. Credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
+    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key), add mTLS client certificates (--tls-client-ca/--tls-require-client-cert, tls_client_ca/require_client_cert) and live certificate, key, and client-CA reload without restart, and report TLS diagnostics via limnium --json serve (tls, mtls, tls_info); clients can add a private CA trust anchor (--tls-ca / ca_file) and present mTLS client certificates (--tls-client-cert/--tls-client-key on agent, restore --from, target add --serve-url, and provider add --url); library clients use ClientTlsOptions, HttpClient::with_client_auth, or with_ca_file. Credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
     tag: 'NVMe → S3 → Glacier · SigV4 · rustls · serve TLS',
   },
   {
-    title: 'Dropbox, Google Drive, OneDrive, and pure-Rust SFTP',
-    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers (aes192-ctr included) with hmac-sha2-256/512 and encrypt-then-MAC variants; Ed25519/ECDSA/RSA host keys and OpenSSH host certificates verified through @cert-authority known_hosts, plus Ed25519/ECDSA/RSA publickey auth and ssh-agent (Unix socket, Windows OpenSSH named pipe); keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias) with Match blocks (all, host, originalhost, user); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. Residual: user certificates/CertificateFile, ProxyCommand, other Match criteria, and port or remote forwarding.',
-    tag: 'device code · loopback PKCE · SFTP + ProxyJump',
+    title: 'Dropbox, Google Drive, OneDrive, pure-Rust SFTP, and SMB2/3',
+    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256 and ECDH P-256/P-384 KEX, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers (aes192-ctr included) with hmac-sha2-256/512 and encrypt-then-MAC variants, zlib@openssh.com/zlib compression; Ed25519/ECDSA/RSA host keys and OpenSSH host certificates verified through @cert-authority known_hosts, plus Ed25519/ECDSA/RSA publickey auth, OpenSSH user certificates (--sftp-key-cert-ref or CertificateFile) and ssh-agent (Unix socket, Windows OpenSSH named pipe, certificate identities); keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias) with Match blocks (all, host, originalhost, user); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. An SMB2/3 server (Windows share, Samba, NAS) is a first-class provider endpoint through a pure-Rust SMB2/3 client over the smb2 crate: named-account NTLM with credential references, request signing required by default, optional SMB3 encryption, listed/ranged-read/write/delete/head operations, bootstrap and test probes, routing, placement, sync, restore and WORM refusal. Residual: ProxyCommand, other Match criteria, and port or remote forwarding.',
+    tag: 'device code · loopback PKCE · SFTP + SMB + ProxyJump',
   },
   {
     title: 'Restore only what you need — everywhere',
@@ -79,6 +79,10 @@ const features = [
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-20-smb-fuse-mtls-ssh-certs/',
+    title: 'SMB2/3 provider, read-only FUSE snapshot mount, mTLS client certificates, and the final SSH edges',
+  },
   {
     href: '/blog/2026-12-20-final-sota-polish-ai-qa-mtls-ssh-certs-hdr/',
     title: 'AI Q&A, serve mTLS with live reload, SFTP host certificates and Match blocks, and HDR perceptual dedup',
@@ -145,17 +149,17 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: a read-only Q&A panel in Settings → AI assistant (question, optional vault context
-      or path, dry-run/live Ask, bounded answer, usage/cost), snapshot-scan AI duplicate review, and
-      organizer source SHA-256 fingerprints rechecked at apply; limnium serve mTLS client certificates
-      (--tls-client-ca/--tls-require-client-cert), live certificate/key/client-CA reload without restart,
-      tls_info diagnostics in serve --json, and HttpClient::with_client_auth; SFTP aes192-ctr,
-      hmac-sha2-512 and ETM MACs, Windows ssh-agent named-pipe auth, ssh_config Match blocks, and
-      OpenSSH host certificates with @cert-authority verification; and deeper perceptual dedup
-      (JPEG-in-TIFF palette, sub-byte palette Predictor 2, AIFF-C MACE3/MACE6, and PQ/HLG HDR tone
-      mapping with BT.2020/P3→BT.709 and extended Reinhard). Earlier waves added native serve TLS,
-      OS-keychain credentials, the AI assistant over daemon IPC and GUI, cross-platform notifications,
-      the Windows desktop app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash,
+      Recent progress: a pure-Rust SMB2/3 provider transport (named-account NTLM, signed
+      sessions, optional SMB3 encryption, CLI/GUI/daemon parity, loopback mock tests); a
+      read-only FUSE snapshot mount (limnium mount SEQ|latest MOUNTPOINT, opt-in fuse
+      feature, pure-Rust fuse3, EROFS on every mutation); mTLS client certificates and
+      custom CA trust anchors (--tls-ca, --tls-client-cert/--tls-client-key, ca_file/
+      client_cert/client_key for HTTP-range providers, ClientTlsOptions); and the final SSH
+      edges — ECDH P-256/P-384 KEX, zlib@openssh.com/zlib compression, and OpenSSH user
+      certificates via --sftp-key-cert-ref, ssh_config CertificateFile, and ssh-agent.
+      Earlier waves added serve mTLS with live reload, the AI assistant with Q&A over daemon
+      IPC and GUI, OS-keychain credentials, cross-platform notifications, the Windows
+      desktop app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash,
       recovery kits, continuous sync, the live sunburst, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
@@ -172,7 +176,8 @@ const principles = [
       <li>Native alerts on macOS · Linux · Windows</li>
       <li>Serve mTLS · live TLS reload</li>
       <li>Quick Look + Recycle Bin</li>
-      <li>SFTP · Dropbox · Drive · OneDrive</li>
+      <li>SFTP · SMB2/3 · Dropbox · Drive · OneDrive</li>
+      <li>Read-only FUSE mount</li>
       <li>Linux + Windows apps</li>
       <li>Windows MSI · Linux RPM · AppImage</li>
       <li>11 locales</li>
