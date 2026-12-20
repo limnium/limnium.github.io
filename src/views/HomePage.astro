@@ -23,8 +23,8 @@ const features = [
   },
   {
     title: 'Opt-in AI assistant',
-    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or a remote HTTPS gateway. Review duplicate clusters, plan and apply folder organization with vault-backed undo, and ask read-only questions about vault and space summaries. Advisory under the Trust law, dry-run sends nothing, credentials stay as env:/file: references, and prompts carry paths and metadata — never file contents.',
-    tag: 'bring your own model · advisory · dry-run',
+    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant, Review → Ask AI for review (advisory) with Trust-law badges, and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
+    tag: 'bring your own model · daemon IPC · advisory · dry-run',
   },
   {
     title: 'Live space explorer and safe cleanup',
@@ -33,18 +33,18 @@ const features = [
   },
   {
     title: 'Perceptual duplicates and alerts',
-    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar and 8-bit palette layouts, HEIC/HEIF, AVIF, plus HEIC/HEIF/AVIF image sequences; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1, HEVC, VP9, and H.264 video in MP4/MOV and Matroska/WebM — pure Rust, no C, via heifer/heifer-av1-dec/heifer-hevc-dec, vp9dec, rusty_h264-decoder, and symphonia-opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
+    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar layouts and palette images at 1/2/4/8-bit depths with strips or tiles and Predictor 2, HEIC/HEIF, AVIF, plus HEIC/HEIF/AVIF image sequences; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC including IMA4 ADPCM, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1, HEVC, VP9, and H.264 video in MP4/MOV and Matroska/WebM (H.264 VUI colour metadata drives range and BT.601/709/2020 matrix; VP9-in-ISOBMFF fixtures included) — pure Rust, no C, via heifer/heifer-av1-dec/heifer-hevc-dec, vp9dec, rusty_h264-decoder, and symphonia-opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
     tag: 'exact · near · perceptual · HEVC/VP9/H.264 · monitor',
   },
   {
     title: 'Notifications, menu-bar extra, and desktop trays',
-    body: 'The packaged macOS app posts a macOS notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. A macOS menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions, and on Windows a native Win32 notification-area tray (Shell_NotifyIconW + TrackPopupMenu) does the same when the Explorer shell taskbar is present — both are graceful no-ops otherwise. Pause persists in the daemon (limnium schedule --pause / --resume) and manual backups still run.',
-    tag: 'LimniumNotify.dylib · Linux SNI · Windows tray · pause/resume',
+    body: 'Native alerts now ship on all three desktops: the app posts a notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. macOS uses the LimniumNotify.dylib shim, Linux calls org.freedesktop.Notifications over the session D-Bus, and Windows shows notification-area balloons on its tray icon. A macOS menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions, and on Windows a native Win32 tray (Shell_NotifyIconW + TrackPopupMenu) does the same when the Explorer shell taskbar is present — both are graceful no-ops otherwise. Alert webhooks accept https:// over the in-process TLS client. Pause persists in the daemon (limnium schedule --pause / --resume) and manual backups still run.',
+    tag: 'native alerts · Linux/Windows trays · HTTPS webhooks',
   },
   {
     title: 'Windows desktop app and installers',
-    body: 'limnium-app builds on Windows with GPUI 0.2.2 (Win32/DirectX, MSVC), speaks the daemon JSON-RPC protocol over the Windows named pipe for every app method, and runs in a gate on windows-latest CI alongside macOS. The release zip now carries limnium-app.exe with an optional WiX MSI (Program Files install); Linux adds optional RPM packaging beside tar, deb, and the systemd unit.',
-    tag: 'Windows app · named pipe · MSI · RPM',
+    body: 'limnium-app builds on Windows with GPUI 0.2.2 (Win32/DirectX, MSVC), speaks the daemon JSON-RPC protocol over the Windows named pipe for every app method, and runs in a gate on windows-latest CI alongside macOS. The release zip carries limnium-app.exe with an optional WiX MSI (Program Files install); Linux adds optional RPM and AppImage packaging (appimagetool, deterministic AppDir, graceful skip when unavailable) beside tar, deb, and the systemd unit.',
+    tag: 'Windows app · named pipe · MSI · RPM · AppImage',
   },
   {
     title: 'Time Machine and iCloud, exceeded',
@@ -58,27 +58,31 @@ const features = [
   },
   {
     title: 'Encryption that stays yours',
-    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls. Air-gapped by default: nothing leaves the machine until you explicitly configure a provider or model endpoint.',
+    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls. Configs store credentials only as env:, file:, or OS-keychain references — macOS Keychain (LimniumKeychain.dylib), Linux Secret Service, Windows Credential Manager, with limnium secret set/delete — never in plaintext. Air-gapped by default: nothing leaves the machine until you explicitly configure a provider or model endpoint.',
     tag: 'client-side · air-gapped',
   },
   {
     title: 'Multi-tier storage over pure-Rust HTTPS',
-    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible and WebDAV providers run in-process over rustls with a pure-Rust crypto provider and Mozilla roots; credentials stay as references and every paid action previews cost first.',
-    tag: 'NVMe → S3 → Glacier · SigV4 · rustls',
+    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key); credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
+    tag: 'NVMe → S3 → Glacier · SigV4 · rustls · serve TLS',
   },
   {
     title: 'Dropbox, Google Drive, OneDrive, and pure-Rust SFTP',
-    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256, ssh-ed25519 host keys with required SHA256 fingerprint or known_hosts verification (no auto-trust), aes128-ctr + hmac-sha2-256, password or Ed25519 auth, SFTP v3 CRUD/ranges/listing/rename/mkdir, routing/sync/restore, WORM refusal, CLI and GUI. Deliberate SSH subset: no RSA/ECDSA, ssh-agent, ProxyJump, or AEAD.',
-    tag: 'device code · loopback PKCE · SFTP v3',
+    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers; Ed25519/ECDSA/RSA host keys and publickey auth plus Unix ssh-agent; keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. Residual: no OpenSSH certificates, Windows ssh-agent, or ProxyCommand.',
+    tag: 'device code · loopback PKCE · SFTP + ProxyJump',
   },
   {
     title: 'Restore only what you need — everywhere',
-    body: 'Fetch any file from any snapshot with a ranged restore, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar, deb, and rpm packages; Windows GPUI app plus CLI and daemon in the zip with an optional WiX MSI; 11 interface locales.',
+    body: 'Fetch any file from any snapshot with a ranged restore, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar, deb, rpm, and optional AppImage packages; Windows GPUI app plus CLI and daemon in the zip with an optional WiX MSI; 11 interface locales.',
     tag: 'macOS · Linux · Windows · 11 locales',
   },
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-20-ai-console-serve-tls-keychain-advanced-sftp/',
+    title: 'AI in the daemon and GUI, native serve TLS, OS-keychain credentials, expanded SFTP, and cross-platform notifications',
+  },
   {
     href: '/blog/2026-12-19-windows-app-tray-sftp-all-media-codecs/',
     title: 'Windows app, tray, MSI and RPM, pure-Rust SFTP, and full HEVC/VP9/H.264 image-sequence dedup',
@@ -137,17 +141,19 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: a Windows GPUI desktop app with named-pipe daemon IPC and a native
-      notification-area tray, limnium-app.exe in the Windows zip plus an optional WiX MSI, Linux
-      RPM packaging and a pure-Rust StatusNotifierItem tray, a pure-Rust SSH-2 + SFTP v3 provider
-      with fail-closed host-key verification, perceptual duplicate detection across HEIC/HEIF/AVIF
-      image sequences, palette TIFF, HEVC/VP9/H.264/AV1 video keyframes in MP4/MOV and
-      Matroska/WebM, ALAC/AIFF/CAF/ADPCM/Opus audio, an opt-in AI assistant that brings your own
-      OpenAI-compatible model, OAuth2 providers for Dropbox, Google Drive, and OneDrive, macOS
-      Quick Look previews and OS-native Trash including the Windows Recycle Bin, recovery kits
-      and continuous sync, a live volume sunburst with vault-backed safe cleanup, native macOS
-      alert notifications and a menu-bar extra with pause/resume, in-process pure-Rust HTTPS for
-      S3 and WebDAV, and 11 interface locales.
+      Recent progress: native in-process HTTPS for limnium serve (--tls-cert/--tls-key, serve.json
+      tls_cert/tls_key) and OS-keychain credential references (macOS Keychain, Linux Secret Service,
+      Windows Credential Manager) with limnium secret set/delete; the opt-in AI assistant wired
+      through daemon IPC and the desktop app (Settings → AI assistant, advisory duplicate review with
+      Trust-law badges, live-disk AI folder organizer with typed plan-id confirmation and undo); an
+      expanded pure-Rust SFTP provider (chacha20-poly1305/AES-GCM/AES-CTR, Ed25519/ECDSA/RSA host
+      keys, publickey auth and ssh-agent, keyboard-interactive, ssh_config, ProxyJump chains,
+      posix-rename/fsync); cross-platform native notifications (Linux org.freedesktop.Notifications,
+      Windows tray balloons), HTTPS webhooks, optional Linux AppImage packaging; and deeper
+      perceptual dedup (AIFF-C IMA4 ADPCM, palette TIFF 1/2/4/8 bps with tiles and Predictor 2,
+      H.264 VUI colour metadata, VP9-in-ISOBMFF fixtures). Earlier waves added the Windows desktop
+      app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash, recovery kits,
+      continuous sync, the live sunburst, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
@@ -160,11 +166,12 @@ const principles = [
       <li>{tr('home.badge.tiers')}</li>
       <li>{tr('home.badge.rust')}</li>
       <li>AI assistant (opt-in)</li>
-      <li>macOS notifications + Linux/Windows trays</li>
+      <li>Native alerts on macOS · Linux · Windows</li>
+      <li>Serve TLS · OS-keychain secrets</li>
       <li>Quick Look + Recycle Bin</li>
       <li>SFTP · Dropbox · Drive · OneDrive</li>
       <li>Linux + Windows apps</li>
-      <li>Windows MSI · Linux RPM</li>
+      <li>Windows MSI · Linux RPM · AppImage</li>
       <li>11 locales</li>
     </ul>
   </section>
