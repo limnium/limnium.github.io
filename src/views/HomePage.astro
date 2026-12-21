@@ -28,7 +28,7 @@ const features = [
   },
   {
     title: 'Live space explorer and safe cleanup',
-    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash — macOS NSFileManager shim, freedesktop.org on Linux, and the Windows Recycle Bin via SHFileOperationW with FOF_ALLOWUNDO (deterministic $Recycle.Bin report marker; Explorer Restore or the vault backup recovers it) — with rename fallback, graceful native fallback, and --trash-dir, then undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint. The smart junk scanner and recurring duplicate monitor surface cache, temp, log, stale-installer, and new duplicate candidates without ever deleting.',
+    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash — macOS NSFileManager shim, freedesktop.org on Linux, and the Windows Recycle Bin via SHFileOperationW with FOF_ALLOWUNDO (deterministic $Recycle.Bin report marker; Explorer Restore or the vault backup recovers it) — with rename fallback, graceful native fallback, and --trash-dir, then undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint and the macOS app offers an opt-in Scan as administrator… (Authorization Services shim, read-only, elevated badge). Review → Smart junk & old large files scans cache, temp, logs, stale installers, old large files, and empty items over daemon IPC into the same confirmed cleanup flow; the recurring duplicate monitor surfaces new clusters without ever deleting.',
     tag: 'sunburst · reclaim simulator · Recycle Bin / Trash · vault undo',
   },
   {
@@ -38,12 +38,17 @@ const features = [
   },
   {
     title: 'Notifications, menu-bar extra, and desktop trays',
-    body: 'Native alerts now ship on all three desktops: the app posts a notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. macOS uses the LimniumNotify.dylib shim, Linux calls org.freedesktop.Notifications over the session D-Bus, and Windows shows notification-area balloons on its tray icon. A macOS menu-bar extra shows status and live backup progress with Open Limnium, Back Up Now, and Pause/Resume; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions, and on Windows a native Win32 tray (Shell_NotifyIconW + TrackPopupMenu) does the same when the Explorer shell taskbar is present — both are graceful no-ops otherwise. Alert webhooks accept https:// over the in-process TLS client. Pause persists in the daemon (limnium schedule --pause / --resume) and manual backups still run.',
+    body: 'Native alerts now ship on all three desktops: the app posts a notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. macOS uses the LimniumNotify.dylib shim, Linux calls org.freedesktop.Notifications over the session D-Bus, and Windows posts a native WinRT toast with an Explorer balloon fallback. A macOS menu-bar extra uses template SF Symbols and shows status and live backup progress with Open Limnium, Back Up Now, Pause/Resume, Pause for 1 hour, Pause until tomorrow, and Quit Limnium; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions, and on Windows a native Win32 tray (Shell_NotifyIconW + TrackPopupMenu) does the same when the Explorer shell taskbar is present — both are graceful no-ops otherwise. Alert webhooks accept https:// over the in-process TLS client. Pause persists in the daemon (limnium schedule --pause / --resume, or --pause-for 30m|2h|1d) and manual backups still run.',
     tag: 'native alerts · Linux/Windows trays · HTTPS webhooks',
   },
   {
+    title: 'Desktop app: light mode, exclusions, Finder extension, deep links',
+    body: 'Settings → Appearance switches System / Dark / Light; System follows the OS appearance live, and both palettes clear WCAG AA contrast on every surface. Backup exclusions (path prefixes, globs, min/max sizes) are editable in Settings, the CLI, and daemon IPC, with excluded counts per snapshot and deterministic staged snapshots. The macOS bundle embeds a read-only Finder File Provider extension (snapshots/, latest/, versions/ backed by daemon IPC), and the restore sheet offers Restore to original location with traversal-safe validation. Single-instance launch, limnium:// deep links (open a screen, back up, pause/resume), a ⌘K command palette, an About card, launch at login, menu-bar-only mode, and an in-app Background protection service installer round out the desktop experience.',
+    tag: 'appearance · exclusions · File Provider · deep links · palette',
+  },
+  {
     title: 'Windows desktop app and installers',
-    body: 'limnium-app builds on Windows with GPUI 0.2.2 (Win32/DirectX, MSVC), speaks the daemon JSON-RPC protocol over the Windows named pipe for every app method, and runs in a gate on windows-latest CI alongside macOS. The release zip carries limnium-app.exe with an optional WiX MSI (Program Files install); Linux adds optional RPM and AppImage packaging (appimagetool, deterministic AppDir, graceful skip when unavailable) beside tar, deb, and the systemd unit.',
+    body: 'limnium-app builds on Windows with GPUI 0.2.2 (Win32/DirectX, MSVC), speaks the daemon JSON-RPC protocol over the Windows named pipe for every app method, posts native WinRT toasts, and runs in a gate on windows-latest CI alongside macOS; limniumd --service-run speaks the SCM dispatcher handshake. The release zip carries limnium-app.exe with an optional WiX MSI (Program Files install); Linux adds optional RPM and AppImage packaging (appimagetool, deterministic AppDir, graceful skip when unavailable) beside tar, deb, and the systemd unit.',
     tag: 'Windows app · named pipe · MSI · RPM · AppImage',
   },
   {
@@ -73,12 +78,16 @@ const features = [
   },
   {
     title: 'Restore only what you need — everywhere',
-    body: 'Fetch any file from any snapshot with a ranged restore, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar, deb, rpm, and optional AppImage packages; Windows GPUI app plus CLI and daemon in the zip with an optional WiX MSI; 11 interface locales.',
+    body: 'Fetch any file from any snapshot with a ranged restore, restore to the original location through a traversal-safe confirmation flow, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Browse snapshots through the embedded read-only Finder File Provider extension, the WebDAV bridge, or either desktop app. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar, deb, rpm, and optional AppImage packages; Windows GPUI app plus CLI and daemon in the zip with an optional WiX MSI; 11 interface locales.',
     tag: 'macOS · Linux · Windows · 11 locales',
   },
 ]
 
 const latestPosts = [
+  {
+    href: '/blog/2026-12-21-desktop-ux-light-mode-finder-provider/',
+    title: 'Desktop UX wave: light mode, backup exclusions, Finder File Provider, restore to original, privileged scan, and Windows toasts',
+  },
   {
     href: '/blog/2026-12-20-smb-fuse-mtls-ssh-certs/',
     title: 'SMB2/3 provider, read-only FUSE snapshot mount, mTLS client certificates, and the final SSH edges',
@@ -119,10 +128,6 @@ const latestPosts = [
     href: '/blog/2026-12-19-beyond-time-machine-icloud/',
     title: 'Beyond Time Machine and iCloud: recovery kits, continuous sync, and device/photo backup',
   },
-  {
-    href: '/blog/2026-12-19-pure-rust-https-linux-ci-packages/',
-    title: 'Pure-Rust HTTPS, Linux desktop CI, and cross-platform packages',
-  },
 ]
 
 const steps = [
@@ -149,18 +154,17 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: a pure-Rust SMB2/3 provider transport (named-account NTLM, signed
-      sessions, optional SMB3 encryption, CLI/GUI/daemon parity, loopback mock tests); a
-      read-only FUSE snapshot mount (limnium mount SEQ|latest MOUNTPOINT, opt-in fuse
-      feature, pure-Rust fuse3, EROFS on every mutation); mTLS client certificates and
-      custom CA trust anchors (--tls-ca, --tls-client-cert/--tls-client-key, ca_file/
-      client_cert/client_key for HTTP-range providers, ClientTlsOptions); and the final SSH
-      edges — ECDH P-256/P-384 KEX, zlib@openssh.com/zlib compression, and OpenSSH user
-      certificates via --sftp-key-cert-ref, ssh_config CertificateFile, and ssh-agent.
-      Earlier waves added serve mTLS with live reload, the AI assistant with Q&A over daemon
-      IPC and GUI, OS-keychain credentials, cross-platform notifications, the Windows
-      desktop app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash,
-      recovery kits, continuous sync, the live sunburst, and 11 interface locales.
+      Recent progress: a desktop UX wave — System / Dark / Light appearance with a WCAG-AA
+      light palette that follows the OS live, backup exclusions in Settings, CLI, and daemon
+      IPC, a read-only Finder File Provider extension, restore to original location, an
+      opt-in privileged scan on macOS, native WinRT toasts on Windows, single-instance
+      launch, limnium:// deep links, a ⌘K command palette, a smart junk screen, and
+      menu-bar polish (timed pauses, launch at login, menu-bar-only mode). Earlier waves
+      added the pure-Rust SMB2/3 provider transport, a read-only FUSE snapshot mount, mTLS
+      client certificates and custom CA trust, the AI assistant with Q&A over daemon IPC
+      and GUI, OS-keychain credentials, cross-platform notifications, the Windows desktop
+      app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash, recovery
+      kits, continuous sync, the live sunburst, and 11 interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
@@ -176,6 +180,9 @@ const principles = [
       <li>Native alerts on macOS · Linux · Windows</li>
       <li>Serve mTLS · live TLS reload</li>
       <li>Quick Look + Recycle Bin</li>
+      <li>Light + dark appearance</li>
+      <li>Backup exclusions</li>
+      <li>Finder File Provider · restore to original</li>
       <li>SFTP · SMB2/3 · Dropbox · Drive · OneDrive</li>
       <li>Read-only FUSE mount</li>
       <li>Linux + Windows apps</li>
