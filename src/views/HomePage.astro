@@ -23,8 +23,8 @@ const features = [
   },
   {
     title: 'Opt-in AI assistant',
-    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant (config, dry-run/live test, and a read-only Q&A panel with optional vault context or path, bounded answer, and usage/cost), Review → Ask AI for review (advisory) with Trust-law badges and live and/or snapshot scans (--from-snapshots/--include-snapshots/--seq), and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, recorded source SHA-256 fingerprints rechecked at apply, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
-    tag: 'bring your own model · daemon IPC · advisory · dry-run',
+    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. `limnium ai ask --stream` and the multi-turn `limnium ai chat` REPL stream answers over SSE (direct mode); conversation history is bounded (8 turns / 16 KiB, `--history-file`, IPC history) and `--tools` adds a bounded read-only metadata tool loop (find_snapshots, list_space_directories, list_largest_files, context_overview; strict schemas, strict arg validation, 4 calls/response and 8/call caps inside `max_requests_per_call`). Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant (config, dry-run/live test, a read-only Q&A panel with transcript, Clear conversation, Allow read-only tools, tool trace, bounded answer, and usage/cost), Review → Ask AI for review (advisory) with Trust-law badges and live and/or snapshot scans (--from-snapshots/--include-snapshots/--seq), and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, recorded source SHA-256 fingerprints rechecked at apply, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
+    tag: 'bring your own model · streaming · bounded history · read-only tools · advisory',
   },
   {
     title: 'Live space explorer and safe cleanup',
@@ -43,8 +43,8 @@ const features = [
   },
   {
     title: 'Desktop app: light mode, exclusions, Finder extension, deep links',
-    body: 'Settings → Appearance switches System / Dark / Light; System follows the OS appearance live, and both palettes clear WCAG AA contrast on every surface. Backup exclusions (path prefixes, globs, min/max sizes) are editable in Settings, the CLI, and daemon IPC, with excluded counts per snapshot and deterministic staged snapshots. The macOS bundle embeds a read-only Finder File Provider extension (snapshots/, latest/, versions/ backed by daemon IPC), and the restore sheet offers Restore to original location with traversal-safe validation. Single-instance launch, limnium:// deep links (open a screen, back up, pause/resume), a ⌘K command palette, an About card, launch at login, menu-bar-only mode, and an in-app Background protection service installer round out the desktop experience.',
-    tag: 'appearance · exclusions · File Provider · deep links · palette',
+    body: 'Settings → Appearance switches System / Dark / Light; System follows the OS appearance live, and both palettes clear WCAG AA contrast on every surface. Backup exclusions (path prefixes, globs, min/max sizes) are editable in Settings, the CLI, and daemon IPC, with excluded counts per snapshot and deterministic staged snapshots. The macOS bundle embeds a read-only Finder File Provider extension (snapshots/, latest/, versions/ backed by daemon IPC) plus the metadata-only Spotlight import extension for `.lim` snapshot manifests, and the restore sheet offers Restore to original location with traversal-safe validation. Single-instance launch, limnium:// deep links (open a screen, back up, pause/resume), a ⌘K command palette, an About card, launch at login, menu-bar-only mode, and an in-app Background protection service installer round out the desktop experience.',
+    tag: 'appearance · exclusions · File Provider · Spotlight · deep links',
   },
   {
     title: 'Windows desktop app and installers',
@@ -85,6 +85,10 @@ const features = [
 
 const latestPosts = [
   {
+    href: '/blog/2026-12-22-policy-ai-spotlight/',
+    title: 'Policy engine completion, AI streaming/history/tools, and the Spotlight import extension',
+  },
+  {
     href: '/blog/2026-12-21-desktop-ux-light-mode-finder-provider/',
     title: 'Desktop UX wave: light mode, backup exclusions, Finder File Provider, restore to original, privileged scan, and Windows toasts',
   },
@@ -124,10 +128,6 @@ const latestPosts = [
     href: '/blog/2026-12-18-daisydisk-gemini-exceeded/',
     title: 'DaisyDisk and Gemini, exceeded: live sunburst, vault-backed safe cleanup, and perceptual dedup',
   },
-  {
-    href: '/blog/2026-12-19-beyond-time-machine-icloud/',
-    title: 'Beyond Time Machine and iCloud: recovery kits, continuous sync, and device/photo backup',
-  },
 ]
 
 const steps = [
@@ -154,17 +154,19 @@ const principles = [
       <Fragment set:html={tr('home.lead', { name: '<strong class="text-ink">Limnium</strong>' })} />
     </p>
     <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Recent progress: a desktop UX wave — System / Dark / Light appearance with a WCAG-AA
-      light palette that follows the OS live, backup exclusions in Settings, CLI, and daemon
-      IPC, a read-only Finder File Provider extension, restore to original location, an
-      opt-in privileged scan on macOS, native WinRT toasts on Windows, single-instance
-      launch, limnium:// deep links, a ⌘K command palette, a smart junk screen, and
-      menu-bar polish (timed pauses, launch at login, menu-bar-only mode). Earlier waves
-      added the pure-Rust SMB2/3 provider transport, a read-only FUSE snapshot mount, mTLS
-      client certificates and custom CA trust, the AI assistant with Q&A over daemon IPC
-      and GUI, OS-keychain credentials, cross-platform notifications, the Windows desktop
-      app, Linux/Windows trays, OAuth providers, Quick Look, OS-native Trash, recovery
-      kits, continuous sync, the live sunburst, and 11 interface locales.
+      Recent progress: the policy engine now enforces the free-space floor before every
+      snapshot, models dedup-aware reclamation in its what-if projection, maps day-scoped and
+      per-window-rate bandwidth windows to daemon limits, and gives anomaly scans their own
+      cadence; the AI assistant gained SSE streaming (`ai ask --stream`, multi-turn `ai chat`),
+      bounded conversation history (IPC + GUI transcript), and a bounded read-only metadata
+      tool loop (`--tools`); and the macOS app bundle embeds a metadata-only Spotlight import
+      extension for snapshot manifests. Earlier waves added the desktop UX package (light
+      mode, backup exclusions, Finder File Provider, restore to original, privileged scan,
+      Windows WinRT toasts), the pure-Rust SMB2/3 provider transport, a read-only FUSE
+      snapshot mount, mTLS client certificates, OS-keychain credentials, cross-platform
+      notifications, the Windows desktop app, Linux/Windows trays, OAuth providers, Quick
+      Look, OS-native Trash, recovery kits, continuous sync, the live sunburst, and 11
+      interface locales.
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localePath(locale, '/download/')} class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-lake-950 hover:opacity-90">{tr('home.cta.download')}</a>
@@ -183,6 +185,8 @@ const principles = [
       <li>Light + dark appearance</li>
       <li>Backup exclusions</li>
       <li>Finder File Provider · restore to original</li>
+      <li>Spotlight import extension</li>
+      <li>AI streaming · chat · read-only tools</li>
       <li>SFTP · SMB2/3 · Dropbox · Drive · OneDrive</li>
       <li>Read-only FUSE mount</li>
       <li>Linux + Windows apps</li>
