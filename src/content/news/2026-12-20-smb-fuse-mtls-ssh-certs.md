@@ -10,7 +10,7 @@ subjects:
   - Storage
 ---
 
-Wave 19 closes the four remaining documented SOTA gaps: SMB2/3 provider storage, a read-only FUSE view of snapshots, mTLS client flags for every HTTPS client surface, and the final SSH/SFTP edges.
+Wave 19 closes the four remaining documented gaps: SMB2/3 provider storage, a read-only FUSE view of snapshots, mTLS client flags for every HTTPS client surface, and the final SSH/SFTP edges.
 
 ## SMB2/3 provider transport
 
@@ -43,4 +43,4 @@ The pure-Rust SSH-2/SFTP v3 provider closes its remaining gaps:
 - **OpenSSH user certificates**: pair a private key with a `*-cert-v01@openssh.com` certificate via `--sftp-key-cert-ref` or a matched ssh_config `CertificateFile`; the certificate is validated locally (CA signature, certificate type, validity window, principal matching the username, and subject-key match) before it is presented for `publickey` authentication. ssh-agent identities that advertise user certificates are validated and presented the same way.
 - **ssh_config aliases**: when `config_ref` + `host_alias` are configured on a transport, `IdentityFile` and `CertificateFile` are resolved at connection time as well as at configuration time; `ProxyCommand` remains refused (no subprocesses).
 
-With wave 19, every documented SOTA item is implemented and tested; the only remaining items are operational (signing/notarization secrets for the first public release) or out-of-scope boundaries documented in `docs/providers.md` and `docs/fuse-mount.md`.
+With wave 19, every documented item is implemented and tested; the only remaining items are operational (signing/notarization secrets for the first public release) or out-of-scope boundaries documented in `docs/providers.md` and `docs/fuse-mount.md`.

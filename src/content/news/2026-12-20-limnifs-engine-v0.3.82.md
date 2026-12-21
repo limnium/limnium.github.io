@@ -35,5 +35,5 @@ Output round-trips byte-identically; the ratio cost is inside the
 #386 ≤1 pp budget. The ≤3× balanced-time target stays open (the
 optimal parse alone is several times the balanced instruction budget).
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

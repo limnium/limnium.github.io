@@ -36,5 +36,5 @@ The last extract gaps are structural: python's 1.5× target is below the
 4-syscall-per-file filesystem floor, taxi-csv needs a different transform
 container (csv-xform's ~680 MB columnar intermediate), and fits needs a
 streaming num-xform decode→write path. Details in the issue and
-`docs/sota-scorecard.md`; live summary at
-[www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/).
+`docs/benchmark-scorecard.md`; live summary at
+[www.limnifs.org/performance](https://www.limnifs.org/performance/).

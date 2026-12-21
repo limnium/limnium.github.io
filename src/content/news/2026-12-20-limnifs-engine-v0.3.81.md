@@ -35,5 +35,5 @@ now **1.4×** faster than `unsquashfs` (0.030 s vs 0.042 s over five runs).
   identity stamps, per-parent-directory LPT file groups (php 1.25× wall).
 - python: 1.08× wall — now decode-bound (syscall CPU at parity).
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

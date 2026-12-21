@@ -15,7 +15,7 @@ faster, or more trustworthy vault.
 ## Smaller vaults
 
 Compression ratios at the `max-ratio` profile now beat `tar+xz-6` on all
-three source-tree corpora in the SOTA scorecard:
+three source-tree corpora in the benchmark scorecard:
 
 | Corpus | Baseline | v0.3.77 | tar+xz-6 |
 |---|---:|---:|---:|
@@ -63,5 +63,5 @@ payload is accepted. `verify --deep` on python is clean (69/69 drops).
   (byte-identical output) — linux `max-ratio` create wall drops ~1.7×.
 - New `extractperf` and many-small-files `createperf` performance gates
   in CI.
-- Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-  and `docs/sota-scorecard.md`.
+- Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+  and `docs/benchmark-scorecard.md`.

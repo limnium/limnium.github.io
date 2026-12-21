@@ -45,5 +45,5 @@ instruction counts. The remaining python 1.5× wall target is bounded by
 APFS per-file extent allocation (both extractors issue the same 4 kernel
 ops per file), not by decode.
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.
