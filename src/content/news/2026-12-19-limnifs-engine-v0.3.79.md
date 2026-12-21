@@ -43,5 +43,5 @@ The official v0.3.78 binary on the 100k-file / 105 MB tree: five runs at
 load 86 → wall 1.83–2.06 s, **median 1.93 s** (target ≤2.5 s);
 `mksquashfs` takes 105–108 s (54–56× slower).
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

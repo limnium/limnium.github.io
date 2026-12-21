@@ -46,5 +46,5 @@ All eight bench images extract byte/mode/mtime-exact; extractperf gates
 pass. #383 stays open for the remaining few-ms gaps (csv-synthetic, wav)
 and the taxi-csv wall.
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

@@ -1,10 +1,10 @@
-// Curated snapshot of the LimniFS SOTA scorecard for the website.
+// Curated snapshot of the LimniFS benchmark scorecard for the website.
 //
 // Full methodology and every measurement:
-//   https://github.com/limnifs/limnifs/blob/main/docs/sota-scorecard.md
+//   https://github.com/limnifs/limnifs/blob/main/docs/benchmark-scorecard.md
 
 export const SCORECARD_URL =
-  'https://github.com/limnifs/limnifs/blob/main/docs/sota-scorecard.md'
+  'https://github.com/limnifs/limnifs/blob/main/docs/benchmark-scorecard.md'
 
 export const BENCH_REPO_URL = 'https://github.com/limnifs/limnifs/tree/main/limnifs-bench'
 

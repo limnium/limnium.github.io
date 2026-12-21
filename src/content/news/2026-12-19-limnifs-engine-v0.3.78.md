@@ -53,5 +53,5 @@ deterministic and `verify --deep` clean. (The php balanced image pays
 The max-ratio ≤ 3× balanced create target stays blocked on encoder
 speed — filed upstream as
 [omnizip/omnizip-rs#856](https://github.com/omnizip/omnizip-rs/issues/856).
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

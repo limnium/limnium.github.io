@@ -1,6 +1,6 @@
 ---
 title: "LimniFS engine update: v0.3.83 — csv-xform integer column trial-compression fix"
-description: "v0.3.83 fixes a CXF2 csv-xform regression the nightly SOTA ratio gate caught: csv-synthetic balanced 6.74% → 0.0742%, max-ratio-fast 2.23% → 0.031%; taxi-csv unchanged at 16.43%."
+description: "v0.3.83 fixes a CXF2 csv-xform regression the nightly ratio gate caught: csv-synthetic balanced 6.74% → 0.0742%, max-ratio-fast 2.23% → 0.031%; taxi-csv unchanged at 16.43%."
 author: "Limnium"
 date: 2026-12-20
 subjects:
@@ -13,7 +13,7 @@ compression regression in the CXF2 payload.
 
 ## What the nightly ratio gate caught
 
-After v0.3.81 the nightly SOTA scorecard flagged csv-synthetic:
+After v0.3.81 the nightly benchmark scorecard flagged csv-synthetic:
 
 ```
 balanced   6.74%  vs baseline 0.07%
@@ -40,5 +40,5 @@ raw-size selection that shrank taxi-csv 19.82% → 16.42%.
 taxi-csv balanced is byte-identical to v0.3.81 (61,916,327 bytes,
 16.43%) — its random location-id columns keep the dictionary encoding.
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.

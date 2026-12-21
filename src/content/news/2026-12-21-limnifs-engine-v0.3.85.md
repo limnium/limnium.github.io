@@ -41,5 +41,5 @@ counts; wav-synthetic also beats `unsquashfs` on wall
 (0.013/0.016 s vs 0.016/0.019 s min/median). Byte/mode/mtime-exact
 round-trips verified on 8 bench images.
 
-Full numbers: [www.limnifs.org/benchmarks](https://www.limnifs.org/benchmarks/)
-and `docs/sota-scorecard.md`.
+Full numbers: [www.limnifs.org/performance](https://www.limnifs.org/performance/)
+and `docs/benchmark-scorecard.md`.
