@@ -53,9 +53,9 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
   <section class="shell border-t border-line py-10 lg:py-14">
     <h2 class="display-2">Compression ratio</h2>
     <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">
-      Best LimniFS profile vs the best competitor on each dataset (lower is better).
-      <strong class="font-semibold text-ink">WIN</strong> beats the best competitor,
-      <strong class="font-semibold text-ink">PARITY</strong> is within 0.1 pp,
+      Best LimniFS profile vs the best competitor on each dataset (lower is better).{' '}
+      <strong class="font-semibold text-ink">WIN</strong> beats the best competitor,{' '}
+      <strong class="font-semibold text-ink">PARITY</strong> is within 0.1 pp,{' '}
       <strong class="font-semibold text-ink">GAP</strong> is larger — we publish those too.
     </p>
     <div class="plate mt-6 overflow-x-auto">
@@ -96,7 +96,7 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
       </table>
     </div>
     <p class="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
-      Full tables, re-measurements and methodology:
+      Full tables, re-measurements and methodology:{' '}
       <a class="link" href={SCORECARD_URL}>
         docs/benchmark-scorecard.md
       </a>. The tiny-files gap is a fidelity cost: LimniFS keeps nanosecond mtimes; at equal

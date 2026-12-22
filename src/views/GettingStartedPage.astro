@@ -128,7 +128,7 @@ const onboardingSteps = [
       <p class="mt-2 text-sm leading-relaxed text-soft">
         The release workflow also builds a Linux tarball, optional .deb and .rpm (CLI, daemon, and the GPUI app when
         built) and a Windows zip with CLI, daemon, and desktop app (plus an optional WiX MSI). Linux and Windows
-        artifacts are unsigned and verified by
+        artifacts are unsigned and verified by{' '}
         <code>SHA256SUMS-linux</code> /
         <code>SHA256SUMS-windows</code> plus the GitHub Actions build provenance.
         A signed, notarized macOS DMG requires the owner’s
@@ -328,7 +328,7 @@ limnium verify</code></pre>
         }
       </ul>
       <p class="mt-5 text-sm leading-relaxed text-muted">
-        Full command reference: <a class="link" href={localePath(locale, '/docs/')}>the docs</a> and the
+        Full command reference: <a class="link" href={localePath(locale, '/docs/')}>the docs</a> and the{' '}
         <a class="link" href="https://github.com/limnium/limnium" rel="noopener">limnium/limnium repository</a>.
       </p>
     </div>
