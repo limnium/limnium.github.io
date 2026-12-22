@@ -24,7 +24,7 @@ const options = LOCALES.map((code) => ({
   variant === 'header' ? (
     <details class="language-switcher relative">
       <summary
-        class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-line bg-lake-800 px-2.5 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
+        class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-transparent px-3 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
         aria-label={t(locale, 'common.languageSwitcher')}
         title={t(locale, 'common.languageSwitcher')}
       >
@@ -35,7 +35,7 @@ const options = LOCALES.map((code) => ({
         <span class="hidden sm:inline">{current.label}</span>
         <span class="sr-only sm:hidden">{current.label}</span>
       </summary>
-      <ul class="absolute right-0 top-11 z-50 max-h-80 w-48 overflow-y-auto rounded-xl border border-line bg-lake-800 p-2 text-sm shadow-xl">
+      <ul class="plate absolute right-0 top-11 z-50 max-h-80 w-48 overflow-y-auto p-1.5 text-sm shadow-2xl">
         {options.map((option) => (
           <li>
             <a
@@ -55,7 +55,10 @@ const options = LOCALES.map((code) => ({
       </ul>
     </details>
   ) : (
-    <nav aria-label={t(locale, 'common.languageSwitcher')} class="language-switcher flex flex-wrap items-center gap-x-3 gap-y-1">
+    <nav
+      aria-label={t(locale, 'common.languageSwitcher')}
+      class="language-switcher flex flex-wrap items-center gap-x-3 gap-y-1"
+    >
       {options.map((option) => (
         <a
           href={option.href}
@@ -63,8 +66,8 @@ const options = LOCALES.map((code) => ({
           lang={option.htmlLang}
           aria-current={option.current ? 'true' : undefined}
           class:list={[
-            'hover:text-ink',
-            option.current ? 'font-medium text-ink' : '',
+            'transition-colors hover:text-[color:var(--footer-ink)]',
+            option.current ? 'font-medium text-[color:var(--footer-ink)]' : 'text-[color:var(--footer-muted)]',
           ]}
         >
           {option.label}

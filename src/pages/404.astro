@@ -1,12 +1,27 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import LakeProfile from '~/components/LakeProfile.astro'
 ---
 
 <BaseLayout title="Page not found — Limnium" noindex>
-  <section class="mx-auto max-w-6xl px-5 py-28 text-center sm:px-8">
-    <p class="font-mono text-sm text-accent">404</p>
-    <h1 class="mt-3 text-4xl font-semibold">This byte is not in the lake.</h1>
-    <p class="mx-auto mt-4 max-w-xl text-soft">The page you asked for is not in the vault. Return to the surface.</p>
-    <a class="mt-8 inline-flex rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-lake-950 hover:opacity-90" href="/">Back home</a>
+  <section class="shell grid items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16 lg:py-24">
+    <div>
+      <p class="eyebrow">Error 404</p>
+      <h1 class="display-1 mt-6 max-w-[12ch]">This byte is not <span class="em-water">in the lake.</span></h1>
+      <p class="lead mt-6 max-w-lg">
+        The page you asked for is not in the vault. Return to the surface.
+      </p>
+      <a class="btn btn-primary mt-8" href="/">Back home</a>
+    </div>
+    <figure class="plate-wash m-0 overflow-hidden">
+      <figcaption class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.16em] text-muted">
+        <span class="inline-flex items-center gap-2">
+          <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent-2" aria-hidden="true"></span>
+          Sounding · no hit
+        </span>
+        <span>depth 0 m</span>
+      </figcaption>
+      <LakeProfile />
+    </figure>
   </section>
 </BaseLayout>
