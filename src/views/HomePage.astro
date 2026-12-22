@@ -12,76 +12,46 @@ interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
 
-const features = [
+const pillars = [
   {
-    title: 'Sub-file deduplication',
-    body: 'Content-defined chunking finds shared bytes across snapshots and machines. A 20 GB VM with 1 MB changed costs megabytes, not gigabytes — no more "exclude the VM" advice.',
     tag: 'content-defined chunks',
+    title: 'Sub-file deduplication',
+    body: 'Shared bytes are stored once across snapshots and machines. A 20 GB VM with 1 MB changed costs megabytes.',
   },
   {
-    title: 'Flat snapshots, O(1) history',
-    body: 'One vault is one content-addressed slab namespace; snapshots are thin manifests. Lookup is O(1) at any history depth — no snapshot chains to replay. Search names, paths, metadata, or opt-in content across every snapshot and time-travel with diff, ls, cat, and versions.',
-    tag: 'no layer chains · search · time travel',
+    tag: 'O(1) history · time travel',
+    title: 'Flat snapshots',
+    body: 'Thin manifests over one immutable slab namespace — no replay chains. Search, diff, and restore from any depth.',
   },
   {
+    tag: 'BLAKE3 · parity · encryption',
+    title: 'Verified integrity',
+    body: 'Every decode is BLAKE3-checked. Merkle manifests, parity repair, and client-side encryption keep the vault honest and yours.',
+  },
+  {
+    tag: 'NVMe → warm → cold',
+    title: 'Multi-tier storage',
+    body: 'Slabs age from NVMe to object storage to archive classes, with projected cost and retrieval estimates before anything moves.',
+  },
+  {
+    tag: 'CLI · macOS · Linux · Windows',
+    title: 'One daemon, every desktop',
+    body: 'A resident daemon owns schedules and recovery; the CLI and desktop apps are thin clients, with Finder and Spotlight integration.',
+  },
+  {
+    tag: 'recovery kits · legal holds · anomaly alerts',
+    title: 'Recovery and resilience',
+    body: 'Ranged restore, restore to original location, bootable recovery media, legal holds, and ransomware detection for the worst day.',
+  },
+  {
+    tag: 'bring your own model · advisory',
     title: 'Opt-in AI assistant',
-    body: 'Bring your own OpenAI-compatible model — local Ollama or LM Studio over loopback HTTP, or remote HTTPS through the in-process pure-Rust TLS client. `limnium ai ask --stream` and the multi-turn `limnium ai chat` REPL stream answers over SSE in direct mode, over daemon IPC (newline-delimited delta frames + final result), and live in the desktop Q&A panel — and `--stream --tools` streams read-only tool-call loops. Conversation history is bounded (8 turns / 16 KiB, `--history-file`, IPC history) and `--tools` runs a bounded read-only metadata tool loop (find_snapshots, list_space_directories, list_largest_files, context_overview; strict schemas, strict arg validation, 4 calls/response and 8/call caps inside `max_requests_per_call`). Every ai command is also drivable through limniumd (--daemon); the GPUI app adds Settings → AI assistant (config, dry-run/live test, a streaming read-only Q&A panel with transcript, Clear conversation, Allow read-only tools, tool trace, bounded answer, and usage/cost), Review → Ask AI for review (advisory) with Trust-law badges and live and/or snapshot scans, and a live-disk AI folder organizer panel with dry run, a bounded plan summary, typed plan-id confirmation, vault snapshot, recorded source SHA-256 fingerprints rechecked at apply, Apply and Undo. Advisory under the Trust law, dry-run sends nothing, and credentials stay as env:, file:, or OS-keychain references — never persisted or printed — while prompts carry paths and metadata, never file contents.',
-    tag: 'bring your own model · streaming · bounded history · read-only tools · advisory',
+    body: 'Streamed read-only Q&A, advisory duplicate review, and folder organizing through your own OpenAI-compatible model.',
   },
   {
-    title: 'Live space explorer and safe cleanup',
-    body: 'A live volume sunburst with Reveal, Quick Look (macOS shim), and Open, a read-only reclaim simulator, historical space diffs, and a confirmed cleanup flow: plan, confirm with the exact plan id, move to OS-native Trash — macOS NSFileManager shim, freedesktop.org on Linux, and the Windows Recycle Bin via SHFileOperationW with FOF_ALLOWUNDO (deterministic $Recycle.Bin report marker; Explorer Restore or the vault backup recovers it) — with rename fallback, graceful native fallback, and --trash-dir, then undo from a pre-cleanup vault snapshot. Permission-denied scans show a privilege hint and the macOS app offers an opt-in Scan as administrator… (Authorization Services shim, read-only, elevated badge). Review → Smart junk & old large files scans cache, temp, logs, stale installers, old large files, and empty items over daemon IPC into the same confirmed cleanup flow; the recurring duplicate monitor surfaces new clusters without ever deleting.',
-    tag: 'sunburst · reclaim simulator · Recycle Bin / Trash · vault undo',
-  },
-  {
-    title: 'Perceptual duplicates and alerts',
-    body: 'Exact content-hash duplicates, near duplicates by chunk overlap, and perceptual clusters across images (PNG, JPEG, BMP, PNM, WebP, GIF, TIFF including planar layouts, palette images at 1/2/4/8-bit depths with strips or tiles, JPEG-in-TIFF palette compression, and Predictor 2 for every palette depth, HEIC/HEIF, AVIF, plus HEIC/HEIF/AVIF image sequences; rotation-canonical), audio (WAV/PCM and ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC including IMA4 ADPCM and MACE3/MACE6, CAF, M4A/AAC, ALAC, plus Matroska/WebM audio), and the first keyframe of AV1, HEVC, VP9, and H.264 video in MP4/MOV and Matroska/WebM (H.264 VUI colour metadata drives range and BT.601/709/2020 matrix; HDR PQ/HLG tone mapping via ST 2084/BT.2100, BT.2020/P3→BT.709, extended Reinhard; VP9-in-ISOBMFF fixtures included) — pure Rust, no C, via heifer/heifer-av1-dec/heifer-hevc-dec, vp9dec, rusty_h264-decoder, and symphonia-opus. A 100k-file tree scans in about 1.5 s to JSON and duplicates finish in 34.4 s; the opt-in monitor raises duplicates_found alerts for new clusters.',
-    tag: 'exact · near · perceptual · HEVC/VP9/H.264 · monitor',
-  },
-  {
-    title: 'Notifications, menu-bar extra, and desktop trays',
-    body: 'Native alerts now ship on all three desktops: the app posts a notification for each new daemon alert — snapshot success or failure, at risk, low space, audit anomaly, and new duplicates_found clusters — with a startup baseline, deduplication, a Settings → Alerts toggle, and a test button. macOS uses the LimniumNotify.dylib shim, Linux calls org.freedesktop.Notifications over the session D-Bus, and Windows posts a native WinRT toast with an Explorer balloon fallback. A macOS menu-bar extra uses template SF Symbols and shows status and live backup progress with Open Limnium, Back Up Now, Pause/Resume, Pause for 1 hour, Pause until tomorrow, and Quit Limnium; on Linux a pure-Rust StatusNotifierItem + DBusMenu tray (zbus 5) serves the same actions, and on Windows a native Win32 tray (Shell_NotifyIconW + TrackPopupMenu) does the same when the Explorer shell taskbar is present — both are graceful no-ops otherwise. Alert webhooks accept https:// over the in-process TLS client. Pause persists in the daemon (limnium schedule --pause / --resume, or --pause-for 30m|2h|1d) and manual backups still run.',
-    tag: 'native alerts · Linux/Windows trays · HTTPS webhooks',
-  },
-  {
-    title: 'Desktop app: light mode, exclusions, Finder extension, deep links',
-    body: 'Settings → Appearance switches System / Dark / Light; System follows the OS appearance live, and both palettes clear WCAG AA contrast on every surface. Backup exclusions (path prefixes, globs, min/max sizes) are editable in Settings, the CLI, and daemon IPC, with excluded counts per snapshot and deterministic staged snapshots. The macOS bundle embeds a read-only Finder File Provider extension (snapshots/, latest/, versions/ backed by daemon IPC) with app-side File Provider domain registration (Settings → Finder integration: Enable/Disable Finder browsing via LimniumFileProviderDomain.dylib) plus the metadata-only Spotlight import extension for `.lim` snapshot manifests, and the restore sheet offers Restore to original location with traversal-safe validation. Settings → Bootable recovery media plans, confirms by exact plan id, writes, and verifies a user-supplied OS installer image (regular file or Unix block device) with an optional recovery kit; the Policy screen adds a Legal holds panel. Single-instance launch, limnium:// deep links, a ⌘K command palette, an About card, launch at login, menu-bar-only mode, and an in-app Background protection service installer round out the desktop experience.',
-    tag: 'appearance · exclusions · Finder integration · recovery media · deep links',
-  },
-  {
-    title: 'Windows desktop app and installers',
-    body: 'limnium-app builds on Windows with GPUI 0.2.2 (Win32/DirectX, MSVC), speaks the daemon JSON-RPC protocol over the Windows named pipe for every app method, posts native WinRT toasts, and runs in a gate on windows-latest CI alongside macOS; limniumd --service-run speaks the SCM dispatcher handshake. The release zip carries limnium-app.exe with an optional WiX MSI (Program Files install); Linux adds optional RPM and AppImage packaging (appimagetool, deterministic AppDir, graceful skip when unavailable) beside tar, deb, and the systemd unit.',
-    tag: 'Windows app · named pipe · MSI · RPM · AppImage',
-  },
-  {
-    title: 'Time Machine and iCloud, exceeded',
-    body: 'Recovery plans, self-contained recovery kits, the bootable recovery media writer (limnium recovery media: plan, confirm by exact plan id, write, read-back SHA-256 verify, optional kit onto a mounted volume), and checksum verification; guided local and serve targets; an opt-in APFS snapshot hook; one-command local setup; iPhone/iPad backup import with restore validation; Photos library backup and export; and debounced continuous encrypted sync driven by the OS event journal.',
-    tag: 'recovery kits · recovery media · device + photo backup · continuous sync',
-  },
-  {
-    title: 'Verified integrity, recovery, and security',
-    body: 'Every drop is BLAKE3-checked on decode. Merkle-verified manifests, per-frame commitments, parity repair, scheduled scrubs and restore drills catch silent bit-rot early. WORM Object Lock with a signed audit chain, ransomware anomaly detection with legal-hold pinning (and a desktop Legal holds panel), and a declarative policy engine (free-space guardrail, dedup-aware projection, day-scoped bandwidth windows) cover the worst day.',
-    tag: 'BLAKE3 · parity · WORM · drills · policy',
-  },
-  {
-    title: 'Encryption that stays yours',
-    body: 'Keys are derived and kept on your side. Drops are sealed client-side, vault-key envelopes travel separately, and the default build makes no network calls. Configs store credentials only as env:, file:, or OS-keychain references — macOS Keychain (LimniumKeychain.dylib), Linux Secret Service, Windows Credential Manager, with limnium secret set/delete — never in plaintext. Air-gapped by default: nothing leaves the machine until you explicitly configure a provider or model endpoint.',
-    tag: 'client-side · air-gapped',
-  },
-  {
-    title: 'Multi-tier storage over pure-Rust HTTPS',
-    body: 'Age slabs from NVMe to warm object storage to Glacier-class cold tiers with projected monthly cost and warm-back retrieval estimates. S3-compatible, WebDAV, OAuth, and AI endpoints run in-process over rustls with a pure-Rust crypto provider and the OS native trust store; limnium serve can terminate HTTPS in-process with --tls-cert/--tls-key (or serve.json tls_cert/tls_key), add mTLS client certificates (--tls-client-ca/--tls-require-client-cert, tls_client_ca/require_client_cert) and live certificate, key, and client-CA reload without restart, and report TLS diagnostics via limnium --json serve (tls, mtls, tls_info); clients can add a private CA trust anchor (--tls-ca / ca_file) and present mTLS client certificates (--tls-client-cert/--tls-client-key on agent, restore --from, target add --serve-url, and provider add --url); library clients use ClientTlsOptions, HttpClient::with_client_auth, or with_ca_file. Credentials stay as env:, file:, or OS-keychain references and every paid action previews cost first.',
-    tag: 'NVMe → S3 → Glacier · SigV4 · rustls · serve TLS',
-  },
-  {
-    title: 'Dropbox, Google Drive, OneDrive, pure-Rust SFTP, and SMB2/3',
-    body: 'Opt-in consumer storage providers speak each provider\'s HTTPS REST API over the same pure-Rust HTTP/1.1 client, with device-code (RFC 8628) or loopback authorization-code + PKCE flows, 0600 token files referenced only as file:PATH, automatic refresh and rotation, list/put/ranged-get/delete, upload sessions and resumable uploads, cloud sync/resume/restore, and WORM refusal. limnium provider oauth runs the flow from the CLI. An SFTP server (OpenSSH internal-sftp, NAS) joins them through a self-contained pure-Rust SSH-2 + SFTP v3 client: curve25519-sha256 and ECDH P-256/P-384 KEX, chacha20-poly1305@openssh.com, AES-GCM, and AES-CTR ciphers (aes192-ctr included) with hmac-sha2-256/512 and encrypt-then-MAC variants, zlib@openssh.com/zlib compression; Ed25519/ECDSA/RSA host keys and OpenSSH host certificates verified through @cert-authority known_hosts, plus Ed25519/ECDSA/RSA publickey auth, OpenSSH user certificates (--sftp-key-cert-ref or CertificateFile) and ssh-agent (Unix socket, Windows OpenSSH named pipe, certificate identities); keyboard-interactive; hashed known_hosts; an ssh_config subset (--sftp-config and host alias) with Match blocks (all, host, originalhost, user); ProxyJump hop chains (--sftp-proxy-jump); and posix-rename/fsync extensions, with fail-closed host-key verification and keychain-capable credential references. An SMB2/3 server (Windows share, Samba, NAS) is a first-class provider endpoint through a pure-Rust SMB2/3 client over the smb2 crate: named-account NTLM with credential references, request signing required by default, optional SMB3 encryption, listed/ranged-read/write/delete/head operations, bootstrap and test probes, routing, placement, sync, restore and WORM refusal. Residual: ProxyCommand, other Match criteria, and port or remote forwarding.',
-    tag: 'device code · loopback PKCE · SFTP + SMB + ProxyJump',
-  },
-  {
-    title: 'Restore only what you need — everywhere',
-    body: 'Fetch any file from any snapshot with a ranged restore, restore to the original location through a traversal-safe confirmation flow, sync deltas into an existing tree, and restore metadata with report or strict fidelity across macOS, Linux, and Windows. Browse snapshots through the embedded read-only Finder File Provider extension, the WebDAV bridge, or either desktop app. Signed macOS app with Sparkle updates; Linux GPUI app built and gated in CI with tar, deb, rpm, and optional AppImage packages; Windows GPUI app plus CLI and daemon in the zip with an optional WiX MSI; 11 interface locales.',
-    tag: 'macOS · Linux · Windows · 11 locales',
+    tag: 'pure Rust · air-gapped',
+    title: 'Open and quiet by default',
+    body: 'Pure Rust with no C dependencies and no network calls until you opt in. Open source under Apache-2.0 / MIT.',
   },
 ]
 
@@ -180,25 +150,6 @@ const badges = [
   { key: 'home.badge.rust', mark: '≡' },
 ]
 
-const capabilities = [
-  'AI assistant + streaming Q&A',
-  'Native alerts on macOS · Linux · Windows',
-  'Serve mTLS · live TLS reload',
-  'Quick Look + Recycle Bin',
-  'Light + dark appearance',
-  'Backup exclusions',
-  'Finder File Provider · restore to original',
-  'Finder domain registration · Spotlight extension',
-  'AI chat · history · read-only tools',
-  'Bootable recovery media writer',
-  'Legal holds · policy guardrails',
-  'SFTP · SMB2/3 · Dropbox · Drive · OneDrive',
-  'Read-only FUSE mount',
-  'Linux + Windows apps',
-  'Windows MSI · Linux RPM · AppImage',
-  '11 locales',
-]
-
 const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] ?? ''
 ---
 
@@ -261,42 +212,30 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
       </div>
     </div>
 
-    <div class="shell pb-12">
-      <ul class="grid grid-cols-1 gap-x-8 gap-y-2 border-t border-line pt-6 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted sm:grid-cols-2 lg:grid-cols-4">
-        {
-          capabilities.map((item) => (
-            <li class="flex items-baseline gap-2 leading-relaxed">
-              <span class="text-accent" aria-hidden="true">+</span>
-              <span>{item}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
   </section>
 
-  <!-- ============================ VAULT MODEL ============================ -->
-  <section class="shell py-14 lg:py-24">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-16">
-      <div class="lg:sticky lg:top-24 lg:self-start">
-        <p class="eyebrow">The vault model</p>
+  <!-- ============================== WHAT IT DOES ============================== -->
+  <section class="shell border-t border-line py-14 lg:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow">What it does</p>
         <h2 class="display-2 mt-5">{tr('home.features.heading')}</h2>
         <p class="lead mt-5 text-base">{tr('home.features.intro')}</p>
-        <a href={localePath(locale, '/features/')} class="link mt-6 inline-block text-sm">
-          Full feature reference →
-        </a>
       </div>
-      <div>
-        {
-          features.map((f) => (
-            <article class="entry">
-              <p class="entry-tag">{f.tag}</p>
-              <h3 class="entry-title mt-2">{f.title}</h3>
-              <p class="mt-3 max-w-2xl text-[0.94rem] leading-relaxed text-soft">{f.body}</p>
-            </article>
-          ))
-        }
-      </div>
+      <a href={localePath(locale, '/features/')} class="link inline-block text-sm">
+        Full feature reference →
+      </a>
+    </div>
+    <div class="mt-10 grid gap-x-12 gap-y-0 sm:grid-cols-2">
+      {
+        pillars.map((f) => (
+          <article class="entry">
+            <p class="entry-tag">{f.tag}</p>
+            <h3 class="entry-title mt-2">{f.title}</h3>
+            <p class="mt-2 max-w-lg text-[0.95rem] leading-relaxed text-soft">{f.body}</p>
+          </article>
+        ))
+      }
     </div>
   </section>
 
@@ -403,7 +342,7 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
       </div>
       <ul>
         {
-          latestPosts.map((post) => (
+          latestPosts.slice(0, 4).map((post) => (
             <li class="border-t border-line last:border-b">
               <a
                 href={localePath(locale, post.href)}
