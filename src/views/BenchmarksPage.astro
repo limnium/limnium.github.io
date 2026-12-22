@@ -39,12 +39,10 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
   locale={locale}
   routePath="/benchmarks/"
 >
-  <section class="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8">
-    <p class="text-xs uppercase tracking-[0.2em] text-accent">Benchmarks</p>
-    <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-      Measured, not asserted.
-    </h1>
-    <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft">
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">Benchmarks</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[14ch]">Measured, not asserted.</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">
       LimniFS is benchmarked against the formats you would actually choose between — tar+xz,
       squashfs, dwarfs, erofs and zstd — on source trees, model weights and synthetic
       fixtures. Ratios are exact and reproducible; timings are single-shot readings, not
@@ -52,39 +50,39 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
     </p>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Compression ratio</h2>
-    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-soft">
+  <section class="shell border-t border-line py-10 lg:py-14">
+    <h2 class="display-2">Compression ratio</h2>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">
       Best LimniFS profile vs the best competitor on each dataset (lower is better).
-      <strong class="text-ink">WIN</strong> beats the best competitor,
-      <strong class="text-ink">PARITY</strong> is within 0.1 pp,
-      <strong class="text-ink">GAP</strong> is larger — we publish those too.
+      <strong class="font-semibold text-ink">WIN</strong> beats the best competitor,
+      <strong class="font-semibold text-ink">PARITY</strong> is within 0.1 pp,
+      <strong class="font-semibold text-ink">GAP</strong> is larger — we publish those too.
     </p>
-    <div class="mt-6 overflow-x-auto rounded-xl border border-line bg-lake-800">
-      <table class="w-full min-w-[720px] text-left text-sm">
-        <thead class="border-b border-line text-xs uppercase tracking-[0.12em] text-faint">
+    <div class="plate mt-6 overflow-x-auto">
+      <table class="data-table min-w-[720px]">
+        <thead>
           <tr>
-            <th class="px-4 py-3 font-medium">Dataset</th>
-            <th class="px-4 py-3 font-medium">Profile</th>
-            <th class="px-4 py-3 text-right font-medium">LimniFS</th>
-            <th class="px-4 py-3 text-right font-medium">Best competitor</th>
-            <th class="px-4 py-3 font-medium">Tool</th>
-            <th class="px-4 py-3 font-medium">Verdict</th>
+            <th>Dataset</th>
+            <th>Profile</th>
+            <th class="num">LimniFS</th>
+            <th class="num">Best competitor</th>
+            <th>Tool</th>
+            <th>Verdict</th>
           </tr>
         </thead>
         <tbody>
           {
             RATIO_ROWS.map((row) => (
-              <tr class="border-b border-line/60 last:border-b-0">
-                <td class="px-4 py-3 text-ink">{row.dataset}</td>
-                <td class="px-4 py-3 font-mono text-xs text-muted">{row.profile}</td>
-                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifs}</td>
-                <td class="px-4 py-3 text-right font-mono text-soft">{row.competitor}</td>
-                <td class="px-4 py-3 text-muted">{row.tool}</td>
-                <td class="px-4 py-3">
+              <tr>
+                <td class="font-medium text-ink">{row.dataset}</td>
+                <td class="font-mono text-[0.72rem] text-muted">{row.profile}</td>
+                <td class="num text-ink">{row.limnifs}</td>
+                <td class="num">{row.competitor}</td>
+                <td>{row.tool}</td>
+                <td>
                   <span
                     class:list={[
-                      'rounded border px-1.5 py-0.5 font-mono text-[11px]',
+                      'inline-block rounded-full border px-2 py-0.5 font-mono text-[0.62rem] tracking-[0.08em]',
                       verdictClass[row.verdict],
                     ]}
                   >
@@ -97,63 +95,65 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
         </tbody>
       </table>
     </div>
-    <p class="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
+    <p class="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
       Full tables, re-measurements and methodology:
-      <a class="text-accent underline underline-offset-4 hover:text-ink" href={SCORECARD_URL}>
+      <a class="link" href={SCORECARD_URL}>
         docs/benchmark-scorecard.md
       </a>. The tiny-files gap is a fidelity cost: LimniFS keeps nanosecond mtimes; at equal
       second-resolution fidelity it is 13.89% vs squashfs-zstd15's 34.59%.
     </p>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Create &amp; extract throughput</h2>
-    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-soft">
-      MB/s, balanced profile: LimniFS create vs squashfs-zstd15 create, and LimniFS extract
-      vs unsquashfs.
-    </p>
-    <div class="mt-6 overflow-x-auto rounded-xl border border-line bg-lake-800">
-      <table class="w-full min-w-[640px] text-left text-sm">
-        <thead class="border-b border-line text-xs uppercase tracking-[0.12em] text-faint">
-          <tr>
-            <th class="px-4 py-3 font-medium">Dataset</th>
-            <th class="px-4 py-3 text-right font-medium">LimniFS create</th>
-            <th class="px-4 py-3 text-right font-medium">squashfs-zstd15 create</th>
-            <th class="px-4 py-3 text-right font-medium">LimniFS extract</th>
-            <th class="px-4 py-3 text-right font-medium">unsquashfs extract</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            THROUGHPUT_ROWS.map((row) => (
-              <tr class="border-b border-line/60 last:border-b-0">
-                <td class="px-4 py-3 text-ink">{row.dataset}</td>
-                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifsCreate}</td>
-                <td class="px-4 py-3 text-right font-mono text-soft">{row.squashfsCreate}</td>
-                <td class="px-4 py-3 text-right font-mono text-ink">{row.limnifsExtract}</td>
-                <td class="px-4 py-3 text-right font-mono text-soft">{row.unsquashfsExtract}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14">
+    <div class="shell">
+      <h2 class="display-2">Create &amp; extract throughput</h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">
+        MB/s, balanced profile: LimniFS create vs squashfs-zstd15 create, and LimniFS extract
+        vs unsquashfs.
+      </p>
+      <div class="plate mt-6 overflow-x-auto">
+        <table class="data-table min-w-[640px]">
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th class="num">LimniFS create</th>
+              <th class="num">squashfs-zstd15 create</th>
+              <th class="num">LimniFS extract</th>
+              <th class="num">unsquashfs extract</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              THROUGHPUT_ROWS.map((row) => (
+                <tr>
+                  <td class="font-medium text-ink">{row.dataset}</td>
+                  <td class="num text-ink">{row.limnifsCreate}</td>
+                  <td class="num">{row.squashfsCreate}</td>
+                  <td class="num text-ink">{row.limnifsExtract}</td>
+                  <td class="num">{row.unsquashfsExtract}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
+        The ratio profile (max-ratio) is slower by design — it trades create speed for size.
+        Timings are single-shot host readings; the repository's CI perf gates are the timing
+        authority.
+      </p>
     </div>
-    <p class="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
-      The ratio profile (max-ratio) is slower by design — it trades create speed for size.
-      Timings are single-shot host readings; the repository's CI perf gates are the timing
-      authority.
-    </p>
   </section>
 
   {
     gaps.length > 0 && (
-      <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-        <h2 class="text-2xl font-semibold tracking-tight">Where we do not win (yet)</h2>
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <section class="shell py-10 lg:py-14">
+        <h2 class="display-2">Where we do not win (yet)</h2>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
           {gaps.map((row) => (
-            <article class="rounded-xl border border-line bg-lake-800 p-5">
-              <h3 class="font-semibold text-ink">{row.dataset}</h3>
-              <p class="mt-1 font-mono text-xs text-muted">
+            <article class="plate p-5">
+              <h3 class="entry-title text-[1.3rem]">{row.dataset}</h3>
+              <p class="mt-1.5 font-mono text-[0.72rem] tracking-[0.04em] text-muted">
                 {row.limnifs} vs {row.competitor} ({row.tool})
               </p>
               {row.note && <p class="mt-2 text-sm leading-relaxed text-soft">{row.note}</p>}
@@ -164,26 +164,23 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
     )
   }
 
-  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">How we measure</h2>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
-      <article class="rounded-xl border border-line bg-lake-800 p-5">
-        <h3 class="font-semibold">Harness</h3>
+  <section class="shell border-t border-line py-10 pb-16 lg:py-14">
+    <h2 class="display-2">How we measure</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      <article class="plate p-5">
+        <h3 class="font-semibold text-ink">Harness</h3>
         <p class="mt-2 text-sm leading-relaxed text-soft">
-          Every number comes from <code class="font-mono">limnifs-bench run --all</code> on the
+          Every number comes from <code>limnifs-bench run --all</code> on the
           same machine: LimniFS via the library, competitors via their own tools at their
           strongest shipped settings. Ratios are deterministic; timings are single-shot and
           informational.
         </p>
-        <a
-          class="mt-3 inline-block text-sm text-accent underline underline-offset-4 hover:text-ink"
-          href={BENCH_REPO_URL}
-        >
+        <a class="link mt-3 inline-block text-sm" href={BENCH_REPO_URL}>
           limnifs-bench ↗
         </a>
       </article>
-      <article class="rounded-xl border border-line bg-lake-800 p-5">
-        <h3 class="font-semibold">Corpora</h3>
+      <article class="plate p-5">
+        <h3 class="font-semibold text-ink">Corpora</h3>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           Real source trees (php, python, linux), model weights (gpt2, resnet50, whisper-tiny), a
           real CSV dump (taxi) and deterministic synthetic fixtures (FITS, CSV, WAV, zeros,
@@ -191,13 +188,13 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
           CI.
         </p>
       </article>
-      <article class="rounded-xl border border-line bg-lake-800 p-5 sm:col-span-2">
-        <h3 class="font-semibold">Tools compared</h3>
+      <article class="plate p-5 sm:col-span-2">
+        <h3 class="font-semibold text-ink">Tools compared</h3>
         <ul class="mt-3 space-y-1.5 text-sm text-soft">
           {
             TOOLS.map(([name, desc]) => (
               <li>
-                <span class="font-mono text-xs text-ink">{name}</span> — {desc}
+                <span class="font-mono text-[0.78rem] text-ink">{name}</span> — {desc}
               </li>
             ))
           }
@@ -205,10 +202,7 @@ const gaps = RATIO_ROWS.filter((row) => row.verdict === 'gap')
       </article>
     </div>
     <p class="mt-6 text-sm text-muted">
-      <a
-        class="text-accent underline underline-offset-4 hover:text-ink"
-        href={SCORECARD_URL}
-      >
+      <a class="link" href={SCORECARD_URL}>
         Read the full scorecard ↗
       </a>
     </p>

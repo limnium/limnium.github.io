@@ -1,0 +1,13 @@
+The WOFF2 files in this directory are self-hosted subsets of open-source
+typefaces, each licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org):
+
+- Fraunces — Copyright 2018 The Fraunces Project Authors
+  (https://github.com/undercasetype/Fraunces)
+- Instrument Sans — Copyright 2022 The Instrument Sans Project Authors
+  (https://github.com/Instrument/instrument-sans)
+- IBM Plex Mono — Copyright 2017 IBM Corp.
+  (https://github.com/IBM/plex)
+
+The Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org

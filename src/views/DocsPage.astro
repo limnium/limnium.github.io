@@ -12,33 +12,35 @@ const tr = (key: string) => t(locale, key)
 ---
 
 <BaseLayout title={tr('meta.docs.title')} description={tr('meta.docs.description')} locale={locale} routePath="/docs/">
-  <section class="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8">
-    <p class="text-xs uppercase tracking-[0.2em] text-accent">Docs</p>
-    <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight">Quickstart and command reference.</h1>
-    <p class="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-      Limnium ships as a signed macOS app and builds from source with Rust 1.85 or later. New to Limnium? Start with the <a class="text-accent underline underline-offset-4 hover:text-ink" href={localePath(locale, '/docs/getting-started/')}>getting-started guide</a> for installation, onboarding, sources, schedules, and restore. The daemon owns the vault; every command below is drivable from the CLI and, where it applies, from the desktop app.
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">Docs</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">Quickstart and command reference.</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">
+      Limnium ships as a signed macOS app and builds from source with Rust 1.85 or later. New to
+      Limnium? Start with the <a class="link" href={localePath(locale, '/docs/getting-started/')}>getting-started guide</a>{' '}for installation, onboarding, sources, schedules, and restore. The daemon owns the vault;
+      every command below is drivable from the CLI and, where it applies, from the desktop app.
     </p>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8" aria-labelledby="docs-install">
-    <h2 id="docs-install" class="text-2xl font-semibold tracking-tight">Install</h2>
-    <div class="mt-4 grid max-w-4xl gap-4 sm:grid-cols-2">
+  <section class="shell py-8" aria-labelledby="docs-install">
+    <h2 id="docs-install" class="display-3">Install</h2>
+    <div class="mt-6 grid max-w-4xl gap-5 sm:grid-cols-2">
       <a
         href={localePath(locale, '/download/')}
-        class="group rounded-xl border border-line bg-lake-800 p-6 transition-colors hover:border-line-strong"
+        class="plate group block p-6 transition-colors hover:border-line-strong"
       >
-        <p class="text-xs uppercase tracking-[0.16em] text-accent">macOS 14+ · signed and notarized</p>
-        <p class="mt-2 text-lg font-semibold transition-colors group-hover:text-accent">Download the app</p>
+        <p class="field-label text-accent">macOS 14+ · signed and notarized</p>
+        <p class="entry-title mt-3 transition-colors group-hover:text-accent">Download the app</p>
         <p class="mt-2 text-sm leading-relaxed text-soft">
-          Get the latest DMG from GitHub Releases, install with <code class="font-mono">brew install --cask limnium</code>, and verify the download before first launch.
+          Get the latest DMG from GitHub Releases, install with <code>brew install --cask limnium</code>, and verify the download before first launch.
         </p>
       </a>
       <a
         href={localePath(locale, '/docs/getting-started/')}
-        class="group rounded-xl border border-line bg-lake-800 p-6 transition-colors hover:border-line-strong"
+        class="plate group block p-6 transition-colors hover:border-line-strong"
       >
-        <p class="text-xs uppercase tracking-[0.16em] text-accent">Install → onboard → restore</p>
-        <p class="mt-2 text-lg font-semibold transition-colors group-hover:text-accent">Getting started guide</p>
+        <p class="field-label text-accent">Install → onboard → restore</p>
+        <p class="entry-title mt-3 transition-colors group-hover:text-accent">Getting started guide</p>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           Install the DMG or CLI, walk through first-run onboarding, add sources and a schedule, restore a file, and run the CLI quickstart.
         </p>
@@ -46,17 +48,22 @@ const tr = (key: string) => t(locale, key)
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Build from source</h2>
-    <pre class="mt-4 max-w-3xl overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>git clone https://github.com/limnium/limnium
+  <section class="shell grid gap-6 py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Build from source</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · shell</span><span>zsh</span></div>
+      <pre><code>git clone https://github.com/limnium/limnium
 cd limnium
 cargo build --release
 export PATH="$PWD/target/release:$PATH"</code></pre>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Back up and restore</h2>
-    <pre class="mt-4 max-w-3xl overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>limnium init                                   # ~/.limnium/vault (or --vault DIR)
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Back up and restore</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>vault</span></div>
+      <pre><code>limnium init                                   # ~/.limnium/vault (or --vault DIR)
 limnium backup ~/Documents --tag first         # incremental from here on
 limnium backup ~/Documents --profile max-ratio-fast
 limnium snapshots                              # list
@@ -64,11 +71,14 @@ limnium status                                 # logical → stored, with ratio
 limnium restore 1 --to /tmp/restored           # whole snapshot, or --path sub/tree
 limnium verify                                 # BLAKE3-verify every drop
 limnium verify --frames --sample 64            # sub-drop frame audit (LMSK v2)</code></pre>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Retention and tiers</h2>
-    <pre class="mt-4 max-w-3xl overflow-x-auto rounded-xl border border-line bg-lake-900 p-5 font-mono text-sm leading-relaxed text-soft"><code>limnium prune --keep-latest 30                 # refcount prune, dead slabs reclaimed
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Retention and tiers</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>retention</span></div>
+      <pre><code>limnium prune --keep-latest 30                 # refcount prune, dead slabs reclaimed
 limnium prune --dry-run --daily 14 --weekly 8 --monthly 24 --hold 7
 limnium retention --hourly 24 --daily 30 --weekly 12 --monthly 24 --yearly 7
 limnium retention --path databases --keep-latest 2
@@ -76,23 +86,24 @@ limnium tier plan                              # hot → warm → cold schedule 
 limnium tier apply                             # record tier transitions (tiers.json)
 limnium warm-back --all                        # restore previous classes + retrieval estimate
 limnium export sparsebundle --out lake.sparsebundle</code></pre>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 py-8 pb-16 sm:px-8">
-    <h2 class="text-2xl font-semibold tracking-tight">Recovery and serve</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-soft">
+  <section class="shell grid gap-6 border-t border-line py-10 pb-16 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Recovery and serve</h2>
+    <div class="max-w-2xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
       <p>
-        <strong class="text-ink">Two-Mac recovery.</strong> When two machines backed up the same tree into separate
-        vaults, <code class="font-mono text-sm">limnium consolidate analyze</code>, <code class="font-mono text-sm">reconstruct</code>, and <code class="font-mono text-sm">merge</code> produce a
-        merged view with a decision report (<code class="font-mono text-sm">.limnium-merge-report.json</code>).
+        <strong class="font-semibold text-ink">Two-Mac recovery.</strong> When two machines backed up the same tree into separate
+        vaults, <code>limnium consolidate analyze</code>, <code>reconstruct</code>, and <code>merge</code> produce a
+        merged view with a decision report (<code>.limnium-merge-report.json</code>).
       </p>
       <p>
-        <strong class="text-ink">Remote serve.</strong>
-        <code class="font-mono text-sm">limnium serve</code> an append-only, range-enabled endpoint over a
-        vault, and <code class="font-mono text-sm">limnium agent</code> runs the same protocol for remote targets.
+        <strong class="font-semibold text-ink">Remote serve.</strong>
+        <code>limnium serve</code> an append-only, range-enabled endpoint over a
+        vault, and <code>limnium agent</code> runs the same protocol for remote targets.
       </p>
       <p>
-        The full command surface, design notes, and provider guide live in the <a class="text-accent underline underline-offset-4 hover:text-ink" href="https://github.com/limnium/limnium">limnium/limnium repository</a>, and the image format is documented in the <a class="text-accent underline underline-offset-4 hover:text-ink" href="https://github.com/limnifs/limnifs">limnifs/limnifs</a> engine repository.
+        The full command surface, design notes, and provider guide live in the <a class="link" href="https://github.com/limnium/limnium">limnium/limnium repository</a>, and the image format is documented in the <a class="link" href="https://github.com/limnifs/limnifs">limnifs/limnifs</a> engine repository.
       </p>
     </div>
   </section>

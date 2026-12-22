@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { PAGE_ROUTES, localePath } from '~/i18n/routes'
 import LanguageSwitcher from '~/components/LanguageSwitcher.astro'
+import BrandMark from '~/components/BrandMark.astro'
 
 interface Props {
   locale?: Locale
@@ -45,52 +46,76 @@ const columns = [
   },
 ]
 ---
-<footer class="mt-24 border-t border-line">
-  <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
-    <div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-      <div class="max-w-xs">
-        <p class="text-lg font-semibold">Limnium</p>
-        <p class="mt-3 text-sm leading-relaxed text-muted">
-          {t(locale, 'footer.tagline')}
-        </p>
-        {
-          showLanguageSwitcher && (
-            <div class="mt-4 text-xs text-faint">
-              <LanguageSwitcher locale={locale} routePath={routePath} variant="footer" />
-            </div>
-          )
-        }
-      </div>
-      <div class="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-3">
-        {
-          columns.map((col) => (
-            <div>
-              <p class="text-xs uppercase tracking-[0.16em] text-faint">{col.head}</p>
-              <ul class="mt-3 space-y-2 text-sm">
-                {col.links.map((l) => (
-                  <li>
-                    <a href={l.href} class="text-soft hover:text-ink">
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </div>
 
-    <div class="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-[0.8rem] text-faint sm:flex-row sm:items-center sm:justify-between">
-      <p>
-        © {year} <a href={SITE.company.url} class="hover:text-ink" rel="noopener">{SITE.company.name}</a> · limnium.org · {t(locale, 'footer.openSource')}
-      </p>
-      <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <a href={localePath(locale, PAGE_ROUTES.privacy)} class="hover:text-ink">{t(locale, 'footer.link.privacy')}</a>
-        <a href={localePath(locale, PAGE_ROUTES.terms)} class="hover:text-ink">{t(locale, 'footer.link.terms')}</a>
-        <a href="https://creativecommons.org/licenses/by/4.0/" class="hover:text-ink" rel="noopener license">CC BY 4.0</a>
-        <a href={SITE.github} class="hover:text-ink" rel="noopener">GitHub</a>
-      </p>
+<footer class="limnium-footer mt-28">
+  <div class="relative overflow-hidden">
+    <svg
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-56 w-full"
+      viewBox="0 0 1200 220"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <g fill="none" stroke="rgba(233, 246, 240, 0.11)" stroke-width="1">
+        <path d="M0 130 C200 80 360 100 600 120 S 980 160 1200 108" />
+        <path d="M0 152 C220 106 380 126 600 142 S 980 180 1200 132" />
+        <path d="M0 174 C240 132 400 152 600 164 S 980 198 1200 156" />
+        <path d="M0 196 C260 158 420 178 600 186 S 980 214 1200 180" />
+        <path d="M180 110 C340 72 520 92 640 104 S 900 132 1040 102" opacity="0.7" />
+      </g>
+    </svg>
+
+    <div class="shell relative z-10 py-16">
+      <div class="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+        <div class="max-w-xs">
+          <p class="flex items-center gap-2.5">
+            <BrandMark class="text-[color:var(--water-accent)]" />
+            <span class="font-display text-2xl font-semibold tracking-[-0.01em] text-[color:var(--footer-ink)]">
+              Limnium
+            </span>
+          </p>
+          <p class="mt-4 text-sm leading-relaxed text-[color:var(--footer-soft)]">
+            {t(locale, 'footer.tagline')}
+          </p>
+          {
+            showLanguageSwitcher && (
+              <div class="mt-5 text-xs text-[color:var(--footer-muted)]">
+                <LanguageSwitcher locale={locale} routePath={routePath} variant="footer" />
+              </div>
+            )
+          }
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-12 gap-y-9 sm:grid-cols-3">
+          {
+            columns.map((col) => (
+              <div>
+                <p class="footer-head">{col.head}</p>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  {col.links.map((l) => (
+                    <li>
+                      <a href={l.href} class="footer-link">
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="footer-rule mt-14 flex flex-col gap-3 border-t pt-6 text-[0.78rem] text-[color:var(--footer-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {year} <a href={SITE.company.url} class="footer-link" rel="noopener">{SITE.company.name}</a> · limnium.org · {t(locale, 'footer.openSource')}
+        </p>
+        <p class="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[0.7rem] uppercase tracking-[0.1em]">
+          <a href={localePath(locale, PAGE_ROUTES.privacy)} class="footer-link">{t(locale, 'footer.link.privacy')}</a>
+          <a href={localePath(locale, PAGE_ROUTES.terms)} class="footer-link">{t(locale, 'footer.link.terms')}</a>
+          <a href="https://creativecommons.org/licenses/by/4.0/" class="footer-link" rel="noopener license">CC BY 4.0</a>
+          <a href={SITE.github} class="footer-link" rel="noopener">GitHub</a>
+        </p>
+      </div>
     </div>
   </div>
 </footer>
