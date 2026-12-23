@@ -119,7 +119,9 @@ limnium hold list                                # snapshot legal holds
 limnium hold add 1 2 --json                      # pin recovery points
 limnium anomalies                                # ransomware anomaly scan
 limnium worm verify --json                       # WORM audit chain
-limnium worm audit                               # policy, ledger, and chain audit</code></pre>
+limnium worm audit                               # policy, ledger, and chain audit
+limnium worm sync-manifests --dry-run            # lock manifests on WORM providers
+limnium hold sync-providers --dry-run            # map holds to provider legal holds</code></pre>
     </div>
   </section>
 
