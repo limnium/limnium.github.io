@@ -268,6 +268,10 @@ body {
   border-top: 1px solid var(--color-line);
 }
 
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
 /* ------------------------------------------------------------------------
    Plates, entries, buttons, links
    ------------------------------------------------------------------------ */
