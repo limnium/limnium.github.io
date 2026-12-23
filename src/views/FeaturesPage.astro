@@ -136,6 +136,12 @@ const sections = [
     ],
   },
 ]
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+const toc = sections.map((group) => ({ id: slugify(group.head), head: group.head }))
 ---
 
 <BaseLayout title={tr('meta.features.title')} description={tr('meta.features.description')} locale={locale} routePath="/features/">
@@ -147,9 +153,24 @@ const sections = [
     </p>
   </section>
 
+  <nav class="shell pb-12" aria-label="On this page">
+    <p class="field-label">On this page</p>
+    <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      {
+        toc.map((item) => (
+          <li>
+            <a href={`#${item.id}`} class="link">
+              {item.head}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
   {
     sections.map((group, index) => (
-      <section class:list={['border-t border-line', index % 2 === 1 && 'bg-lake-900/50']}>
+      <section id={slugify(group.head)} class:list={['border-t border-line', index % 2 === 1 && 'bg-lake-900/50']}>
         <div class="shell grid gap-8 py-12 lg:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] lg:gap-16 lg:py-16">
           <div class="lg:sticky lg:top-24 lg:self-start">
             <p class="field-label">{group.items.length} entries</p>

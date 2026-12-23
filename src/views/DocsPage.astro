@@ -107,4 +107,42 @@ limnium export sparsebundle --out lake.sparsebundle</code></pre>
       </p>
     </div>
   </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Policy, holds, and anomaly audits</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · policy &amp; holds</span><span>limnium</span></div>
+      <pre><code>limnium policy validate                          # check policy.json
+limnium policy plan --years 3 --growth 100GB     # what-if projection (--enforce)
+limnium policy apply --dry-run                   # map configs without writing
+limnium hold list                                # snapshot legal holds
+limnium hold add 1 2 --json                      # pin recovery points
+limnium anomalies                                # ransomware anomaly scan
+limnium worm verify --json                       # WORM audit chain
+limnium worm audit                               # policy, ledger, and chain audit</code></pre>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Recovery media and AI</h2>
+    <div class="space-y-6">
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · recovery media</span><span>limnium</span></div>
+        <pre><code>limnium recovery plan                            # redacted runbook + commands
+limnium recovery bundle --to /Volumes/RECOVERY-KIT
+limnium recovery verify /Volumes/RECOVERY-KIT
+limnium recovery media --image installer.iso --device /dev/diskN
+limnium recovery media --image installer.iso --device /dev/diskN \
+  --confirm PLAN_ID --kit-to /Volumes/RECOVERY-KIT</code></pre>
+      </div>
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · AI (opt-in)</span><span>limnium</span></div>
+        <pre><code>limnium ai config --endpoint http://127.0.0.1:11434/v1/chat/completions \
+  --model llama3.1
+limnium ai ask "what changed?" --context --tools --json
+limnium ai chat --stream                         # multi-turn, streamed
+limnium ai duplicates --path ~/Downloads --dry-run --json</code></pre>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
