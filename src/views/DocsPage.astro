@@ -121,7 +121,10 @@ limnium anomalies                                # ransomware anomaly scan
 limnium worm verify --json                       # WORM audit chain
 limnium worm audit                               # policy, ledger, and chain audit
 limnium worm sync-manifests --dry-run            # lock manifests on WORM providers
-limnium hold sync-providers --dry-run            # map holds to provider legal holds</code></pre>
+limnium hold sync-providers --dry-run            # map holds to provider legal holds
+limnium anchor sign --signing-key signer.pem     # sign the catalog head
+limnium anchor verify                            # fresh / ahead / rollback / modified
+limnium anchor verify --file offsite-anchor.json # detect catalog rollback vs offsite copy</code></pre>
     </div>
   </section>
 
