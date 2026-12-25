@@ -51,7 +51,7 @@ const tr = (key: string) => t(locale, key)
   <section class="shell grid gap-6 py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
     <h2 class="display-3">Build from source</h2>
     <div class="readout min-w-0">
-      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · shell</span><span>zsh</span></div>
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
       <pre><code>git clone https://github.com/limnium/limnium
 cd limnium
 cargo build --release
@@ -62,7 +62,7 @@ export PATH="$PWD/target/release:$PATH"</code></pre>
   <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
     <h2 class="display-3">Back up and restore</h2>
     <div class="readout min-w-0">
-      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>vault</span></div>
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>vault</span></div>
       <pre><code>limnium init                                   # ~/.limnium/vault (or --vault DIR)
 limnium backup ~/Documents --tag first         # incremental from here on
 limnium backup ~/Documents --profile max-ratio-fast
@@ -77,7 +77,7 @@ limnium verify --frames --sample 64            # sub-drop frame audit (LMSK v2)<
   <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
     <h2 class="display-3">Retention and tiers</h2>
     <div class="readout min-w-0">
-      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>retention</span></div>
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>retention</span></div>
       <pre><code>limnium prune --keep-latest 30                 # refcount prune, dead slabs reclaimed
 limnium prune --dry-run --daily 14 --weekly 8 --monthly 24 --hold 7
 limnium retention --hourly 24 --daily 30 --weekly 12 --monthly 24 --yearly 7
@@ -111,7 +111,7 @@ limnium export sparsebundle --out lake.sparsebundle</code></pre>
   <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
     <h2 class="display-3">Policy, holds, and anomaly audits</h2>
     <div class="readout min-w-0">
-      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · policy &amp; holds</span><span>limnium</span></div>
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · policy &amp; holds</span><span>limnium</span></div>
       <pre><code>limnium policy validate                          # check policy.json
 limnium policy plan --years 3 --growth 100GB     # what-if projection (--enforce)
 limnium policy apply --dry-run                   # map configs without writing
@@ -132,7 +132,7 @@ limnium anchor verify --file offsite-anchor.json # detect catalog rollback vs of
     <h2 class="display-3">Recovery media and AI</h2>
     <div class="space-y-6">
       <div class="readout min-w-0">
-        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · recovery media</span><span>limnium</span></div>
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · recovery media</span><span>limnium</span></div>
         <pre><code>limnium recovery plan                            # redacted runbook + commands
 limnium recovery bundle --to /Volumes/RECOVERY-KIT
 limnium recovery verify /Volumes/RECOVERY-KIT
@@ -141,7 +141,7 @@ limnium recovery media --image installer.iso --device /dev/diskN \
   --confirm PLAN_ID --kit-to /Volumes/RECOVERY-KIT</code></pre>
       </div>
       <div class="readout min-w-0">
-        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · AI (opt-in)</span><span>limnium</span></div>
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · AI (opt-in)</span><span>limnium</span></div>
         <pre><code>limnium ai config --endpoint http://127.0.0.1:11434/v1/chat/completions \
   --model llama3.1
 limnium ai ask "what changed?" --context --tools --json
