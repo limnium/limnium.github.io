@@ -175,7 +175,7 @@ const onboardingSteps = [
           The same settings from the CLI:
         </p>
         <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>schedule</span></div>
+          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>schedule</span></div>
           <pre><code>limnium init                                    # ~/.limnium/vault (or --vault DIR)
 limnium schedule --source ~/Documents --rpo 5m  # what to protect, how often
 limnium schedule --pause                        # pause scheduled cycles (manual backups still run)
@@ -199,7 +199,7 @@ limnium --daemon schedule --list                # inspect the active schedule</c
           same way:
         </p>
         <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>first snapshot</span></div>
+          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>first snapshot</span></div>
           <pre><code>limnium backup ~/Documents --tag first
 limnium snapshots
 limnium status
@@ -231,7 +231,7 @@ limnium verify</code></pre>
         </div>
         <div class="min-w-0">
           <div class="readout">
-            <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>restore</span></div>
+            <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>restore</span></div>
             <pre><code>limnium snapshots
 limnium ls 1
 limnium cat 1 Documents/notes.md
@@ -259,7 +259,7 @@ limnium verify --frames --sample 64</code></pre>
           The app bundle ships <code>limnium</code> and <code>limniumd</code> in <code>/Applications/Limnium.app/Contents/Helpers</code>. Add them to your PATH:
         </p>
         <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · shell</span><span>zsh</span></div>
+          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
           <pre><code>export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
 limnium --version
 limniumd --version</code></pre>
@@ -275,7 +275,7 @@ limniumd --version</code></pre>
           Or build from source with Rust 1.85 or later:
         </p>
         <div class="readout mt-3">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · shell</span><span>zsh</span></div>
+          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
           <pre><code>git clone https://github.com/limnium/limnium
 cd limnium
 cargo build --release --locked -p limnium-cli --bins
@@ -285,7 +285,7 @@ export PATH="$PWD/target/release:$PATH"</code></pre>
       <div class="min-w-0">
         <h3 class="entry-title text-[1.35rem]">{tr('gettingStarted.basicFlow')}</h3>
         <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · limnium</span><span>basic flow</span></div>
+          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>basic flow</span></div>
           <pre><code>limnium init
 limnium backup ~/Documents --tag first
 limnium snapshots
@@ -314,7 +314,7 @@ limnium verify</code></pre>
         snapshot.
       </p>
       <div class="readout mt-4">
-        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span>Readout · new commands</span><span>limnium</span></div>
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · new commands</span><span>limnium</span></div>
         <pre><code>{WHATS_NEW_COMMANDS.map((item) => item.cmd).join('\n')}</code></pre>
       </div>
       <ul class="mt-5 space-y-3 text-sm leading-relaxed text-soft">
