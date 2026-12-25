@@ -70,7 +70,7 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
       <p class="field-label text-accent">{tr('download.section.releaseStatus')}</p>
       <h2 id="release-status" class="entry-title mt-3">{tr('download.releaseStatus.heading')}</h2>
       <p class="mt-3 text-sm leading-relaxed text-soft">
-        <a class="link" href={RELEASES.latest} rel="noopener">Limnium 0.1.0</a> is the first release: a universal macOS DMG, Linux tarball/.deb/.rpm, a Windows CLI/daemon/app zip with an optional MSI, a CycloneDX SBOM, and SHA-256 checksums, all attached to the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a>. This page reads the latest release from GitHub and never invents a version or links to a file that does not exist — the <a class="link" href="#cli">build-from-source path</a> stays available for the CLI and daemon.
+        <a class="link" href={RELEASES.latest} rel="noopener">Limnium 0.1.0</a> is the first release: a universal macOS DMG, Linux tarball/.deb/.rpm, a Windows CLI/daemon/app zip and MSI, a CycloneDX SBOM, and SHA-256 checksums, all attached to the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a>. This page reads the latest release from GitHub and never invents a version or links to a file that does not exist — the <a class="link" href="#cli">build-from-source path</a> stays available for the CLI and daemon.
       </p>
       <p class="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">
         The owner-gated release workflow runs cargo-deny on the tagged commit, builds with a pinned Rust 1.100.1 toolchain and locked dependencies, pins every GitHub Action to a commit SHA, and attaches a Sigstore build-provenance attestation to every artifact (verify with <code class="font-mono text-[0.85em]">gh attestation verify &lt;file&gt; --repo limnium/limnium</code>). The 0.1.0 macOS DMG is ad-hoc signed — no Apple Developer ID / notarization secrets are configured in the repository yet, so Gatekeeper needs right-click → Open on first launch; Linux and Windows artifacts are unsigned and verified by their checksum files plus the attestations.
@@ -139,9 +139,10 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
     <h2 id="platforms" class="display-2 mt-5 max-w-2xl">Cross-platform artifacts</h2>
     <p class="lead mt-5 max-w-2xl text-base">
       The release workflow builds every platform from the same workspace and attaches the artifacts plus per-platform
-      checksums to the GitHub release. The macOS app is signed and notarized; Linux and Windows artifacts are unsigned
-      and verified by checksum and build provenance. A signed macOS release is pending owner signing secrets — if no
-      release is published yet, the download button above links to the releases page rather than a guessed file.
+      checksums to the GitHub release. The 0.1.0 macOS app is ad-hoc signed — Developer ID signing and notarization
+      wait on owner signing secrets — so Gatekeeper needs right-click → Open on first launch; Linux and Windows
+      artifacts are unsigned and verified by checksum and build provenance. If no release is published yet, the
+      download button above links to the releases page rather than a guessed file.
     </p>
     <div class="mt-9 grid gap-5 lg:grid-cols-2">
       {
@@ -175,9 +176,10 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
       <p class="eyebrow">{tr('download.section.verification')}</p>
       <h2 id="verify" class="display-2 mt-5 max-w-2xl">{tr('download.verify.heading')}</h2>
       <p class="lead mt-5 max-w-2xl text-base">
-        The DMG and the app inside it are signed with a Developer ID and notarized/stapled. Checksums and the DMG come
-        from the same GitHub release. Run the checksum check in the folder holding the downloaded assets; run the others
-        after dragging Limnium to Applications.
+        The 0.1.0 DMG and the app inside it are ad-hoc signed: Developer ID signing and notarization wait on owner
+        secrets, so Gatekeeper requires right-click → Open on first launch. Checksums and the DMG come from the same
+        GitHub release. Run the checksum check in the folder holding the downloaded assets; run the others after
+        dragging Limnium to Applications.
       </p>
       <div class="mt-9 grid gap-5 md:grid-cols-2">
         {
@@ -193,7 +195,7 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
         }
       </div>
       <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted">
-        If Gatekeeper refuses the app, do not bypass it blindly: confirm the SHA-256 checksum against <code>SHA256SUMS</code> from the same release and read the <code>spctl</code> output. Security reports follow the process in the <a class="link" href="https://github.com/limnium/limnium/blob/main/SECURITY.md" rel="noopener">security policy</a>.
+        If Gatekeeper refuses the app, do not bypass it blindly: confirm the SHA-256 checksum against <code>SHA256SUMS</code> from the same release and read the <code>codesign</code> / <code>spctl</code> output. Security reports follow the process in the <a class="link" href="https://github.com/limnium/limnium/blob/main/SECURITY.md" rel="noopener">security policy</a>.
       </p>
     </div>
   </section>

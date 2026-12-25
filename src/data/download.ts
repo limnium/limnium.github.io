@@ -13,8 +13,8 @@ export const SYSTEM_REQUIREMENTS = [
   },
   {
     label: 'Trust',
-    title: 'Signed and notarized',
-    body: 'The app and the DMG are signed with a Developer ID and notarized/stapled. Every release publishes SHA256SUMS alongside the DMG.',
+    title: 'Ad-hoc signed; notarization pending',
+    body: 'The 0.1.0 app and DMG carry an ad-hoc signature: no Apple Developer ID or notarization secrets are configured in the repository yet, so Gatekeeper needs right-click → Open on first launch. Every release publishes SHA256SUMS and build-provenance attestations alongside the DMG.',
   },
 ]
 
@@ -25,9 +25,9 @@ export const VERIFY_STEPS = [
     code: 'shasum -a 256 -c SHA256SUMS',
   },
   {
-    title: 'Check Gatekeeper and notarization',
-    body: 'After dragging Limnium to Applications, confirm that macOS accepts the signed, notarized app:',
-    code: 'spctl -a -t exec -vv /Applications/Limnium.app',
+    title: 'Check the app signature',
+    body: 'After dragging Limnium to Applications, confirm the ad-hoc code signature is intact (a Developer ID signature that Gatekeeper accepts automatically comes with notarization):',
+    code: 'codesign --verify --deep --strict --verbose=2 /Applications/Limnium.app',
   },
   {
     title: 'Run the app self-test',
