@@ -81,7 +81,7 @@
   "download.cta.releases": "Releases auf GitHub ansehen ↗",
   "download.badge.macos": "macOS 14 Sonoma oder neuer",
   "download.badge.universal": "Universal: Apple Silicon + Intel",
-  "download.badge.signed": "Signiert und notarisiert",
+  "download.badge.signed": "Ad-hoc signiert; Notarisierung ausstehend",
   "download.status.initial": "Release-Artefakte werden auf GitHub Releases veröffentlicht. Die Schaltfläche sucht das neueste Release und verlinkt direkt auf dessen {dmg}, wenn eines existiert; andernfalls öffnet sie die Releases-Seite.",
   "download.section.releaseStatus": "Release-Status",
   "download.releaseStatus.heading": "Ehrlich zu dem, was veröffentlicht ist.",

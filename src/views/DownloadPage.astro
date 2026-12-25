@@ -59,9 +59,10 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
         <li>{tr('download.badge.macos')}</li>
         <li>{tr('download.badge.universal')}</li>
         <li>{tr('download.badge.signed')}</li>
-        <li><code>brew install --cask limnium</code></li>
-        <li>Linux tar/deb</li>
-        <li>Windows CLI/daemon zip</li>
+        <li>Homebrew cask + formula attached</li>
+        <li>Linux tar/deb/rpm</li>
+        <li>Windows zip + MSI</li>
+        <li>SBOM · checksums · attestations</li>
       </ul>
     </div>
 
@@ -69,13 +70,10 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
       <p class="field-label text-accent">{tr('download.section.releaseStatus')}</p>
       <h2 id="release-status" class="entry-title mt-3">{tr('download.releaseStatus.heading')}</h2>
       <p class="mt-3 text-sm leading-relaxed text-soft">
-        Limnium is at its first usable version. Signed DMG artifacts appear on the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a> as releases are cut. If no DMG is listed there yet, this page does not invent a version or link to a file that does not exist — use the <a class="link" href="#cli">build-from-source path</a> for the CLI and daemon, or watch the releases page.
+        <a class="link" href={RELEASES.latest} rel="noopener">Limnium 0.1.0</a> is the first release: a universal macOS DMG, Linux tarball/.deb/.rpm, a Windows CLI/daemon/app zip with an optional MSI, a CycloneDX SBOM, and SHA-256 checksums, all attached to the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a>. This page reads the latest release from GitHub and never invents a version or links to a file that does not exist — the <a class="link" href="#cli">build-from-source path</a> stays available for the CLI and daemon.
       </p>
       <p class="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">
-        The release workflow also builds Linux tarballs and .deb packages and a Windows CLI/daemon zip. A signed,
-        notarized macOS DMG requires the owner-provided Developer ID, notary, and Sparkle secrets; until a release is
-        cut, no artifact is fabricated here. Linux and Windows artifacts are unsigned and verified by their SHA-256
-        checksum files plus the workflow build provenance.
+        The owner-gated release workflow runs cargo-deny on the tagged commit, builds with a pinned Rust 1.100.1 toolchain and locked dependencies, pins every GitHub Action to a commit SHA, and attaches a Sigstore build-provenance attestation to every artifact (verify with <code class="font-mono text-[0.85em]">gh attestation verify &lt;file&gt; --repo limnium/limnium</code>). The 0.1.0 macOS DMG is ad-hoc signed — no Apple Developer ID / notarization secrets are configured in the repository yet, so Gatekeeper needs right-click → Open on first launch; Linux and Windows artifacts are unsigned and verified by their checksum files plus the attestations.
       </p>
     </aside>
   </section>

@@ -81,7 +81,7 @@
   "download.cta.releases": "Посмотреть релизы на GitHub ↗",
   "download.badge.macos": "macOS 14 Sonoma или новее",
   "download.badge.universal": "Универсальное: Apple silicon + Intel",
-  "download.badge.signed": "Подписано и нотаризовано",
+  "download.badge.signed": "Ad-hoc-подпись; нотаризация ожидается",
   "download.status.initial": "Артефакты релизов публикуются на GitHub Releases. Кнопка находит последний релиз и ссылается напрямую на его {dmg}, если он существует; иначе открывает страницу релизов.",
   "download.section.releaseStatus": "Статус релиза",
   "download.releaseStatus.heading": "Честно о том, что опубликовано.",

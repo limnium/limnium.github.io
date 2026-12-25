@@ -81,7 +81,7 @@
   "download.cta.releases": "在 GitHub 檢視發布 ↗",
   "download.badge.macos": "macOS 14 Sonoma 或更新版本",
   "download.badge.universal": "通用：Apple silicon + Intel",
-  "download.badge.signed": "已簽署並公證",
+  "download.badge.signed": "臨時簽署（公證待完成）",
   "download.status.initial": "發布產物會在 GitHub Releases 上發布。按鈕會尋找最新版本，若存在則直接連結至其 {dmg}；否則開啟發布頁面。",
   "download.section.releaseStatus": "發布狀態",
   "download.releaseStatus.heading": "誠實說明已發布的內容。",

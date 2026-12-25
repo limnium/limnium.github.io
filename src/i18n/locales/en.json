@@ -81,7 +81,7 @@
   "download.cta.releases": "View releases on GitHub ↗",
   "download.badge.macos": "macOS 14 Sonoma or later",
   "download.badge.universal": "Universal: Apple silicon + Intel",
-  "download.badge.signed": "Signed and notarized",
+  "download.badge.signed": "Ad-hoc signed; notarization pending",
   "download.status.initial": "Release artifacts are published on GitHub Releases. The button looks up the latest release and links straight to its {dmg} when one exists; otherwise it opens the releases page.",
   "download.section.releaseStatus": "Release status",
   "download.releaseStatus.heading": "Honest about what is published.",

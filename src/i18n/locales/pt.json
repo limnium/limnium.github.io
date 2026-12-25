@@ -81,7 +81,7 @@
   "download.cta.releases": "Ver versões no GitHub ↗",
   "download.badge.macos": "macOS 14 Sonoma ou superior",
   "download.badge.universal": "Universal: Apple silicon + Intel",
-  "download.badge.signed": "Assinado e notarizado",
+  "download.badge.signed": "Assinado ad-hoc; notarização pendente",
   "download.status.initial": "Os artefatos de versão são publicados no GitHub Releases. O botão consulta a versão mais recente e aponta diretamente para o seu {dmg} quando existe; caso contrário, abre a página de versões.",
   "download.section.releaseStatus": "Status da versão",
   "download.releaseStatus.heading": "Honestos sobre o que está publicado.",

@@ -81,7 +81,7 @@
   "download.cta.releases": "GitHub에서 릴리스 보기 ↗",
   "download.badge.macos": "macOS 14 Sonoma 이상",
   "download.badge.universal": "유니버설: Apple silicon + Intel",
-  "download.badge.signed": "서명 및 공증됨",
+  "download.badge.signed": "임시 서명(공증 대기 중)",
   "download.status.initial": "릴리스 아티팩트는 GitHub Releases에 게시됩니다. 버튼은 최신 릴리스를 확인하고 존재하면 해당 {dmg}로 바로 연결하며, 그렇지 않으면 릴리스 페이지를 엽니다.",
   "download.section.releaseStatus": "릴리스 상태",
   "download.releaseStatus.heading": "게시된 내용에 대해 정직합니다.",

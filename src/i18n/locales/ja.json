@@ -81,7 +81,7 @@
   "download.cta.releases": "GitHub でリリースを見る ↗",
   "download.badge.macos": "macOS 14 Sonoma 以降",
   "download.badge.universal": "ユニバーサル: Apple silicon + Intel",
-  "download.badge.signed": "署名・公証済み",
+  "download.badge.signed": "アドホック署名（公証は未対応）",
   "download.status.initial": "リリース成果物は GitHub Releases に公開されます。ボタンは最新リリースを検索し、存在する場合はその {dmg} へ直接リンクします。存在しない場合はリリースページを開きます。",
   "download.section.releaseStatus": "リリース状況",
   "download.releaseStatus.heading": "公開されているものを正直に。",
