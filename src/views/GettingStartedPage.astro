@@ -84,7 +84,7 @@ const onboardingSteps = [
     <p class="eyebrow">{tr('gettingStarted.step', { n: 1 })}</p>
     <h2 id="install" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.install')}</h2>
     <p class="lead mt-5 max-w-2xl text-base">
-      Limnium for macOS ships as a signed, notarized universal app. There are two ways to install it:
+      Limnium for macOS ships as a universal app — ad-hoc signed in 0.1.0 until Developer ID and notarization secrets are configured. There are two ways to install it:
     </p>
     <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted">
       {SYSTEM_REQUIREMENTS.map((item) => <li>{item.title}</li>)}
@@ -126,14 +126,14 @@ const onboardingSteps = [
     <div class="plate-wash mt-6 max-w-3xl p-5">
       <p class="field-label text-accent">Linux and Windows</p>
       <p class="mt-2 text-sm leading-relaxed text-soft">
-        The release workflow also builds a Linux tarball, optional .deb and .rpm (CLI, daemon, and the GPUI app when
-        built) and a Windows zip with CLI, daemon, and desktop app (plus an optional WiX MSI). Linux and Windows
-        artifacts are unsigned and verified by{' '}
+        The release workflow also builds a Linux tarball, .deb and .rpm (CLI, daemon, and the GPUI app when
+        built) and a Windows zip with CLI, daemon, and desktop app plus a WiX MSI when the runner has WiX. Linux and
+        Windows artifacts are unsigned and verified by{' '}
         <code>SHA256SUMS-linux</code> /
         <code>SHA256SUMS-windows</code> plus the GitHub Actions build provenance.
-        A signed, notarized macOS DMG requires the owner’s
-        Developer ID, notary, and Sparkle secrets; until a release is cut, the download page points at GitHub Releases
-        instead of inventing a version.
+        A Developer ID–signed, notarized macOS DMG requires the owner’s
+        Developer ID, notary, and Sparkle secrets; until those are configured, Gatekeeper needs right-click → Open on
+        the first launch of each release.
       </p>
     </div>
   </section>
@@ -339,7 +339,7 @@ limnium verify</code></pre>
       <p class="eyebrow">{tr('gettingStarted.step', { n: 6 })}</p>
       <h2 id="verify" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.verify')}</h2>
       <p class="lead mt-5 max-w-2xl text-base">
-        Both the app and the DMG are signed with a Developer ID and notarized/stapled. Release assets include <code>SHA256SUMS</code> alongside the DMG. Run the checksum check in the folder holding the downloaded assets; run the others after dragging Limnium to Applications.
+        The 0.1.0 app and DMG are ad-hoc signed (Developer ID signing and notarization wait on owner secrets). Release assets include <code>SHA256SUMS</code> alongside the DMG. Run the checksum check in the folder holding the downloaded assets; run the others after dragging Limnium to Applications.
       </p>
       <div class="mt-8 grid gap-5 md:grid-cols-2">
         {
