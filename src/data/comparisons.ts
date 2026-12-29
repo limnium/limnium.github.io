@@ -92,7 +92,7 @@ const CAPABILITIES: Capability[] = [
   {
     id: 'restore',
     label: 'Restore paths',
-    limnium: 'Random-access file/tree restore, FUSE mount, WebDAV/HTTP, browser portal, Docker volume export',
+    limnium: 'Random-access file/tree restore, FUSE mount, WebDAV/HTTP, browser portal, Docker volume export, bootable VM disk-image export (QCOW2/VHDX)',
     limniumEvidence: DOCS.universalRestore,
   },
   {
