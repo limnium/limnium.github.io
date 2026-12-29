@@ -1,0 +1,18 @@
+---
+import ComparisonPage from '~/views/ComparisonPage.astro'
+import { COMPETITORS } from '~/data/comparisons'
+import { NON_DEFAULT_LOCALES, type Locale } from '~/i18n/config'
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.flatMap((locale) =>
+    COMPETITORS.map((competitor) => ({
+      params: { locale, product: competitor.slug },
+    })),
+  )
+}
+
+const locale = String(Astro.params.locale)
+const slug = String(Astro.params.product)
+---
+
+<ComparisonPage locale={locale as Locale} slug={slug} />

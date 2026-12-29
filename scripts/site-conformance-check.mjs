@@ -66,6 +66,7 @@ const MAX_REPORTED_BROKEN = 25;
 const GROUP_ROUTES = "Required routes";
 const GROUP_ELEMENTS = "Home page elements";
 const GROUP_LINKS = "Internal link integrity";
+const GROUP_COMPARE = "Comparison pages";
 
 const results = [];
 const context = { mode: null, target: null, origin: null };
@@ -580,6 +581,106 @@ function crawlFilesystem(root, origin) {
   return { pages: htmlFiles.length, checked, broken };
 }
 
+const COMPARE_SLUGS = ["time-machine", "restic", "borg", "arq", "backblaze"];
+const COMPARE_LOCALES = [
+  "en",
+  "de",
+  "es",
+  "fr",
+  "it",
+  "ja",
+  "ko",
+  "pt",
+  "ru",
+  "zh-Hans",
+  "zh-Hant",
+];
+
+// Comparison pages (#38): every locale has all five product pages plus the
+// security review status page; every capability row carries at least two
+// evidence links (Limnium docs + competitor docs) and a win/parity/gap
+// verdict; the security page carries the review pending marker.
+function checkComparisonPages(root) {
+  const routeIssues = [];
+  const evidenceIssues = [];
+  const verdictIssues = [];
+  let pages = 0;
+  for (const locale of COMPARE_LOCALES) {
+    for (const slug of COMPARE_SLUGS) {
+      const route =
+        locale === "en" ? `/compare/${slug}/` : `/${locale}/compare/${slug}/`;
+      const file = findFsFile(root, route);
+      if (!file || statSync(file).size === 0) {
+        routeIssues.push(route);
+        continue;
+      }
+      pages += 1;
+      const html = readFileSync(file, "utf8");
+      const rows =
+        html.match(/<tr\b[^>]*data-capability="[^"]+"[^>]*>[\s\S]*?<\/tr>/g) || [];
+      if (rows.length < 10) {
+        evidenceIssues.push(`${route}: only ${rows.length} capability rows`);
+        continue;
+      }
+      for (const row of rows) {
+        const id = (row.match(/data-capability="([^"]+)"/) || [])[1] || "?";
+        const verdict = (row.match(/data-verdict="([^"]+)"/) || [])[1];
+        if (!["win", "parity", "gap"].includes(verdict)) {
+          verdictIssues.push(`${route} row ${id}: verdict ${verdict}`);
+        }
+        const links = row.match(/<a\b[^>]*href="https?:\/\//g) || [];
+        if (links.length < 2) {
+          evidenceIssues.push(`${route} row ${id}: ${links.length} evidence link(s)`);
+        }
+      }
+    }
+    const securityRoute = locale === "en" ? "/security/" : `/${locale}/security/`;
+    const securityFile = findFsFile(root, securityRoute);
+    if (!securityFile || statSync(securityFile).size === 0) {
+      routeIssues.push(securityRoute);
+    } else {
+      const html = readFileSync(securityFile, "utf8");
+      if (!html.includes('data-security-review="pending"')) {
+        evidenceIssues.push(`${securityRoute}: missing pending review status block`);
+      }
+    }
+  }
+  if (routeIssues.length === 0) {
+    pass(
+      GROUP_COMPARE,
+      `comparison pages: 5 products × ${COMPARE_LOCALES.length} locales + security page`,
+      `${pages} product pages with review status block`,
+    );
+  } else {
+    fail(
+      GROUP_COMPARE,
+      "comparison routes",
+      `${routeIssues.length} missing page(s)`,
+      routeIssues.slice(0, MAX_REPORTED_BROKEN),
+    );
+  }
+  if (evidenceIssues.length === 0) {
+    pass(GROUP_COMPARE, "every capability row cites Limnium and competitor evidence");
+  } else {
+    fail(
+      GROUP_COMPARE,
+      "evidence links on capability rows",
+      `${evidenceIssues.length} unsupported claim(s)`,
+      evidenceIssues.slice(0, MAX_REPORTED_BROKEN),
+    );
+  }
+  if (verdictIssues.length === 0) {
+    pass(GROUP_COMPARE, "every capability row uses win/parity/gap");
+  } else {
+    fail(
+      GROUP_COMPARE,
+      "verdict vocabulary",
+      `${verdictIssues.length} invalid verdict(s)`,
+      verdictIssues.slice(0, MAX_REPORTED_BROKEN),
+    );
+  }
+}
+
 function checkFilesystem() {
   const root = resolve(siteDir);
   if (!existsSync(root) || !statSync(root).isDirectory()) {
@@ -654,6 +755,8 @@ function checkFilesystem() {
       "home page missing or empty",
     );
   }
+
+  checkComparisonPages(root);
 
   if (homeHtml) {
     const crawl = crawlFilesystem(root, origin);

@@ -1,0 +1,162 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import {
+  COMPARISON_BENCHMARKS_URL,
+  COMPARISON_CADENCE,
+  COMPARISON_GAPS,
+  COMPARISON_SECURITY_URL,
+  COMPARISON_THREAT_MODEL_URL,
+  COMPARISON_UPDATED,
+  COMPETITORS,
+  comparisonRows,
+  competitorBySlug,
+  type ComparisonVerdict,
+} from '~/data/comparisons'
+
+interface Props {
+  locale?: Locale
+  slug: string
+}
+const { locale = DEFAULT_LOCALE, slug } = Astro.props
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+const competitor = competitorBySlug(slug)
+if (!competitor) {
+  throw new Error(`unknown comparison product: ${slug}`)
+}
+const rows = comparisonRows(competitor)
+const others = COMPETITORS.filter((item) => item.slug !== slug)
+
+const verdictClass: Record<ComparisonVerdict, string> = {
+  win: 'border-accent/50 bg-accent/10 text-accent',
+  parity: 'border-line-strong bg-lake-900 text-soft',
+  gap: 'border-line bg-lake-900 text-muted',
+}
+const verdictLabel: Record<ComparisonVerdict, string> = {
+  win: 'WIN',
+  parity: 'PARITY',
+  gap: 'GAP',
+}
+---
+
+<BaseLayout
+  title={tr('meta.compare.title', { product: competitor.name })}
+  description={tr('meta.compare.description', { product: competitor.name })}
+  locale={locale}
+  routePath={`/compare/${competitor.slug}/`}
+>
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">{tr('compare.eyebrow')}</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">
+      {tr('compare.heading', { product: competitor.name })}
+    </h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('compare.lead')}</p>
+    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-soft">{competitor.summary}</p>
+  </section>
+
+  <section class="shell border-t border-line py-10 lg:py-14">
+    <h2 class="display-2">{tr('compare.matrix.heading')}</h2>
+    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-soft">
+      <strong class="font-semibold text-ink">{tr('compare.verdict.win')}</strong> ·{' '}
+      <strong class="font-semibold text-ink">{tr('compare.verdict.parity')}</strong> ·{' '}
+      <strong class="font-semibold text-ink">{tr('compare.verdict.gap')}</strong>
+    </p>
+    <div class="plate mt-6 overflow-x-auto">
+      <table class="data-table min-w-[900px]">
+        <thead>
+          <tr>
+            <th>{tr('compare.capability')}</th>
+            <th>Limnium</th>
+            <th>{competitor.name}</th>
+            <th>{tr('compare.verdict')}</th>
+            <th>{tr('compare.evidence')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr data-capability={row.id} data-verdict={row.verdict}>
+                <td class="font-medium text-ink">{row.label}</td>
+                <td class="text-ink">{row.limnium}</td>
+                <td>{row.competitor}</td>
+                <td>
+                  <span
+                    class:list={[
+                      'inline-block rounded-full border px-2 py-0.5 font-mono text-[0.62rem] tracking-[0.08em]',
+                      verdictClass[row.verdict],
+                    ]}
+                  >
+                    {verdictLabel[row.verdict]}
+                  </span>
+                </td>
+                <td class="text-xs leading-relaxed">
+                  <a class="link" href={row.limniumEvidence} rel="noopener noreferrer">
+                    Limnium docs
+                  </a>
+                  {' · '}
+                  <a class="link" href={row.competitorEvidence} rel="noopener noreferrer">
+                    {competitor.name} docs
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
+      {tr('compare.updated', { date: COMPARISON_UPDATED })} · {COMPARISON_CADENCE}{' '}
+      <a class="link" href={COMPARISON_BENCHMARKS_URL}>{tr('compare.benchmarks')}</a>.
+    </p>
+  </section>
+
+  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14">
+    <div class="shell">
+      <h2 class="display-2">{tr('compare.behind.heading')}</h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">
+        {tr('compare.behind.note')}
+      </p>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        {
+          COMPARISON_GAPS.map((gap) => (
+            <li class="plate px-4 py-3 text-sm">
+              <a class="link" href={gap.url} rel="noopener noreferrer">
+                {gap.label} ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="shell py-10 lg:py-14">
+    <h2 class="display-2">{tr('compare.more.heading')}</h2>
+    <ul class="mt-6 flex flex-wrap gap-3">
+      {
+        others.map((item) => (
+          <li>
+            <a class="link text-sm" href={`/compare/${item.slug}/`}>
+              Limnium vs {item.name}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="link text-sm" href={COMPARISON_BENCHMARKS_URL}>
+          {tr('compare.benchmarks')}
+        </a>
+      </li>
+    </ul>
+    <p class="mt-8 max-w-2xl text-sm leading-relaxed text-soft">
+      <a class="link" href={COMPARISON_SECURITY_URL}>
+        {tr('compare.securityStatus')}
+      </a>
+      {' · '}
+      <a class="link" href={COMPARISON_THREAT_MODEL_URL} rel="noopener noreferrer">
+        {tr('security.threatModel')}
+      </a>
+    </p>
+  </section>
+</BaseLayout>
