@@ -1,0 +1,12 @@
+---
+import ComparisonPage from '~/views/ComparisonPage.astro'
+import { COMPETITORS } from '~/data/comparisons'
+
+export function getStaticPaths() {
+  return COMPETITORS.map((competitor) => ({ params: { product: competitor.slug } }))
+}
+
+const slug = String(Astro.params.product)
+---
+
+<ComparisonPage locale="en" slug={slug} />

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string) => t(locale, key)
+const THREAT_MODEL_URL =
+  'https://github.com/limnium/limnium/blob/main/docs/security/threat-model.md'
+const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.md'
+---
+
+<BaseLayout
+  title={tr('meta.security.title')}
+  description={tr('meta.security.description')}
+  locale={locale}
+  routePath="/security/"
+>
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">{tr('security.eyebrow')}</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('security.heading')}</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('security.lead')}</p>
+  </section>
+
+  <section class="shell border-t border-line py-10 lg:py-14">
+    <h2 class="display-2">{tr('security.review.heading')}</h2>
+    <div class="plate mt-6 max-w-3xl p-6">
+      <p
+        class="inline-block rounded-full border border-line-strong bg-lake-900 px-3 py-1 font-mono text-[0.72rem] tracking-[0.08em] text-soft"
+        data-security-review="pending"
+      >
+        {tr('security.review.status')}
+      </p>
+      <p class="mt-4 text-sm leading-relaxed text-soft">{tr('security.review.note')}</p>
+    </div>
+    <p class="mt-6 flex flex-wrap gap-4 text-sm">
+      <a class="link" href={THREAT_MODEL_URL} rel="noopener noreferrer">
+        {tr('security.threatModel')} ↗
+      </a>
+      <a class="link" href={SECURITY_MD_URL} rel="noopener noreferrer">
+        {tr('security.disclosure')} ↗
+      </a>
+    </p>
+  </section>
+</BaseLayout>
