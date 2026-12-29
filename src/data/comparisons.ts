@@ -98,7 +98,8 @@ const CAPABILITIES: Capability[] = [
   {
     id: 'openfiles',
     label: 'Open-file consistency',
-    limnium: 'APFS snapshot hook on macOS; live reads on Windows and Linux today',
+    limnium:
+      'APFS snapshot hook on macOS; btrfs/ZFS/LVM snapshot sessions on Linux; live reads on Windows today',
     limniumEvidence: DOCS.timeMachine,
   },
   {
@@ -271,10 +272,6 @@ export const COMPARISON_GAPS = [
   {
     label: 'Windows crash-consistent capture / VSS (#194)',
     url: 'https://github.com/limnium/limnium/issues/194',
-  },
-  {
-    label: 'Linux snapshot sessions — btrfs/ZFS/LVM (#195)',
-    url: 'https://github.com/limnium/limnium/issues/195',
   },
   {
     label: 'Native GCS and Azure Blob transports (#206)',
