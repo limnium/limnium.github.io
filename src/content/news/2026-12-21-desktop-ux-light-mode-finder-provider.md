@@ -1,5 +1,5 @@
 ---
-title: "Desktop UX wave: light mode, backup exclusions, Finder File Provider, restore to original, privileged scan, and native Windows toasts"
+title: "Desktop UX wave: light mode, Finder File Provider, restore to original, Windows toasts"
 description: "The Limnium desktop app now follows the system appearance with a WCAG-audited light palette, edits backup exclusions in Settings, exposes snapshots read-only in Finder through an embedded File Provider extension, restores files to their original location, offers an opt-in privileged scan on macOS, and posts native WinRT toasts on Windows — plus single-instance launch, limnium:// deep links, a command palette, a smart junk screen, and menu-bar polish."
 author: "Limnium"
 date: 2026-12-21
