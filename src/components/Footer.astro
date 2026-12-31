@@ -18,30 +18,66 @@ const columns = [
     head: t(locale, 'footer.head.product'),
     links: [
       { label: t(locale, 'footer.link.features'), href: localePath(locale, PAGE_ROUTES.features) },
+      { label: t(locale, 'footer.link.compare'), href: localePath(locale, PAGE_ROUTES.compare) },
       { label: t(locale, 'footer.link.benchmarks'), href: localePath(locale, PAGE_ROUTES.benchmarks) },
+      { label: t(locale, 'footer.link.providers'), href: localePath(locale, PAGE_ROUTES.providers) },
+      { label: t(locale, 'footer.link.migrate'), href: localePath(locale, PAGE_ROUTES.migrate) },
       { label: t(locale, 'footer.link.download'), href: localePath(locale, PAGE_ROUTES.download) },
+    ],
+  },
+  {
+    head: t(locale, 'footer.head.solutions'),
+    links: [
+      { label: t(locale, 'footer.link.solutions'), href: localePath(locale, PAGE_ROUTES.solutions) },
+      {
+        label: t(locale, 'footer.link.solutionPersonal'),
+        href: localePath(locale, PAGE_ROUTES.solutionPersonal),
+      },
+      {
+        label: t(locale, 'footer.link.solutionDevelopers'),
+        href: localePath(locale, PAGE_ROUTES.solutionDevelopers),
+      },
+      { label: t(locale, 'footer.link.solutionTeams'), href: localePath(locale, PAGE_ROUTES.solutionTeams) },
+      {
+        label: t(locale, 'footer.link.solutionRegulated'),
+        href: localePath(locale, PAGE_ROUTES.solutionRegulated),
+      },
+      {
+        label: t(locale, 'footer.link.solutionPreservation'),
+        href: localePath(locale, PAGE_ROUTES.solutionPreservation),
+      },
+    ],
+  },
+  {
+    head: t(locale, 'footer.head.resources'),
+    links: [
       { label: t(locale, 'footer.link.docs'), href: localePath(locale, PAGE_ROUTES.docs) },
       {
         label: t(locale, 'footer.link.gettingStarted'),
         href: localePath(locale, PAGE_ROUTES.gettingStarted),
       },
-      { label: t(locale, 'footer.link.about'), href: localePath(locale, PAGE_ROUTES.about) },
       { label: t(locale, 'footer.link.news'), href: localePath(locale, PAGE_ROUTES.blog) },
-    ],
-  },
-  {
-    head: t(locale, 'footer.head.code'),
-    links: [
       { label: t(locale, 'footer.link.github'), href: SITE.github },
       { label: t(locale, 'footer.link.limnifs'), href: 'https://github.com/limnifs/limnifs' },
     ],
   },
   {
-    head: t(locale, 'footer.head.company'),
+    head: t(locale, 'footer.head.trust'),
     links: [
-      { label: `${SITE.company.name} ↗`, href: SITE.company.url },
+      { label: t(locale, 'footer.link.security'), href: localePath(locale, PAGE_ROUTES.security) },
+      {
+        label: t(locale, 'footer.link.threatModel'),
+        href: 'https://github.com/limnium/limnium/blob/main/docs/security/threat-model.md',
+      },
       { label: t(locale, 'footer.link.privacy'), href: localePath(locale, PAGE_ROUTES.privacy) },
       { label: t(locale, 'footer.link.terms'), href: localePath(locale, PAGE_ROUTES.terms) },
+    ],
+  },
+  {
+    head: t(locale, 'footer.head.company'),
+    links: [
+      { label: t(locale, 'footer.link.about'), href: localePath(locale, PAGE_ROUTES.about) },
+      { label: `${SITE.company.name} ↗`, href: SITE.company.url },
     ],
   },
 ]
@@ -65,7 +101,7 @@ const columns = [
     </svg>
 
     <div class="shell relative z-10 py-16">
-      <div class="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10">
         <div class="max-w-xs">
           <p class="flex items-center gap-2.5">
             <BrandMark class="text-[color:var(--water-accent)]" />
@@ -85,7 +121,7 @@ const columns = [
           }
         </div>
 
-        <div class="grid grid-cols-2 gap-x-12 gap-y-9 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 xl:grid-cols-5">
           {
             columns.map((col) => (
               <div>

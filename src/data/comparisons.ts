@@ -22,7 +22,7 @@ export type CapabilityId =
   | 'packaging'
   | 'source'
 
-export const COMPARISON_UPDATED = '2026-12-29'
+export const COMPARISON_UPDATED = '2026-12-31'
 export const COMPARISON_CADENCE = 'Reviewed quarterly; update when a linked issue closes.'
 
 const REPO = 'https://github.com/limnium/limnium/blob/main/'
@@ -50,13 +50,13 @@ const CAPABILITIES: Capability[] = [
   {
     id: 'local',
     label: 'Local and network targets',
-    limnium: 'Local disk, external media, NAS, SMB/WebDAV, SFTP/SSH',
-    limniumEvidence: DOCS.readme,
+    limnium: 'Local disk, external media, NAS, SMB2/3, WebDAV, SFTP/SSH',
+    limniumEvidence: DOCS.providers,
   },
   {
     id: 'cloud',
     label: 'Cloud object storage targets',
-    limnium: 'S3-compatible (AWS, B2, R2, MinIO), WebDAV, SFTP, SMB, Dropbox/Google Drive/OneDrive',
+    limnium: 'S3-compatible (AWS, B2, R2, MinIO), native GCS and Azure Blob, WebDAV, SFTP/SSH, SMB2/3, Dropbox/Google Drive/OneDrive, Nextcloud',
     limniumEvidence: DOCS.providers,
   },
   {
@@ -68,13 +68,13 @@ const CAPABILITIES: Capability[] = [
   {
     id: 'encryption',
     label: 'Encryption model',
-    limnium: 'Client-side sealed drops, X25519 recipient envelopes, Ed25519 manifest signatures',
+    limnium: 'Client-side sealed drops, sealed snapshot metadata, X25519 or hybrid X25519+ML-KEM-768 envelopes, Ed25519 or opt-in ML-DSA-65 manifest signatures, hardware key custody (Secure Enclave/CNG TPM/TPM 2.0), threshold recovery shares',
     limniumEvidence: DOCS.threat,
   },
   {
     id: 'verification',
     label: 'Integrity verification',
-    limnium: 'BLAKE3 verify, frame audit, PoR, signed catalog anchor, transparency witness',
+    limnium: 'BLAKE3 verify, deep verify/repair with Reed-Solomon parity, frame audit, PoR spot checks, cryptographic erasure, signed catalog anchor, external transparency witness',
     limniumEvidence: DOCS.threat,
   },
   {
@@ -86,20 +86,20 @@ const CAPABILITIES: Capability[] = [
   {
     id: 'search',
     label: 'Search across snapshots',
-    limnium: 'limnium find: names, paths, metadata, opt-in content; read-only MCP server',
+    limnium: 'limnium find: names, paths, metadata, opt-in OCR/PDF text and on-device semantic search, persistent index; read-only MCP server',
     limniumEvidence: DOCS.search,
   },
   {
     id: 'restore',
     label: 'Restore paths',
-    limnium: 'Random-access file/tree restore, FUSE mount, WebDAV/HTTP, browser portal, Docker volume export, bootable VM disk-image export (QCOW2/VHDX)',
+    limnium: 'Random-access file/tree restore, FUSE mount, WebDAV/HTTP, browser restore portal, NBD export, Docker volume export, bootable VM disk-image export (QCOW2/VHDX/EROFS)',
     limniumEvidence: DOCS.universalRestore,
   },
   {
     id: 'openfiles',
     label: 'Open-file consistency',
     limnium:
-      'APFS snapshot hook on macOS; btrfs/ZFS/LVM snapshot sessions on Linux; live reads on Windows today',
+      'APFS snapshot hook on macOS; btrfs/ZFS/LVM snapshot sessions on Linux; VSS shadow copies on Windows',
     limniumEvidence: DOCS.timeMachine,
   },
   {
@@ -266,24 +266,28 @@ export function comparisonRows(competitor: CompetitorComparison): ComparisonRow[
 
 export const COMPARISON_GAPS = [
   {
-    label: 'Notarized macOS distribution (#198)',
+    label: 'Notarized macOS distribution and signed Sparkle appcast (#198)',
     url: 'https://github.com/limnium/limnium/issues/198',
   },
   {
-    label: 'Windows crash-consistent capture / VSS (#194)',
-    url: 'https://github.com/limnium/limnium/issues/194',
-  },
-  {
-    label: 'Native GCS and Azure Blob transports (#206)',
-    url: 'https://github.com/limnium/limnium/issues/206',
-  },
-  {
-    label: 'SaaS source connectors — Workspace, Microsoft 365, Nextcloud (#219)',
-    url: 'https://github.com/limnium/limnium/issues/219',
+    label: 'Independent security review pending',
+    url: '/security/',
   },
   {
     label: 'No mobile app',
     url: 'https://github.com/limnium/limnium/issues',
+  },
+  {
+    label: 'Borg 2 repositories are not read yet (Borg 1.x only)',
+    url: 'https://github.com/limnium/limnium/blob/main/docs/migration.md',
+  },
+  {
+    label: 'Time Machine APFS sparsebundles are mount-first (HFS+ images parse directly)',
+    url: 'https://github.com/limnium/limnium/blob/main/docs/migration.md',
+  },
+  {
+    label: 'restic remote backends are not attached yet (local repositories only)',
+    url: 'https://github.com/limnium/limnium/blob/main/docs/migration.md',
   },
 ] as const
 

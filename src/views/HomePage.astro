@@ -5,6 +5,9 @@ import { SITE } from '~/data/site'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
+import { SOLUTION_AUDIENCES, splitLead } from '~/data/solutions'
+import { MIGRATION_SOURCES } from '~/data/migrate'
+import { COMPETITORS } from '~/data/comparisons'
 
 interface Props {
   locale?: Locale
@@ -12,87 +15,45 @@ interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
 
-const pillars = [
-  {
-    tag: 'content-defined chunks',
-    title: 'Sub-file deduplication',
-    body: 'Shared bytes are stored once across snapshots and machines. A 20 GB VM with 1 MB changed costs megabytes.',
-  },
-  {
-    tag: 'O(1) history · time travel',
-    title: 'Flat snapshots',
-    body: 'Thin manifests over one immutable slab namespace — no replay chains. Search, diff, and restore from any depth.',
-  },
-  {
-    tag: 'BLAKE3 · parity · encryption',
-    title: 'Verified integrity',
-    body: 'Every decode is BLAKE3-checked. Merkle manifests, parity repair, and client-side encryption keep the vault honest and yours.',
-  },
-  {
-    tag: 'NVMe → warm → cold',
-    title: 'Multi-tier storage',
-    body: 'Slabs age from NVMe to object storage to archive classes, with projected cost and retrieval estimates before anything moves.',
-  },
-  {
-    tag: 'CLI · macOS · Linux · Windows',
-    title: 'One daemon, every desktop',
-    body: 'A resident daemon owns schedules and recovery; the CLI and desktop apps are thin clients, with Finder and Spotlight integration.',
-  },
-  {
-    tag: 'recovery kits · legal holds · anomaly alerts',
-    title: 'Recovery and resilience',
-    body: 'Ranged restore, restore to original location, bootable recovery media, legal holds, and ransomware detection for the worst day.',
-  },
-  {
-    tag: 'bring your own model · advisory',
-    title: 'Opt-in AI assistant',
-    body: 'Streamed read-only Q&A, advisory duplicate review, and folder organizing through your own OpenAI-compatible model.',
-  },
-  {
-    tag: 'pure Rust · air-gapped',
-    title: 'Open and quiet by default',
-    body: 'Pure Rust with no C dependencies and no network calls until you opt in. Open source under Apache-2.0 / MIT.',
-  },
+const badges = [
+  { key: 'home.badge.blake3', mark: '✓' },
+  { key: 'home.badge.encrypted', mark: '◈' },
+  { key: 'home.badge.tiers', mark: '↓' },
+  { key: 'home.badge.rust', mark: '≡' },
 ]
 
-const latestPosts = [
-  {
-    href: '/blog/2026-12-28-limnium-0-1-0-recovery-integrity/',
-    title: 'Limnium 0.1.0: recovery kits, bootable media, WORM holds and a signed catalog anchor',
-  },
-  {
-    href: '/blog/2026-12-28-providers-pure-rust-transports/',
-    title: 'Every provider in pure Rust: rustls HTTPS, OAuth clouds, SFTP, SMB2/3, FUSE and mTLS',
-  },
-  {
-    href: '/blog/2026-12-28-desktop-platforms-packages/',
-    title: 'One codebase, three desktops: Linux CI, the Windows app, trays, notifications, packages',
-  },
-  {
-    href: '/blog/2026-12-28-ai-assistant-policy-engine/',
-    title: 'The AI assistant and the policy engine: streaming, history, tools and guardrails',
-  },
-  {
-    href: '/blog/2026-12-28-space-duplicates-cleanup/',
-    title: 'Space, duplicates and safe cleanup: sunburst, reclaim plans and perceptual dedup',
-  },
-  {
-    href: '/blog/2026-12-28-limnifs-engine-0-3-73-0-3-86-release-train/',
-    title: 'LimniFS engine 0.3.73–0.3.86: smaller vaults, faster restores, and the extract passes',
-  },
-  {
-    href: '/blog/2026-12-21-desktop-ux-light-mode-finder-provider/',
-    title: 'Desktop UX wave: light mode, Finder File Provider, restore to original, Windows toasts',
-  },
-  {
-    href: '/blog/2026-12-19-trust-law-safe-cleanup/',
-    title: 'How Limnium keeps AI and cleanup safe: Trust law, confirmation, and vault-backed undo',
-  },
-  {
-    href: '/blog/2026-12-16-introducing-limnium/',
-    title: 'Introducing Limnium: backup and multi-tier access without compromises',
-  },
-]
+const proofs = [1, 2, 3, 4].map((n) => tr(`home.proof.${n}`))
+
+const audiences = SOLUTION_AUDIENCES.map((audience, index) => ({
+  slug: audience.slug,
+  glyph: audience.glyph,
+  number: String(index + 1).padStart(2, '0'),
+  href: localePath(locale, `/solutions/${audience.slug}/`),
+  title: tr(`solutions.${audience.slug}.title`),
+  card: tr(`solutions.${audience.slug}.card`),
+}))
+
+const why = [1, 2, 3, 4].map((n, index) => ({
+  number: String(index + 1).padStart(2, '0'),
+  ...splitLead(tr(`home.why.${n}`)),
+}))
+
+const trust = [1, 2, 3, 4].map((n, index) => ({
+  number: String(index + 1).padStart(2, '0'),
+  ...splitLead(tr(`home.trust.${n}`)),
+}))
+
+const migrateCards = MIGRATION_SOURCES.map((source) => ({
+  id: source.id,
+  name: source.name,
+  summary: tr(`migrate.${source.id}.summary`),
+}))
+
+const stats = [1, 2, 3].map((n) => tr(`home.compare.stat.${n}`))
+const comparisons = COMPETITORS.map((competitor) => ({
+  name: competitor.name,
+  href: localePath(locale, `/compare/${competitor.slug}/`),
+}))
 
 const steps = [
   { n: '01', name: 'Capture', body: 'A stat pre-filter and the OS event journal (FSEvents / inotify / USN) find changed files only. Unchanged files are carried forward by reference.' },
@@ -135,11 +96,43 @@ const zones = [
 ]
 const zoneNote = 'tier plan projects monthly cost; tier apply records each transition; manifests stay hot.'
 
-const badges = [
-  { key: 'home.badge.blake3', mark: '✓' },
-  { key: 'home.badge.encrypted', mark: '◈' },
-  { key: 'home.badge.tiers', mark: '↓' },
-  { key: 'home.badge.rust', mark: '≡' },
+const latestPosts = [
+  {
+    href: '/blog/2026-12-28-limnium-0-1-0-recovery-integrity/',
+    title: 'Limnium 0.1.0: recovery kits, bootable media, WORM holds and a signed catalog anchor',
+  },
+  {
+    href: '/blog/2026-12-28-providers-pure-rust-transports/',
+    title: 'Every provider in pure Rust: rustls HTTPS, OAuth clouds, SFTP, SMB2/3, FUSE and mTLS',
+  },
+  {
+    href: '/blog/2026-12-28-desktop-platforms-packages/',
+    title: 'One codebase, three desktops: Linux CI, the Windows app, trays, notifications, packages',
+  },
+  {
+    href: '/blog/2026-12-28-ai-assistant-policy-engine/',
+    title: 'The AI assistant and the policy engine: streaming, history, tools and guardrails',
+  },
+  {
+    href: '/blog/2026-12-28-space-duplicates-cleanup/',
+    title: 'Space, duplicates and safe cleanup: sunburst, reclaim plans and perceptual dedup',
+  },
+  {
+    href: '/blog/2026-12-28-limnifs-engine-0-3-73-0-3-86-release-train/',
+    title: 'LimniFS engine 0.3.73–0.3.86: smaller vaults, faster restores, and the extract passes',
+  },
+  {
+    href: '/blog/2026-12-21-desktop-ux-light-mode-finder-provider/',
+    title: 'Desktop UX wave: light mode, Finder File Provider, restore to original, Windows toasts',
+  },
+  {
+    href: '/blog/2026-12-19-trust-law-safe-cleanup/',
+    title: 'How Limnium keeps AI and cleanup safe: Trust law, confirmation, and vault-backed undo',
+  },
+  {
+    href: '/blog/2026-12-16-introducing-limnium/',
+    title: 'Introducing Limnium: backup and multi-tier access without compromises',
+  },
 ]
 
 const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] ?? ''
@@ -203,36 +196,94 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
         </p>
       </div>
     </div>
-
   </section>
 
-  <!-- ============================== WHAT IT DOES ============================== -->
-  <section class="shell border-t border-line py-14 lg:py-20">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <p class="eyebrow">What it does</p>
-        <h2 class="display-2 mt-5">{tr('home.features.heading')}</h2>
-        <p class="lead mt-5 text-base">{tr('home.features.intro')}</p>
-      </div>
-      <a href={localePath(locale, '/features/')} class="link inline-block text-sm">
-        Full feature reference →
-      </a>
-    </div>
-    <div class="mt-10 grid gap-x-12 gap-y-0 sm:grid-cols-2">
+  <!-- ============================== PROOF STRIP ============================== -->
+  <section class="border-y border-line bg-lake-900/60" aria-label={tr('home.compare.eyebrow')}>
+    <div class="shell grid gap-x-10 gap-y-4 py-7 sm:grid-cols-2 lg:grid-cols-4">
       {
-        pillars.map((f) => (
-          <article class="entry">
-            <p class="entry-tag">{f.tag}</p>
-            <h3 class="entry-title mt-2">{f.title}</h3>
-            <p class="mt-2 max-w-lg text-[0.95rem] leading-relaxed text-soft">{f.body}</p>
-          </article>
+        proofs.map((proof, index) => (
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-[0.68rem] tracking-[0.14em] text-accent" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <p class="text-[0.9rem] leading-snug text-soft">{proof}</p>
+          </div>
         ))
       }
     </div>
   </section>
 
+  <!-- ============================== WHO IT'S FOR ============================== -->
+  <section class="shell py-14 lg:py-20" aria-labelledby="home-audiences">
+    <div class="max-w-2xl">
+      <p class="eyebrow">{tr('home.audience.eyebrow')}</p>
+      <h2 id="home-audiences" class="display-2 mt-5">{tr('home.audience.heading')}</h2>
+      <p class="lead mt-5 text-base">{tr('home.audience.intro')}</p>
+    </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        audiences.map((audience) => (
+          <a
+            href={audience.href}
+            class="plate group flex flex-col p-6 transition-colors hover:border-line-strong"
+          >
+            <p class="flex items-center justify-between font-mono text-[0.68rem] tracking-[0.14em] text-faint">
+              <span class="text-accent" aria-hidden="true">{audience.glyph}</span>
+              <span>{audience.number}</span>
+            </p>
+            <h3 class="entry-title mt-5 transition-colors group-hover:text-accent">{audience.title}</h3>
+            <p class="mt-3 flex-1 text-[0.93rem] leading-relaxed text-soft">{audience.card}</p>
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+              {tr('home.audience.link')}
+            </span>
+          </a>
+        ))
+      }
+      <a
+        href={localePath(locale, '/solutions/')}
+        class="plate-soft group flex flex-col justify-between p-6 transition-colors hover:border-line-strong"
+      >
+        <p class="field-label text-accent">{tr('nav.solutions')}</p>
+        <p class="mt-4 text-[0.95rem] leading-relaxed text-soft">{tr('solutions.lead')}</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+          {tr('solutions.link.all')}
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================== WHY LIMNIUM WINS ============================== -->
+  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-why">
+    <div class="shell py-14 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.why.eyebrow')}</p>
+        <h2 id="home-why" class="display-2 mt-5">{tr('home.why.heading')}</h2>
+        <p class="lead mt-5 text-base">{tr('home.why.intro')}</p>
+      </div>
+      <div class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        {
+          why.map((item) => (
+            <article class="border-t border-line pt-5">
+              <p class="font-mono text-[0.7rem] tracking-[0.16em] text-accent">{item.number}</p>
+              <h3 class="font-display mt-2 text-[1.45rem] font-medium leading-tight tracking-[-0.01em] text-ink">
+                {item.title}
+              </h3>
+              <p class="mt-2 max-w-lg text-sm leading-relaxed text-soft">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <a href={localePath(locale, '/features/')} class="link">{tr('footer.link.features')} →</a>
+        <a href={localePath(locale, '/providers/')} class="link">{tr('footer.link.providers')} →</a>
+        <a href={localePath(locale, '/benchmarks/')} class="link">{tr('footer.link.benchmarks')} →</a>
+      </p>
+    </div>
+  </section>
+
   <!-- ============================ LAKE STRATA ============================ -->
-  <section class="border-y border-line bg-lake-900/60">
+  <section class="border-b border-line bg-lake-900/60">
     <div class="shell grid gap-12 py-14 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-16 lg:py-24">
       <div>
         <p class="eyebrow">Multi-tier storage</p>
@@ -276,11 +327,11 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
     </div>
   </section>
 
-  <!-- ============================= MECHANICS ============================= -->
-  <section class="shell py-14 lg:py-24">
+  <!-- ============================= HOW IT WORKS ============================= -->
+  <section class="shell py-14 lg:py-24" aria-labelledby="home-how">
     <div class="max-w-2xl">
       <p class="eyebrow">Mechanics</p>
-      <h2 class="display-2 mt-5">{tr('home.architecture.heading')}</h2>
+      <h2 id="home-how" class="display-2 mt-5">{tr('home.architecture.heading')}</h2>
       <p class="lead mt-5 text-base">
         <Fragment
           set:html={tr('home.architecture.intro', {
@@ -306,8 +357,112 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
     </div>
   </section>
 
+  <!-- ============================= TRUST BAND ============================= -->
+  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-trust">
+    <div class="shell py-14 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.trust.eyebrow')}</p>
+        <h2 id="home-trust" class="display-2 mt-5">{tr('home.trust.heading')}</h2>
+        <p class="lead mt-5 text-base">{tr('home.trust.intro')}</p>
+      </div>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {
+          trust.map((item) => (
+            <article class="plate flex flex-col p-5">
+              <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">{item.number}</p>
+              <h3 class="font-display mt-2 text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-ink">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-soft">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-8 text-sm">
+        <a href={localePath(locale, '/security/')} class="link">{tr('home.trust.cta')}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================= MIGRATE STRIP ============================= -->
+  <section class="shell py-14 lg:py-20" aria-labelledby="home-migrate">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.migrate.eyebrow')}</p>
+        <h2 id="home-migrate" class="display-2 mt-5">{tr('home.migrate.heading')}</h2>
+        <p class="lead mt-5 text-base">{tr('home.migrate.intro')}</p>
+      </div>
+      <a href={localePath(locale, '/migrate/')} class="link inline-block text-sm">
+        {tr('home.migrate.cta')}
+      </a>
+    </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-3">
+      {
+        migrateCards.map((card) => (
+          <article class="border-t border-line pt-5">
+            <h3 class="entry-title">{card.name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{card.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ============================= EVIDENCE ============================= -->
+  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-compare">
+    <div class="shell py-14 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.compare.eyebrow')}</p>
+        <h2 id="home-compare" class="display-2 mt-5">{tr('home.compare.heading')}</h2>
+        <p class="lead mt-5 text-base">{tr('home.compare.intro')}</p>
+      </div>
+      <ul class="mt-10 grid gap-x-10 gap-y-5 sm:grid-cols-3">
+        {
+          stats.map((stat, index) => (
+            <li class="border-t border-line pt-5">
+              <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <p class="mt-2 text-[0.95rem] leading-relaxed text-soft">{stat}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-9 flex flex-wrap gap-2.5">
+        {
+          comparisons.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="inline-flex rounded-full border border-line px-3.5 py-1.5 text-sm text-soft transition-colors hover:border-line-strong hover:text-ink"
+              >
+                {tr('compare.heading', { product: item.name })}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <a href={localePath(locale, '/compare/')} class="link">{tr('home.compare.cta')}</a>
+        <a href={localePath(locale, '/benchmarks/')} class="link">{tr('home.compare.bench')}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================= HONEST GAPS ============================= -->
+  <section class="shell py-12 lg:py-16">
+    <div class="plate-soft max-w-4xl p-6 sm:p-8">
+      <p class="eyebrow">{tr('compare.index.eyebrow')}</p>
+      <h2 class="display-3 mt-4">{tr('compare.behind.heading')}</h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">{tr('compare.behind.note')}</p>
+      <a href={localePath(locale, '/compare/')} class="link mt-5 inline-block text-sm">
+        {tr('home.gaps.cta')}
+      </a>
+    </div>
+  </section>
+
   <!-- =============================== LAWS =============================== -->
-  <section class="shell py-14 lg:py-20">
+  <section class="shell border-t border-line py-14 lg:py-20">
     <p class="eyebrow">The laws</p>
     <h2 class="display-2 mt-5">{tr('home.principles.heading')}</h2>
     <div class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
@@ -387,6 +542,22 @@ limnium backup ~/Documents --tag first
 limnium snapshots
 limnium restore 1 --to /tmp/restored
 limnium verify</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= FINAL CTA ============================= -->
+  <section class="border-t border-line">
+    <div class="shell flex flex-col items-start gap-6 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-16">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.final.eyebrow')}</p>
+        <h2 class="display-2 mt-5">{tr('home.final.heading')}</h2>
+        <p class="lead mt-4 text-base">{tr('home.final.text')}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('home.cta.download')}</a>
+        <a href={localePath(locale, '/docs/getting-started/')} class="btn btn-ghost">{tr('home.cta.getStarted')}</a>
+        <a href={localePath(locale, '/docs/')} class="btn btn-ghost">{tr('solutions.cta.docs')}</a>
       </div>
     </div>
   </section>
