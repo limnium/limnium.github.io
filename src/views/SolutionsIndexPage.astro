@@ -1,0 +1,110 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
+import { SOLUTION_AUDIENCES } from '~/data/solutions'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+
+const audiences = SOLUTION_AUDIENCES.map((audience, index) => ({
+  slug: audience.slug,
+  glyph: audience.glyph,
+  number: String(index + 1).padStart(2, '0'),
+  href: localePath(locale, `/solutions/${audience.slug}/`),
+  title: tr(`solutions.${audience.slug}.title`),
+  card: tr(`solutions.${audience.slug}.card`),
+}))
+
+const facts = ['dedup', 'integrity', 'security', 'tiers'].map((id) => {
+  const [title, body] = tr(`solutions.index.fact.${id}`).split('\n')
+  return { id, title, body: body ?? '' }
+})
+---
+
+<BaseLayout
+  title={tr('meta.solutions.title')}
+  description={tr('meta.solutions.description')}
+  locale={locale}
+  routePath="/solutions/"
+>
+  <!-- ============================== HERO ============================== -->
+  <section class="shell pb-12 pt-12 lg:pt-16">
+    <p class="eyebrow rise">{tr('solutions.eyebrow')}</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('solutions.heading')}</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('solutions.lead')}</p>
+    <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
+      <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('solutions.cta.download')}</a>
+      <a href={localePath(locale, '/compare/')} class="btn btn-ghost">{tr('solutions.cta.compare')}</a>
+      <a href={localePath(locale, '/docs/')} class="link text-sm">{tr('solutions.cta.docs')} →</a>
+    </div>
+  </section>
+
+  <!-- =========================== AUDIENCE CARDS =========================== -->
+  <section class="shell border-t border-line py-12 lg:py-16" aria-labelledby="solutions-audiences">
+    <h2 id="solutions-audiences" class="sr-only">{tr('solutions.eyebrow')}</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        audiences.map((audience) => (
+          <a
+            href={audience.href}
+            class="plate group flex flex-col p-6 transition-colors hover:border-line-strong"
+          >
+            <p class="flex items-center justify-between font-mono text-[0.68rem] tracking-[0.14em] text-faint">
+              <span class="text-accent" aria-hidden="true">{audience.glyph}</span>
+              <span>{audience.number}</span>
+            </p>
+            <h3 class="entry-title mt-5 transition-colors group-hover:text-accent">{audience.title}</h3>
+            <p class="mt-3 flex-1 text-[0.93rem] leading-relaxed text-soft">{audience.card}</p>
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+              {tr('home.audience.link')}
+            </span>
+          </a>
+        ))
+      }
+      <a
+        href={localePath(locale, '/migrate/')}
+        class="plate-soft group flex flex-col justify-between p-6 transition-colors hover:border-line-strong"
+      >
+        <p class="field-label text-accent">{tr('home.migrate.eyebrow')}</p>
+        <p class="mt-4 text-[0.95rem] leading-relaxed text-soft">{tr('home.migrate.intro')}</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+          {tr('home.migrate.cta')}
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================== COMMON FOUNDATION =========================== -->
+  <section class="border-y border-line bg-lake-900/60">
+    <div class="shell py-12 lg:py-16">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('home.why.eyebrow')}</p>
+        <h2 class="display-2 mt-5">{tr('solutions.index.common.heading')}</h2>
+        <p class="lead mt-4 text-base">{tr('solutions.index.common.intro')}</p>
+      </div>
+      <dl class="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          facts.map((fact) => (
+            <div class="border-t border-line pt-4">
+              <dt class="font-display text-[1.25rem] font-medium leading-tight tracking-[-0.01em] text-ink">
+                {fact.title}
+              </dt>
+              <dd class="mt-2 text-sm leading-relaxed text-soft">{fact.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <a class="link" href={localePath(locale, '/features/')}>{tr('footer.link.features')} →</a>
+        <a class="link" href={localePath(locale, '/providers/')}>{tr('footer.link.providers')} →</a>
+        <a class="link" href={localePath(locale, '/migrate/')}>{tr('footer.link.migrate')} →</a>
+        <a class="link" href={localePath(locale, '/security/')}>{tr('footer.link.security')} →</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

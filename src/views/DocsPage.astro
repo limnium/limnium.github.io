@@ -20,6 +20,13 @@ const tr = (key: string) => t(locale, key)
       Limnium? Start with the <a class="link" href={localePath(locale, '/docs/getting-started/')}>getting-started guide</a>{' '}for installation, onboarding, sources, schedules, and restore. The daemon owns the vault;
       every command below is drivable from the CLI and, where it applies, from the desktop app.
     </p>
+    <p class="rise rise-3 mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <a class="link" href={localePath(locale, '/solutions/')}>Solutions by audience →</a>
+      <a class="link" href={localePath(locale, '/migrate/')}>Migrate from restic, Borg or Time Machine →</a>
+      <a class="link" href={localePath(locale, '/providers/')}>Providers &amp; sources →</a>
+      <a class="link" href={localePath(locale, '/security/')}>Security model →</a>
+      <a class="link" href={localePath(locale, '/compare/')}>Compare →</a>
+    </p>
   </section>
 
   <section class="shell py-8" aria-labelledby="docs-install">
@@ -44,6 +51,27 @@ const tr = (key: string) => t(locale, key)
         <p class="mt-2 text-sm leading-relaxed text-soft">
           Install the DMG or CLI, walk through first-run onboarding, add sources and a schedule, restore a file, and run the CLI quickstart.
         </p>
+      </a>
+    </div>
+  </section>
+
+  <section class="shell py-8" aria-labelledby="docs-guides">
+    <h2 id="docs-guides" class="display-3">Guides</h2>
+    <div class="mt-6 grid max-w-4xl gap-5 sm:grid-cols-3">
+      <a href={localePath(locale, '/migrate/')} class="plate group block p-6 transition-colors hover:border-line-strong">
+        <p class="field-label text-accent">restic · Borg 1.x · Time Machine</p>
+        <p class="entry-title mt-3 text-[1.2rem] transition-colors group-hover:text-accent">Migrate</p>
+        <p class="mt-2 text-sm leading-relaxed text-soft">Attach existing backup stores read-only or import them into a vault, deduplicated against what you already store.</p>
+      </a>
+      <a href={localePath(locale, '/providers/')} class="plate group block p-6 transition-colors hover:border-line-strong">
+        <p class="field-label text-accent">S3 · GCS · Azure · WebDAV · SFTP · SMB · SaaS</p>
+        <p class="entry-title mt-3 text-[1.2rem] transition-colors group-hover:text-accent">Providers &amp; sources</p>
+        <p class="mt-2 text-sm leading-relaxed text-soft">Destination providers, SaaS sources, credential references, remote locators and tier-to-storage-class mapping.</p>
+      </a>
+      <a href={localePath(locale, '/solutions/')} class="plate group block p-6 transition-colors hover:border-line-strong">
+        <p class="field-label text-accent">Personal · Developers · Teams · Regulated · Preservation</p>
+        <p class="entry-title mt-3 text-[1.2rem] transition-colors group-hover:text-accent">Solutions</p>
+        <p class="mt-2 text-sm leading-relaxed text-soft">Audience paths with pain, what Limnium does, proof points and commands you can run today.</p>
       </a>
     </div>
   </section>
@@ -148,6 +176,138 @@ limnium ai ask "what changed?" --context --tools --json
 limnium ai chat --stream                         # multi-turn, streamed
 limnium ai duplicates --path ~/Downloads --dry-run --json</code></pre>
       </div>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Encryption, keys and recovery</h2>
+    <div class="space-y-6">
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · keys</span><span>limnium</span></div>
+        <pre><code>limnium key generate --pq --out alice-pq.id          # hybrid X25519 + ML-KEM-768 identity
+limnium key rotate --pq --identity alice-pq.id --recipient &lt;pub&gt;
+limnium keys bind --to enclave --identity alice.id   # or cng (Windows) / tpm (Linux)
+limnium keys status                                 # exportable: false when bound
+limnium key split --threshold 2 --shares 3 --identity alice.id
+limnium key recover --share &lt;token&gt; --out new.id</code></pre>
+      </div>
+      <p class="max-w-2xl text-sm leading-relaxed text-soft">
+        Hybrid envelopes and ML-DSA-65 manifest signatures are opt-in; default vaults stay X25519 with Ed25519
+        manifests. Hardware custody replaces software recipients, and recovery shares reconstruct the master key
+        without the hardware. See the <a class="link" href="https://github.com/limnium/limnium/blob/main/docs/design/encryption.md">encryption design notes</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Verify, prove and erase</h2>
+    <div class="space-y-6">
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · integrity</span><span>limnium</span></div>
+        <pre><code>limnium verify --deep --repair                         # BLAKE3 deep verify + parity repair
+limnium verify --deep --sample 8 --seed 42 --json    # deterministic sampled pass
+limnium parity create                                # Reed-Solomon parity sets
+limnium por challenge --sample 4 --frames 8 --out challenge.json
+limnium por respond --challenge challenge.json --out response.json
+limnium por verify --challenge challenge.json --response response.json
+limnium erase --drops &lt;id,...&gt; --confirm &lt;plan_id&gt;   # per-drop key destruction
+limnium verify-erasure</code></pre>
+      </div>
+      <p class="max-w-2xl text-sm leading-relaxed text-soft">
+        Proof-of-retrievability spot checks cover LMSK v2 drops with local slab copies; cryptographic erasure
+        requires opt-in per-drop key envelopes and is local to the vault directory.
+      </p>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Search, OCR and semantic recall</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · search</span><span>limnium</span></div>
+      <pre><code>limnium find "quarterly forecast" --content         # opt-in, bounded, local-only payload search
+limnium index build                                  # optional persistent index
+limnium index status --json                          # fresh | stale | missing | ...
+limnium index extract --source ~/Documents           # opt-in OCR (macOS/Windows) + PDF text
+limnium index semantic fetch                         # download the pinned on-device model once
+limnium index semantic build --source ~/Documents    # embed content locally
+limnium find "the invoice from last spring" --semantic --since 2026-01-01</code></pre>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Migrate old backups</h2>
+    <div class="readout min-w-0">
+      <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · import</span><span>limnium</span></div>
+      <pre><code>limnium import time-machine --repo /Volumes/TimeMachine --attach --name old-tm
+limnium import restic --repo /backups/restic --password-ref env:RESTIC_PASSWORD --attach
+limnium import borg --repo /backups/borg --password-ref env:BORG_PASSPHRASE --attach
+limnium import restic --repo /backups/restic --password-ref env:RESTIC_PASSWORD --into-vault
+limnium import list
+limnium ls restic:c8d71d41 --path project/docs
+limnium restore restic:08171dca --path project/docs --to ./docs</code></pre>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Providers and SaaS sources</h2>
+    <div class="space-y-6">
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · providers</span><span>limnium</span></div>
+        <pre><code>limnium provider add --id b2 --s3-endpoint http://127.0.0.1:9000 \
+  --s3-bucket limnium-backups --access-key-ref env:AWS_ACCESS_KEY_ID \
+  --secret-key-ref keychain:limnium/s3-secret
+limnium provider add --id gcs --gcs-bucket limnium-backups --gcs-prefix slabs/ \
+  --gcs-storage-class COLDLINE --gcs-project my-project \
+  --gcs-credentials-ref keychain:limnium/gcs-service-account
+limnium provider add --id azure --azure-account mystorageaccount \
+  --azure-container limnium-backups --azure-storage-class Cool \
+  --azure-auth oauth2 --azure-tenant-id "$TENANT_ID" --azure-client-id "$CLIENT_ID" \
+  --azure-client-secret-ref keychain:limnium/azure-client-secret
+limnium provider add --id nas --webdav-url http://nas.lan:8080/dav \
+  --webdav-username me --webdav-password-ref keychain:limnium/nas
+limnium provider test --id b2 --write-probe
+limnium provider sync --providers b2 --dry-run       # cost preview only, no network
+limnium provider sync --providers b2                # resumable slab upload + failure report</code></pre>
+      </div>
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · SaaS sources</span><span>limnium</span></div>
+        <pre><code>limnium source add --id work --kind google-workspace \
+  --token-ref keychain:limnium-source/google-token --client-id &lt;id&gt; \
+  --client-secret-ref keychain:limnium-source/google-secret
+limnium source sync --id work
+limnium source status --id work
+limnium source list</code></pre>
+      </div>
+      <p class="max-w-2xl text-sm leading-relaxed text-soft">
+        Full matrices, credential references, SFTP/SMB2/3 options and caveats are on the
+        <a class="link" href={localePath(locale, '/providers/')}>Providers &amp; sources page</a> and in the
+        <a class="link" href="https://github.com/limnium/limnium/blob/main/docs/providers.md">provider guide</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="shell grid gap-6 border-t border-line py-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16">
+    <h2 class="display-3">Export and share</h2>
+    <div class="space-y-6">
+      <div class="readout min-w-0">
+        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · export &amp; share</span><span>limnium</span></div>
+        <pre><code>limnium restore 1 --export qcow2 --to ./restore.qcow2   # bootable GPT + EROFS disk
+limnium restore 1 --export vhdx --to ./restore.vhdx
+limnium restore 1 --export docker-volume --to ./limnium-volume
+limnium export nbd --snapshot 1 --listen 127.0.0.1:10809
+limnium mount latest /mnt/snap                          # read-only FUSE mount
+limnium copy --from-vault /Volumes/old/vault --to ~/.limnium/vault
+limnium export init --to /Volumes/OFFSITE               # air-gap export set
+limnium export run --to /Volumes/OFFSITE --rotate 2 --verify sample
+limnium serve --ui                                      # read-only browser restore portal
+limnium --vault /srv/vault serve token add --label reader-docs \
+  --snapshot 1 --path-prefix docs --expires-in-hours 24</code></pre>
+      </div>
+      <p class="max-w-2xl text-sm leading-relaxed text-soft">
+        <code>--export qcow2|vhdx</code> self-verifies the EROFS partition with <code>verify_erofs</code>; NBD
+        export serves the same disk read-only. Scoped share tokens store only a SHA-256 hash and are enforced
+        across the portal, WebDAV and catalog.
+      </p>
     </div>
   </section>
 </BaseLayout>

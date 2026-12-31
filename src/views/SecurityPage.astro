@@ -2,12 +2,20 @@
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
+import { splitLead } from '~/data/solutions'
 
 interface Props {
   locale?: Locale
 }
 const { locale = DEFAULT_LOCALE } = Astro.props
-const tr = (key: string) => t(locale, key)
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+const pillars = ['security.pillar1', 'security.pillar2', 'security.pillar3', 'security.pillar4'].map(
+  (key, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    ...splitLead(tr(key)),
+  }),
+)
 const THREAT_MODEL_URL =
   'https://github.com/limnium/limnium/blob/main/docs/security/threat-model.md'
 const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.md'
@@ -25,8 +33,8 @@ const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.m
     <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('security.lead')}</p>
   </section>
 
-  <section class="shell border-t border-line py-10 lg:py-14">
-    <h2 class="display-2">{tr('security.review.heading')}</h2>
+  <section class="shell border-t border-line py-10 lg:py-14" aria-labelledby="security-review">
+    <h2 id="security-review" class="display-2">{tr('security.review.heading')}</h2>
     <div class="plate mt-6 max-w-3xl p-6">
       <p
         class="inline-block rounded-full border border-line-strong bg-lake-900 px-3 py-1 font-mono text-[0.72rem] tracking-[0.08em] text-soft"
@@ -44,5 +52,43 @@ const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.m
         {tr('security.disclosure')} ↗
       </a>
     </p>
+  </section>
+
+  <section class="border-y border-line bg-lake-900/60" aria-labelledby="security-pillars">
+    <div class="shell py-10 lg:py-14">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('security.eyebrow')}</p>
+        <h2 id="security-pillars" class="display-2 mt-5">{tr('security.pillars.heading')}</h2>
+        <p class="lead mt-4 text-base">{tr('security.pillars.intro')}</p>
+      </div>
+      <div class="mt-9 grid gap-5 sm:grid-cols-2">
+        {
+          pillars.map((pillar) => (
+            <article class="plate flex flex-col p-5">
+              <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">{pillar.number}</p>
+              <h3 class="font-display mt-2 text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-ink">
+                {pillar.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-soft">{pillar.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="shell py-10 lg:py-14" aria-labelledby="security-more">
+    <h2 id="security-more" class="display-2">{tr('security.more.heading')}</h2>
+    <ul class="mt-5 space-y-2.5 text-sm">
+      <li>
+        <a class="link" href={localePath(locale, '/features/')}>{tr('security.link.features')}</a>
+      </li>
+      <li>
+        <a class="link" href={localePath(locale, '/compare/')}>{tr('security.link.compare')}</a>
+      </li>
+      <li>
+        <a class="link" href={localePath(locale, '/solutions/regulated/')}>{tr('footer.link.solutionRegulated')} →</a>
+      </li>
+    </ul>
   </section>
 </BaseLayout>

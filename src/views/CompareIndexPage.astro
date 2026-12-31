@@ -1,0 +1,113 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
+import {
+  COMPARISON_BENCHMARKS_URL,
+  COMPARISON_CADENCE,
+  COMPARISON_GAPS,
+  COMPARISON_SECURITY_URL,
+  COMPARISON_THREAT_MODEL_URL,
+  COMPARISON_UPDATED,
+  COMPETITORS,
+} from '~/data/comparisons'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+---
+
+<BaseLayout
+  title={tr('meta.compareIndex.title')}
+  description={tr('meta.compareIndex.description')}
+  locale={locale}
+  routePath="/compare/"
+>
+  <!-- ============================== HERO ============================== -->
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">{tr('compare.index.eyebrow')}</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('compare.index.heading')}</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('compare.index.lead')}</p>
+  </section>
+
+  <!-- ============================ COMPARISONS ============================ -->
+  <section class="shell border-t border-line py-10 lg:py-14" aria-labelledby="compare-list">
+    <h2 id="compare-list" class="sr-only">{tr('compare.index.more')}</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        COMPETITORS.map((competitor) => (
+          <a
+            href={localePath(locale, `/compare/${competitor.slug}/`)}
+            class="plate group flex flex-col p-6 transition-colors hover:border-line-strong"
+          >
+            <p class="entry-tag">{tr('compare.eyebrow')}</p>
+            <h3 class="entry-title mt-2 transition-colors group-hover:text-accent">
+              {tr('compare.heading', { product: competitor.name })}
+            </h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed text-soft">{competitor.summary}</p>
+            <span class="mt-5 text-sm font-medium text-accent">→</span>
+          </a>
+        ))
+      }
+      <a
+        href={localePath(locale, COMPARISON_BENCHMARKS_URL)}
+        class="plate-soft group flex flex-col p-6 transition-colors hover:border-line-strong"
+      >
+        <p class="entry-tag">{tr('home.compare.eyebrow')}</p>
+        <h3 class="entry-title mt-2 transition-colors group-hover:text-accent">
+          {tr('compare.index.bench.heading')}
+        </h3>
+        <p class="mt-3 flex-1 text-sm leading-relaxed text-soft">{tr('compare.index.bench.text')}</p>
+        <span class="mt-5 text-sm font-medium text-accent">{tr('compare.index.bench.cta')}</span>
+      </a>
+    </div>
+    <p class="mt-5 max-w-3xl text-xs leading-relaxed text-muted">
+      {tr('compare.updated', { date: COMPARISON_UPDATED })} · {COMPARISON_CADENCE}
+    </p>
+  </section>
+
+  <!-- ============================ HONEST GAPS ============================ -->
+  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14" aria-labelledby="compare-gaps">
+    <div class="shell">
+      <h2 id="compare-gaps" class="display-2">{tr('compare.behind.heading')}</h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">{tr('compare.behind.note')}</p>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        {
+          COMPARISON_GAPS.map((gap) => (
+            <li class="plate px-4 py-3 text-sm">
+              <a
+                class="link"
+                href={gap.url.startsWith('/') ? localePath(locale, gap.url) : gap.url}
+                rel={gap.url.startsWith('/') ? undefined : 'noopener noreferrer'}
+              >
+                {gap.label}{gap.url.startsWith('/') ? '' : ' ↗'}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== SECURITY ============================== -->
+  <section class="shell py-10 lg:py-14">
+    <h2 class="display-2">{tr('compare.index.security.heading')}</h2>
+    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-soft">
+      <a class="link" href={localePath(locale, COMPARISON_SECURITY_URL)}>
+        {tr('compare.securityStatus')}
+      </a>
+      {' · '}
+      <a class="link" href={COMPARISON_THREAT_MODEL_URL} rel="noopener noreferrer">
+        {tr('security.threatModel')} ↗
+      </a>
+    </p>
+    <p class="mt-6 text-sm">
+      <a class="link" href={localePath(locale, COMPARISON_BENCHMARKS_URL)}>
+        {tr('compare.benchmarks')} →
+      </a>
+    </p>
+  </section>
+</BaseLayout>

@@ -16,9 +16,11 @@ export const RELEASES = {
 }
 
 export const NAV = [
-  { href: '/features/', label: 'Features' },
+  { href: '/features/', label: 'Product' },
+  { href: '/solutions/', label: 'Solutions' },
+  { href: '/compare/', label: 'Compare' },
+  { href: '/security/', label: 'Security' },
   { href: '/docs/', label: 'Docs' },
   { href: '/download/', label: 'Download' },
-  { href: '/about/', label: 'About' },
   { href: '/blog/', label: 'News' },
 ]

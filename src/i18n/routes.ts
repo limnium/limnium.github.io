@@ -15,17 +15,41 @@ export const PAGE_ROUTES = {
   privacy: '/privacy/',
   terms: '/terms/',
   blog: '/blog/',
+  security: '/security/',
+  solutions: '/solutions/',
+  solutionPersonal: '/solutions/personal/',
+  solutionDevelopers: '/solutions/developers/',
+  solutionTeams: '/solutions/teams/',
+  solutionRegulated: '/solutions/regulated/',
+  solutionPreservation: '/solutions/preservation/',
+  migrate: '/migrate/',
+  providers: '/providers/',
+  compare: '/compare/',
 } as const
 
 export type PageRouteKey = keyof typeof PAGE_ROUTES
 
+/**
+ * Top-level navigation: audience and use-case paths first, then evidence,
+ * trust, docs and action. Benchmarks, About, Providers and Migrate live in
+ * the footer and compact menu (see SECONDARY_NAV_ROUTES).
+ */
 export const NAV_ROUTES: ReadonlyArray<{ key: PageRouteKey; labelKey: string }> = [
-  { key: 'features', labelKey: 'nav.features' },
-  { key: 'benchmarks', labelKey: 'nav.benchmarks' },
+  { key: 'features', labelKey: 'nav.product' },
+  { key: 'solutions', labelKey: 'nav.solutions' },
+  { key: 'compare', labelKey: 'nav.compare' },
+  { key: 'security', labelKey: 'nav.security' },
   { key: 'docs', labelKey: 'nav.docs' },
   { key: 'download', labelKey: 'nav.download' },
-  { key: 'about', labelKey: 'nav.about' },
   { key: 'blog', labelKey: 'nav.news' },
+]
+
+/** Additional routes surfaced in the compact/mobile menu and footer. */
+export const SECONDARY_NAV_ROUTES: ReadonlyArray<{ key: PageRouteKey; labelKey: string }> = [
+  { key: 'providers', labelKey: 'nav.providers' },
+  { key: 'migrate', labelKey: 'nav.migrate' },
+  { key: 'benchmarks', labelKey: 'nav.benchmarks' },
+  { key: 'about', labelKey: 'nav.about' },
 ]
 
 /** Normalize a pathname to a leading and trailing slash form (`/docs/`). */
@@ -33,6 +57,17 @@ export function normalizePath(path: string): string {
   const pathname = (path.split(/[?#]/)[0] || '/').trim()
   const withLeading = pathname.startsWith('/') ? pathname : `/${pathname}`
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
+}
+
+/**
+ * True when `routePath` is the route itself or lives beneath it (so
+ * `/solutions/personal/` highlights the Solutions nav item).
+ */
+export function isActiveRoute(routePath: string, route: string): boolean {
+  const current = normalizePath(routePath)
+  const target = normalizePath(route)
+  if (target === '/') return current === '/'
+  return current === target || current.startsWith(target)
 }
 
 /**

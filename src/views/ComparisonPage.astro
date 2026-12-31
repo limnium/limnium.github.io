@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
 import {
   COMPARISON_BENCHMARKS_URL,
   COMPARISON_CADENCE,
@@ -47,6 +48,11 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
   routePath={`/compare/${competitor.slug}/`}
 >
   <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="mb-6 text-sm">
+      <a class="link" href={localePath(locale, '/compare/')}>{tr('compare.eyebrow')}</a>
+      <span class="mx-2 text-faint" aria-hidden="true">/</span>
+      <span class="text-muted">{competitor.name}</span>
+    </p>
     <p class="eyebrow rise">{tr('compare.eyebrow')}</p>
     <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">
       {tr('compare.heading', { product: competitor.name })}
@@ -107,7 +113,7 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
     </div>
     <p class="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
       {tr('compare.updated', { date: COMPARISON_UPDATED })} · {COMPARISON_CADENCE}{' '}
-      <a class="link" href={COMPARISON_BENCHMARKS_URL}>{tr('compare.benchmarks')}</a>.
+      <a class="link" href={localePath(locale, COMPARISON_BENCHMARKS_URL)}>{tr('compare.benchmarks')}</a>.
     </p>
   </section>
 
@@ -121,8 +127,12 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
         {
           COMPARISON_GAPS.map((gap) => (
             <li class="plate px-4 py-3 text-sm">
-              <a class="link" href={gap.url} rel="noopener noreferrer">
-                {gap.label} ↗
+              <a
+                class="link"
+                href={gap.url.startsWith('/') ? localePath(locale, gap.url) : gap.url}
+                rel={gap.url.startsWith('/') ? undefined : 'noopener noreferrer'}
+              >
+                {gap.label}{gap.url.startsWith('/') ? '' : ' ↗'}
               </a>
             </li>
           ))
@@ -137,20 +147,25 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
       {
         others.map((item) => (
           <li>
-            <a class="link text-sm" href={`/compare/${item.slug}/`}>
-              Limnium vs {item.name}
+            <a class="link text-sm" href={localePath(locale, `/compare/${item.slug}/`)}>
+              {tr('compare.heading', { product: item.name })}
             </a>
           </li>
         ))
       }
       <li>
-        <a class="link text-sm" href={COMPARISON_BENCHMARKS_URL}>
+        <a class="link text-sm" href={localePath(locale, '/compare/')}>
+          {tr('compare.index.eyebrow')}
+        </a>
+      </li>
+      <li>
+        <a class="link text-sm" href={localePath(locale, COMPARISON_BENCHMARKS_URL)}>
           {tr('compare.benchmarks')}
         </a>
       </li>
     </ul>
     <p class="mt-8 max-w-2xl text-sm leading-relaxed text-soft">
-      <a class="link" href={COMPARISON_SECURITY_URL}>
+      <a class="link" href={localePath(locale, COMPARISON_SECURITY_URL)}>
         {tr('compare.securityStatus')}
       </a>
       {' · '}

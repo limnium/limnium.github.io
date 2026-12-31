@@ -1,0 +1,12 @@
+---
+import SolutionPage from '~/views/SolutionPage.astro'
+import { localeStaticPaths, parseLocale } from '~/i18n/config'
+
+export function getStaticPaths() {
+  return localeStaticPaths()
+}
+
+const locale = parseLocale(Astro.params.locale)
+---
+
+<SolutionPage locale={locale} slug="teams" />

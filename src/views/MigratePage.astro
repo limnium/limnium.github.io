@@ -1,0 +1,121 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+import { localePath } from '~/i18n/routes'
+import {
+  MIGRATION_CAVEATS,
+  MIGRATION_DOCS_URL,
+  MIGRATION_SOURCES,
+  MIGRATION_STEPS,
+} from '~/data/migrate'
+import { splitLead } from '~/data/solutions'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = DEFAULT_LOCALE } = Astro.props
+const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+const steps = MIGRATION_STEPS.map((key) => splitLead(tr(key)))
+const caveats = MIGRATION_CAVEATS.map((key) => tr(key))
+---
+
+<BaseLayout
+  title={tr('meta.migrate.title')}
+  description={tr('meta.migrate.description')}
+  locale={locale}
+  routePath="/migrate/"
+>
+  <!-- ============================== HERO ============================== -->
+  <section class="shell pb-10 pt-12 lg:pt-16">
+    <p class="eyebrow rise">{tr('migrate.eyebrow')}</p>
+    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('migrate.heading')}</h1>
+    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('migrate.lead')}</p>
+    <p class="rise rise-3 mt-6 max-w-2xl rounded-xl border border-line bg-lake-900/60 px-4 py-3 text-sm leading-relaxed text-soft">
+      {tr('migrate.intro')}
+    </p>
+  </section>
+
+  <!-- ============================== SOURCES ============================== -->
+  <section class="border-y border-line bg-lake-900/60" aria-labelledby="migrate-sources">
+    <div class="shell py-12 lg:py-16">
+      <p class="eyebrow">{tr('migrate.eyebrow')}</p>
+      <h2 id="migrate-sources" class="display-2 mt-5">{tr('migrate.attach.heading')}</h2>
+      <div class="mt-9 grid gap-6 lg:grid-cols-3">
+        {
+          MIGRATION_SOURCES.map((source) => (
+            <article class="plate flex flex-col p-6">
+              <p class="entry-tag">0{MIGRATION_SOURCES.indexOf(source) + 1}</p>
+              <h3 class="entry-title mt-2">{source.name}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-soft">{tr(`migrate.${source.id}.summary`)}</p>
+              <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-soft">
+                {tr(`migrate.${source.id}.preserved`)}
+              </p>
+              <div class="readout mt-5 min-w-0">
+                <div class="readout-head">
+                  <span><span class="dot" aria-hidden="true"></span> Readout · limnium</span>
+                  <span>zsh</span>
+                </div>
+                <pre><code>{source.commands}</code></pre>
+              </div>
+              <p class="mt-4 text-xs leading-relaxed text-muted">{tr(`migrate.${source.id}.caveat`)}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted">{tr('migrate.creds')}</p>
+    </div>
+  </section>
+
+  <!-- ============================== AFTER ============================== -->
+  <section class="shell grid gap-10 py-12 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-16 lg:py-16">
+    <div>
+      <p class="eyebrow">{tr('migrate.eyebrow')}</p>
+      <h2 class="display-2 mt-5">{tr('migrate.steps.heading')}</h2>
+      <div class="mt-8 border-t border-line pt-5">
+        <h3 class="field-label">{tr('migrate.caveats.heading')}</h3>
+        <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-soft">
+          {caveats.map((caveat) => (
+            <li class="flex gap-2.5">
+              <span class="mt-0.5 font-mono text-accent" aria-hidden="true">—</span>
+              <span>{caveat}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <ol class="border-t border-line">
+      {
+        steps.map((step, index) => (
+          <li class="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-line py-5">
+            <span class="pt-1 font-mono text-[0.72rem] tracking-[0.12em] text-accent">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h3 class="entry-title text-[1.3rem]">{step.title}</h3>
+              <p class="mt-1.5 max-w-lg text-sm leading-relaxed text-soft">{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- ============================== NEXT ============================== -->
+  <section class="border-t border-line">
+    <div class="shell flex flex-wrap items-center gap-3 py-10 lg:py-12">
+      <a href={MIGRATION_DOCS_URL} class="btn btn-primary" rel="noopener noreferrer">
+        {tr('migrate.cta.docs')}
+      </a>
+      <a href={localePath(locale, '/docs/getting-started/')} class="btn btn-ghost">
+        {tr('migrate.cta.start')}
+      </a>
+      <a href={localePath(locale, '/compare/')} class="link text-sm">
+        {tr('migrate.cta.compare')}
+      </a>
+      <a href={localePath(locale, '/providers/')} class="link ml-auto text-sm">
+        {tr('providers.eyebrow')} →
+      </a>
+    </div>
+  </section>
+</BaseLayout>
