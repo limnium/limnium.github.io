@@ -3,6 +3,7 @@ title: "LimniFS engine 0.3.73–0.3.86: smaller vaults, faster restores, and the
 description: "Fourteen LimniFS engine releases (v0.3.73–v0.3.86) moved max-ratio vaults past tar+xz-6 on all three source-tree corpora, took restore instruction counts to unsquashfs parity across the 12-dataset catalog in the extract passes 3 through 9, shipped the CXF2 CSV payload and streaming FITS restores, and verified the 100k-file create target at 1.93 s median."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T03:16:29+08:00"
 subjects:
   - Limnium
   - LimniFS

@@ -3,19 +3,21 @@ title: "Introducing Limnium: backup and multi-tier access without compromises"
 description: "Limnium is a backup and multi-tier access system built on flat content-addressed vaults: sub-file deduplication, Merkle-verified integrity with parity repair, client-side encryption, ranged restore, and tier planning from NVMe to Glacier-class storage."
 author: "Limnium"
 date: 2026-12-16
+publishedAt: "2026-12-16T21:57:28+08:00"
+updatedAt: "2027-01-02T00:38:00+08:00"
 subjects:
   - Limnium
   - Backup
 ---
 
-Backup tools ask their users to choose a compromise. A backup can be cheap
+Backup tools ask you to choose a compromise. A backup can be cheap
 but slow to restore, fast but opaque about its contents, or simple but
 fragile against bit-rot and crashes — and most tools settle the choice by
 picking one corner and living with the rest. The defaults that ship on
-desktops and laptops show the cost plainly: virtual machines are excluded
+your desktop and laptop show the cost plainly: virtual machines are excluded
 because the backup cannot afford to change them; restores come from
 snapshot chains that replay layers to reach a file; the container is
-opaque, so the vault cannot be inspected without the tool that wrote it;
+opaque, so you cannot inspect the vault without the tool that wrote it;
 and the storage is a cloud service whose retrieval fees appear after the
 decision instead of before it.
 
@@ -26,8 +28,8 @@ manifests, and lookup at any history depth that does not replay chains
 because there are none. The name comes from the Greek λίμνη, a lake —
 Limnium is the place of the lake, with the depth and calm the name
 suggests. The project is developed in the open by Ribose, and its first
-usable version is complete: local backups work end to end, from the
-first snapshot through restore, verification, retention, and recovery.
+usable version is complete: you can run local backups end to end, from
+the first snapshot through restore, verification, retention, and recovery.
 
 ## The problem with backup containers
 
@@ -41,13 +43,13 @@ space accounting. The pattern repeats: the data structures underneath
 each tool were chosen for a narrower problem than the one a user
 actually has.
 
-The structural cost shows up in concrete places. A snapshot chain must
-be replayed to find one file. A container with its own internal
-addressing cannot be range-read over HTTP, so remote restore begins with
-the whole object. A dedup store that assumes one machine cannot share
-bytes with another. And a backup that lives only on local disk has no
-answer for disks that fail — while a backup that lives only in a cloud
-bucket has no answer for the bucket's retrieval prices.
+The structural cost shows up in concrete places. To find one file in a
+snapshot chain you must replay the chain. A container with its own
+internal addressing cannot be range-read over HTTP, so a remote restore
+of one file begins with the whole object. A dedup store that assumes one
+machine cannot share bytes with another. And a backup that lives only on
+local disk has no answer for disks that fail — while a backup that lives
+only in a cloud bucket has no answer for the bucket's retrieval prices.
 
 Limnium starts from the data structure and works upward. One vault is
 one content-addressed slab namespace: every slab is immutable, named by
@@ -125,9 +127,9 @@ policy.
 Metadata is preserved as a superset across macOS, Linux, and Windows,
 and the restore command can report or enforce fidelity: --fidelity
 report states what the target filesystem could hold, and strict refuses
-a restore that would lose metadata. Fidelity is a property the user can
-see before accepting, which is the difference between a backup that
-restores files and one that restores them intact.
+a restore that would lose metadata. You see fidelity before you accept
+the restore, which is the difference between a backup that restores files
+and one that restores them intact.
 
 ## Integrity, repair, and audits
 
@@ -163,10 +165,10 @@ contents; a fully zero-knowledge vault is not claimed.
 
 ## Restore, recovery, and the two-Mac workflow
 
-Restore begins from any snapshot and any path. A whole snapshot, a
-subtree, or a single file can be restored; ls, cat, and diff enumerate
-and compare entries at a point in time; ranged reads fetch only the
-bytes a restore needs. Delta sync restores into an existing tree — a
+Restore begins from any snapshot and any path. You can restore a whole
+snapshot, a subtree, or a single file; ls, cat, and diff enumerate and
+compare entries at a point in time; ranged reads fetch only the bytes
+your restore needs. Delta sync restores into an existing tree — a
 snapshot with one percent of its content changed writes at most one
 percent of bytes, a property the test suite checks. Verification runs
 on every decode, so a corrupted slab is caught at the moment it would
@@ -179,7 +181,7 @@ reconcile the two, and the result comes with a decision report
 (.limnium-merge-report.json). Only exact content-hash duplicates
 auto-resolve; similar-but-different files go to a review queue with
 vault-backed undo, on the principle that a backup may merge what it can
-prove and must ask about the rest. For users leaving a disk-image
+prove and must ask about the rest. If you are leaving a disk-image
 workflow, export sparsebundle writes slab bands in a sparsebundle-shaped
 container — an export shape for interchange, not a mountable disk image.
 
@@ -188,7 +190,7 @@ container — an export shape for interchange, not a mountable disk image.
 Retention is governed by a GFS policy: hourly, daily, weekly, monthly,
 and yearly buckets, --keep-latest for recency, legal holds that nothing
 prunes past, per-path prefix and glob rules (limnium retention --path
-databases --keep-latest 2), and --dry-run previews of exactly what a
+databases --keep-latest 2), and --dry-run shows you exactly what a
 policy would delete. The daemon applies the policy after every snapshot
 it takes, so retention is enforced continuously rather than by memory.
 
@@ -201,24 +203,43 @@ provider price model covers local disks and self-hosted S3-compatible
 storage alongside the major object stores — Backblaze B2, Wasabi,
 Cloudflare R2, and the three S3 Glacier classes — at current list
 prices. The honest boundary: actual cloud lifecycle transitions and SDK
-integration are roadmap work; today providers are local directories and
-plain-HTTP range endpoints, and the cost machinery models the clouds the
-vault can already speak to.
+integration are roadmap work, and the cost machinery models the clouds
+the vault can already speak to; the current provider list is in the
+[providers guide](/providers/).
+
+## Limitations
+
+The first usable version covers local backups end to end. Tiered cloud
+lifecycle transitions and SDK integration are roadmap work. Encryption
+protects the stored bytes and the drop contents, but the manifest, vault
+index, and catalog remain readable as structure — a fully zero-knowledge
+vault is not claimed. The macOS build is ad-hoc signed until release
+signing secrets are configured, and the Linux and Windows artifacts are
+unsigned, with `SHA256SUMS` and build-provenance attestations as their
+integrity record.
 
 ## Status and availability
 
-Limnium's first usable version works end to end for local backups:
-init, incremental backup, snapshot listing, restore, verification,
-refcount and GFS pruning, the two-Mac recovery workflow, client-side
-encryption, sparsebundle export, and the tier planner, with limniumd
-serving the CLI and the desktop app over IPC. A nightly soak workflow
-pins the product-scale contract with ten thousand snapshots and time
-budgets for listing, status, verification, restore, analysis, and prune.
-The roadmap, tracked in the open in the product repository, continues
-with tiered storage locators, cross-cloud infrastructure, and the
-frame-audit work on the engine's line.
+Limnium's first usable version works end to end for local backups. Your
+first run is three commands:
 
-The product builds from source with Rust 1.85 or later: cargo build
+```sh
+limnium init                                    # ~/.limnium/vault (or --vault DIR)
+limnium backup ~/Documents --tag first          # incremental from here on
+limnium restore 1 --to /tmp/restored            # whole snapshot, or --path sub/tree
+```
+
+Under them are init, incremental backup, snapshot listing, restore,
+verification, refcount and GFS pruning, the two-Mac recovery workflow,
+client-side encryption, sparsebundle export, and the tier planner, with
+limniumd serving the CLI and the desktop app over IPC. A nightly soak
+workflow pins the product-scale contract with ten thousand snapshots and
+time budgets for listing, status, verification, restore, analysis, and
+prune. The roadmap, tracked in the open in the product repository,
+continues with tiered storage locators, cross-cloud infrastructure, and
+the frame-audit work on the engine's line.
+
+The product builds from source with Rust 1.91 or later: cargo build
 --release produces the limnium CLI, the limniumd daemon, and the GPUI
 desktop app. The workspace is licensed Apache-2.0 and the LimniFS
 engine Apache-2.0 OR MIT; the source lives in the limnium and limnifs
@@ -232,9 +253,9 @@ is the single policy holder — schedules, retention, tiers, recovery —
 and every client, from the terminal to the desktop window, reaches it
 through the same local protocol.
 
-A backup is a promise about the worst day — the day a disk fails, a
+A backup is a promise about your worst day — the day your disk fails, a
 file is overwritten, or a provider disappears. Limnium's design is
 aimed at that day: flat addressing that needs no replay, content
 addressing that proves what was restored, parity that repairs what was
-lost, encryption that keeps the keys at home, and cost that is printed
-before it is spent.
+lost, encryption that keeps your keys at home, and cost that is printed
+before you spend it.

@@ -6,6 +6,7 @@ import { SITE } from '~/data/site'
 import { DEFAULT_LOCALE, LOCALE_META, type Locale } from '~/i18n/config'
 import { alternateLinks, t } from '~/i18n'
 import { localePath, normalizePath, stripLocale } from '~/i18n/routes'
+import { serializeJsonLd, type JsonLdBlock } from '~/lib/structured-data'
 
 interface Props {
   title: string
@@ -16,6 +17,8 @@ interface Props {
   routePath?: string
   /** Set false for pages that should not advertise locale alternates. */
   alternates?: boolean
+  /** Structured data blocks (`schema.org`) to emit as JSON-LD in the head. */
+  jsonLd?: JsonLdBlock[]
 }
 const props = Astro.props
 const locale: Locale = props.locale ?? DEFAULT_LOCALE
@@ -29,6 +32,7 @@ const showLocaleLinks = !noindex && props.alternates !== false
 const alternates = showLocaleLinks
   ? alternateLinks(Astro.site ?? SITE.url, canonicalRoute, localePath)
   : []
+const jsonLd = props.jsonLd ?? []
 ---
 <!doctype html>
 <html lang={htmlLang} class="scroll-smooth">
@@ -42,6 +46,11 @@ const alternates = showLocaleLinks
     <meta name="theme-color" content="#06161f" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    {
+      jsonLd.map((block) => (
+        <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />
+      ))
+    }
     {
       alternates.map((alternate) => (
         <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />

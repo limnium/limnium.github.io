@@ -3,6 +3,7 @@ title: "Limnium 0.1.0: recovery kits, bootable media, WORM holds and a signed ca
 description: "Limnium 0.1.0 shipped on 25 December with self-contained recovery kits, a bootable recovery media writer, debounced continuous sync, iPhone/iPad and Photos backup, provider-side WORM manifest locking, legal-hold reconciliation, and a signed catalog anchor that classifies rollback — plus three-platform release artifacts with Sigstore build provenance."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T05:37:08+08:00"
 subjects:
   - Limnium
   - Recovery

@@ -3,6 +3,7 @@ title: "Space, duplicates and safe cleanup: sunburst, reclaim plans and perceptu
 description: "Limnium's space explorer covers the DaisyDisk and Gemini ground — a live volume sunburst, space history and diff, a smart junk scanner, a recurring duplicates monitor — and adds what matters after the click: an exact plan id, a pre-cleanup vault snapshot, undo, and OS-native Trash on three platforms. Perceptual duplicate detection grew from images and audio to HDR video keyframes, measured on a synthetic 100,000-file tree."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T05:37:08+08:00"
 subjects:
   - Limnium
   - Space explorer
