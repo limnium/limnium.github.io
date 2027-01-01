@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -20,25 +21,25 @@ const posts = (await getCollection('news', ({ data }) => !data.draft))
 ---
 
 <BaseLayout title={tr('meta.news.title')} description={tr('meta.news.description')} locale={locale} routePath="/blog/">
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">{tr('blog.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6">{tr('blog.heading')}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('meta.news.description')}</p>
-  </section>
+  <PageHero
+    eyebrow={tr('blog.eyebrow')}
+    title={tr('blog.heading')}
+    lead={tr('meta.news.description')}
+  />
 
   <section class="shell pb-16">
     <ol class="border-t border-line">
       {
         posts.map(({ post, isoDate }) => (
           <li class="border-b border-line">
-            <article class="grid gap-x-6 gap-y-2 py-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
+            <article class="group grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[8rem_minmax(0,1fr)]">
               <div class="pt-1 font-mono text-[0.68rem] tracking-[0.04em] text-faint">
                 <time datetime={isoDate} class="block text-accent">{isoDate}</time>
                 <span class="mt-0.5 block">{post.data.author}</span>
               </div>
               <div>
-                <h2 class="entry-title">
-                  <a href={localePath(locale, `/blog/${post.id}/`)} class="transition-colors hover:text-accent">
+                <h2 class="entry-title text-[1.4rem]">
+                  <a href={localePath(locale, `/blog/${post.id}/`)} class="transition-colors group-hover:text-accent">
                     {post.data.title}
                   </a>
                 </h2>
@@ -46,7 +47,10 @@ const posts = (await getCollection('news', ({ data }) => !data.draft))
                   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-soft">{post.data.description}</p>
                 )}
                 <p class="mt-3 font-mono text-[0.68rem] uppercase tracking-[0.12em]">
-                  <a href={localePath(locale, `/blog/${post.id}/`)} class="text-accent transition-colors hover:text-ink">
+                  <a
+                    href={localePath(locale, `/blog/${post.id}/`)}
+                    class="inline-flex items-center gap-1.5 text-accent transition-colors hover:text-ink"
+                  >
                     {tr('blog.readPost')}
                   </a>
                 </p>

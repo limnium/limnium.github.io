@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -19,6 +20,11 @@ const pillars = ['security.pillar1', 'security.pillar2', 'security.pillar3', 'se
 const THREAT_MODEL_URL =
   'https://github.com/limnium/limnium/blob/main/docs/security/threat-model.md'
 const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.md'
+const moreLinks = [
+  { href: localePath(locale, '/features/'), label: tr('security.link.features') },
+  { href: localePath(locale, '/compare/'), label: tr('security.link.compare') },
+  { href: localePath(locale, '/solutions/regulated/'), label: `${tr('footer.link.solutionRegulated')} →` },
+]
 ---
 
 <BaseLayout
@@ -27,48 +33,49 @@ const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.m
   locale={locale}
   routePath="/security/"
 >
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">{tr('security.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('security.heading')}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('security.lead')}</p>
-  </section>
+  <PageHero
+    eyebrow={tr('security.eyebrow')}
+    title={tr('security.heading')}
+    lead={tr('security.lead')}
+  />
 
-  <section class="shell border-t border-line py-10 lg:py-14" aria-labelledby="security-review">
-    <h2 id="security-review" class="display-2">{tr('security.review.heading')}</h2>
-    <div class="plate mt-6 max-w-3xl p-6">
-      <p
-        class="inline-block rounded-full border border-line-strong bg-lake-900 px-3 py-1 font-mono text-[0.72rem] tracking-[0.08em] text-soft"
-        data-security-review="pending"
-      >
-        {tr('security.review.status')}
-      </p>
-      <p class="mt-4 text-sm leading-relaxed text-soft">{tr('security.review.note')}</p>
+  <section class="shell pb-12 lg:pb-16" aria-labelledby="security-review">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] lg:gap-12">
+      <div>
+        <h2 id="security-review" class="display-2 max-w-[14ch]">{tr('security.review.heading')}</h2>
+      </div>
+      <div>
+        <div class="status-plate max-w-3xl">
+          <p class="status-badge" data-security-review="pending">
+            {tr('security.review.status')}
+          </p>
+          <p class="mt-4 text-sm leading-relaxed text-soft">{tr('security.review.note')}</p>
+        </div>
+        <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <a class="link" href={THREAT_MODEL_URL} rel="noopener noreferrer">
+            {tr('security.threatModel')} ↗
+          </a>
+          <a class="link" href={SECURITY_MD_URL} rel="noopener noreferrer">
+            {tr('security.disclosure')} ↗
+          </a>
+        </p>
+      </div>
     </div>
-    <p class="mt-6 flex flex-wrap gap-4 text-sm">
-      <a class="link" href={THREAT_MODEL_URL} rel="noopener noreferrer">
-        {tr('security.threatModel')} ↗
-      </a>
-      <a class="link" href={SECURITY_MD_URL} rel="noopener noreferrer">
-        {tr('security.disclosure')} ↗
-      </a>
-    </p>
   </section>
 
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="security-pillars">
-    <div class="shell py-10 lg:py-14">
+  <section class="band" aria-labelledby="security-pillars">
+    <div class="shell section">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('security.eyebrow')}</p>
-        <h2 id="security-pillars" class="display-2 mt-5">{tr('security.pillars.heading')}</h2>
-        <p class="lead mt-4 text-base">{tr('security.pillars.intro')}</p>
+        <h2 id="security-pillars" class="display-2 mt-4">{tr('security.pillars.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('security.pillars.intro')}</p>
       </div>
-      <div class="mt-9 grid gap-5 sm:grid-cols-2">
+      <div class="mt-10 grid gap-4 sm:grid-cols-2">
         {
           pillars.map((pillar) => (
-            <article class="plate flex flex-col p-5">
+            <article class="plate flex flex-col p-5 sm:p-6">
               <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">{pillar.number}</p>
-              <h3 class="font-display mt-2 text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-ink">
-                {pillar.title}
-              </h3>
+              <h3 class="display-3 mt-2 text-[1.35rem]">{pillar.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{pillar.body}</p>
             </article>
           ))
@@ -77,18 +84,19 @@ const SECURITY_MD_URL = 'https://github.com/limnium/limnium/blob/main/SECURITY.m
     </div>
   </section>
 
-  <section class="shell py-10 lg:py-14" aria-labelledby="security-more">
+  <section class="shell section" aria-labelledby="security-more">
     <h2 id="security-more" class="display-2">{tr('security.more.heading')}</h2>
-    <ul class="mt-5 space-y-2.5 text-sm">
-      <li>
-        <a class="link" href={localePath(locale, '/features/')}>{tr('security.link.features')}</a>
-      </li>
-      <li>
-        <a class="link" href={localePath(locale, '/compare/')}>{tr('security.link.compare')}</a>
-      </li>
-      <li>
-        <a class="link" href={localePath(locale, '/solutions/regulated/')}>{tr('footer.link.solutionRegulated')} →</a>
-      </li>
+    <ul class="mt-6 grid max-w-3xl gap-3 sm:grid-cols-3">
+      {
+        moreLinks.map((link) => (
+          <li>
+            <a href={link.href} class="plate plate-link flex items-center justify-between gap-3 p-4 text-sm font-medium text-ink">
+              <span>{link.label}</span>
+              <span class="arrow font-mono text-accent" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </section>
 </BaseLayout>

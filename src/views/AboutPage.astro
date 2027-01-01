@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import BrandMark from '~/components/BrandMark.astro'
 import { SITE } from '~/data/site'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
@@ -13,12 +14,12 @@ const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
 
 const palette = [
-  { name: 'Chart paper', hex: '#edf1ea' },
-  { name: 'Night sounding', hex: '#061310' },
-  { name: 'Pine ink', hex: '#0d201c' },
-  { name: 'Limnetic', hex: '#0f5f4e' },
-  { name: 'Surface teal', hex: '#82d9c1' },
-  { name: 'Buoy', hex: '#f0916a' },
+  { name: 'Chart paper', hex: '#eef4f6' },
+  { name: 'Night sounding', hex: '#06161f' },
+  { name: 'Ink navy', hex: '#08212d' },
+  { name: 'Limnetic', hex: '#0a5d78' },
+  { name: 'Chart cyan', hex: '#6ed7f0' },
+  { name: 'Buoy coral', hex: '#ff9873' },
 ]
 
 const capabilities = [
@@ -178,27 +179,23 @@ const startLinks = [
   locale={locale}
   routePath="/about/"
 >
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">About</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[13ch]">The place of the <span class="em-water">lake.</span></h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">
-      <strong class="font-semibold text-ink">Limnium</strong> — from the Greek <span lang="el">λίμνη</span>, “lake” — is a backup and
-      multi-tier access system built without the compromises of Time Machine, CCC, or cloud-backup tools. Sub-file
-      deduplication, verified integrity with parity repair, client-side encryption, and restore that fetches only the
-      bytes it needs.
-    </p>
-    <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
-      <a href={localePath(locale, '/docs/')} class="btn btn-primary">Read the docs</a>
-      <a href={SITE.github} rel="noopener" class="btn btn-ghost">View on GitHub</a>
-    </div>
-    <ul class="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-5 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted">
-      <li>Open source project of Ribose</li>
-      <li>Product Apache-2.0</li>
-      <li>Engine Apache-2.0 OR MIT</li>
-      <li>Rust 1.85+</li>
-      <li>First usable version</li>
+  <PageHero
+    eyebrow="About"
+    title={'The place of the <span class="em-water">lake.</span>'}
+    lead={`<strong class="font-semibold text-ink">Limnium</strong> — from the Greek <span lang="el">λίμνη</span>, “lake” — is a backup and multi-tier access system built without the compromises of Time Machine, CCC, or cloud-backup tools. Sub-file deduplication, verified integrity with parity repair, client-side encryption, and restore that fetches only the bytes it needs.`}
+  >
+    <a href={localePath(locale, '/docs/')} class="btn btn-primary">Read the docs</a>
+    <a href={SITE.github} rel="noopener" class="btn btn-ghost">View on GitHub</a>
+  </PageHero>
+  <div class="shell">
+    <ul class="flex flex-wrap gap-2 border-t border-line pt-5 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-muted">
+      <li class="rounded-md border border-line px-2.5 py-1">Open source project of Ribose</li>
+      <li class="rounded-md border border-line px-2.5 py-1">Product Apache-2.0</li>
+      <li class="rounded-md border border-line px-2.5 py-1">Engine Apache-2.0 OR MIT</li>
+      <li class="rounded-md border border-line px-2.5 py-1">Rust 1.91+</li>
+      <li class="rounded-md border border-line px-2.5 py-1">First usable version</li>
     </ul>
-  </section>
+  </div>
 
   <section class="shell border-t border-line py-10 lg:py-14" aria-labelledby="about-name">
     <div class="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
@@ -392,7 +389,7 @@ const startLinks = [
         <h2 id="about-status" class="display-2 mt-4">First usable version.</h2>
         <p class="mt-5 text-[0.96rem] leading-relaxed text-soft">
           Limnium’s first usable version works end to end for local backups — from the first snapshot through restore,
-          verification, retention, and recovery. It builds from source with Rust 1.85 or later; the CLI and daemon target
+          verification, retention, and recovery. It builds from source with Rust 1.91 or later; the CLI and daemon target
           macOS, Linux, and Windows, and the GPUI desktop app is macOS-first.
         </p>
         <p class="mt-4 text-[0.96rem] leading-relaxed text-soft">

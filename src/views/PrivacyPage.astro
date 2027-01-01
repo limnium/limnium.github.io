@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 
@@ -10,49 +11,48 @@ const { locale = DEFAULT_LOCALE } = Astro.props
 ---
 
 <BaseLayout title={t(locale, 'meta.privacy.title')} description={t(locale, 'meta.privacy.description')} locale={locale} routePath="/privacy/">
-  <section class="shell pb-8 pt-12 lg:pt-16">
-    <p class="eyebrow">Legal</p>
-    <h1 class="display-1 mt-6">Privacy policy</h1>
-    <p class="lead mt-6 max-w-2xl">
-      This site is an informational publication for Limnium, operated by Ribose Inc. It is served as static files and
-      collects no personal data.
-    </p>
-  </section>
+  <PageHero
+    eyebrow="Legal"
+    title="Privacy policy"
+    lead="This site is an informational publication for Limnium, operated by Ribose Inc. It is served as static files and collects no personal data."
+  />
 
-  <section class="shell border-t border-line py-8">
-    <h2 class="display-3">Information on this site</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>www.limnium.org uses no analytics trackers, advertising cookies, or user accounts.</p>
-      <p>
-        The theme toggle stores your light or dark display preference in your browser’s{' '}
-        <code>localStorage</code> under the key{' '}
-        <code>limnium-theme</code>. This value remains on your device and is never
-        transmitted to any server.
-      </p>
-    </div>
-  </section>
+  <div class="shell pb-16">
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">Information on this site</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>www.limnium.org uses no analytics trackers, advertising cookies, or user accounts.</p>
+        <p>
+          The theme toggle stores your light or dark display preference in your browser’s{' '}
+          <code>localStorage</code> under the key{' '}
+          <code>limnium-theme</code>. This value remains on your device and is never
+          transmitted to any server.
+        </p>
+      </div>
+    </section>
 
-  <section class="shell border-t border-line py-8">
-    <h2 class="display-3">Hosting and server logs</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>
-        This site is hosted on GitHub Pages. Standard HTTP request metadata such as IP address, user agent, and
-        requested path may be processed by GitHub as part of serving static pages.
-      </p>
-      <p>
-        Links to external sites, including www.ribose.com and github.com, are governed by the privacy policies of
-        those respective services.
-      </p>
-    </div>
-  </section>
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">Hosting and server logs</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>
+          This site is hosted on GitHub Pages. Standard HTTP request metadata such as IP address, user agent, and
+          requested path may be processed by GitHub as part of serving static pages.
+        </p>
+        <p>
+          Links to external sites, including www.ribose.com and github.com, are governed by the privacy policies of
+          those respective services.
+        </p>
+      </div>
+    </section>
 
-  <section class="shell border-t border-line py-8 pb-16">
-    <h2 class="display-3">Contact</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>
-        Questions about this privacy policy may be directed to{' '}
-        <a class="link" href="https://www.ribose.com" rel="noopener">Ribose</a>.
-      </p>
-    </div>
-  </section>
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">Contact</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>
+          Questions about this privacy policy may be directed to{' '}
+          <a class="link" href="https://www.ribose.com" rel="noopener">Ribose</a>.
+        </p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>

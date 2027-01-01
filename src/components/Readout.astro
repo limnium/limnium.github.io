@@ -1,0 +1,110 @@
+---
+import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
+import { t } from '~/i18n'
+
+interface Props {
+  /** Command / code text shown in the plate. */
+  code: string
+  /** Header label, e.g. "Readout · shell". */
+  label?: string
+  /** Right-hand mono tag, e.g. "zsh". */
+  tag?: string
+  locale?: Locale
+  class?: string
+}
+
+const {
+  code,
+  label = 'Readout',
+  tag = '',
+  locale = DEFAULT_LOCALE,
+  class: className = '',
+} = Astro.props
+const copyLabel = t(locale, 'common.copy')
+const copiedLabel = t(locale, 'common.copied')
+---
+
+<div class:list={['readout', className]} data-readout>
+  <div class="readout-head">
+    <span class="readout-title">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="truncate">{label}</span>
+    </span>
+    <span class="readout-tools">
+      {tag && <span class="readout-tag hidden sm:inline">{tag}</span>}
+      <button
+        type="button"
+        class="copy-btn"
+        data-copy
+        data-label-copy={copyLabel}
+        data-label-copied={copiedLabel}
+        aria-label={copyLabel}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+          <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+        </svg>
+        <span data-copy-text>{copyLabel}</span>
+      </button>
+    </span>
+  </div>
+  <pre><code>{code}</code></pre>
+</div>
+
+<script>
+  const COPIED_MS = 1600
+
+  const copyToClipboard = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text)
+        return true
+      }
+    } catch {
+      // fall through to the legacy path
+    }
+    try {
+      const area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', '')
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      const ok = document.execCommand('copy')
+      area.remove()
+      return ok
+    } catch {
+      return false
+    }
+  }
+
+  const timers = new WeakMap<HTMLButtonElement, number>()
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null
+    const button = target?.closest<HTMLButtonElement>('[data-copy]')
+    if (!button) return
+    const readout = button.closest('[data-readout]')
+    const text = readout?.querySelector('code')?.textContent ?? ''
+    if (!text) return
+    void copyToClipboard(text).then((ok) => {
+      if (!ok) return
+      const label = button.querySelector<HTMLElement>('[data-copy-text]')
+      const copied = button.dataset.labelCopied ?? 'Copied'
+      const original = button.dataset.labelCopy ?? 'Copy'
+      if (label) label.textContent = copied
+      button.classList.add('is-copied')
+      button.setAttribute('aria-label', copied)
+      const existing = timers.get(button)
+      if (existing) window.clearTimeout(existing)
+      const timer = window.setTimeout(() => {
+        if (label) label.textContent = original
+        button.classList.remove('is-copied')
+        button.setAttribute('aria-label', original)
+        timers.delete(button)
+      }, COPIED_MS)
+      timers.set(button, timer)
+    })
+  })
+</script>

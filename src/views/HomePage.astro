@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import LakeProfile from '~/components/LakeProfile.astro'
+import Readout from '~/components/Readout.astro'
 import { SITE } from '~/data/site'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
@@ -16,10 +17,22 @@ const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
 
 const badges = [
-  { key: 'home.badge.blake3', mark: '✓' },
-  { key: 'home.badge.encrypted', mark: '◈' },
-  { key: 'home.badge.tiers', mark: '↓' },
-  { key: 'home.badge.rust', mark: '≡' },
+  {
+    key: 'home.badge.blake3',
+    icon: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  },
+  {
+    key: 'home.badge.encrypted',
+    icon: '<rect x="4.5" y="10.5" width="15" height="9" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  },
+  {
+    key: 'home.badge.tiers',
+    icon: '<path d="M12 3l8 4.5-8 4.5-8-4.5L12 3Z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/>',
+  },
+  {
+    key: 'home.badge.rust',
+    icon: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  },
 ]
 
 const proofs = [1, 2, 3, 4].map((n) => tr(`home.proof.${n}`))
@@ -74,24 +87,32 @@ const zones = [
     tier: 'Hot',
     ring: 'surface · NVMe',
     body: 'Active slabs and the snapshot catalog stay on fast local storage. Manifests never live on a retrieval-class tier.',
+    color: '#b9e7f0',
+    ink: '#04202d',
   },
   {
     depth: '12 m',
     tier: 'Warm',
     ring: 'sunlit · object storage',
     body: 'Aged slabs sink to warm object storage once their hot window passes.',
+    color: '#59bcd2',
+    ink: '#04202d',
   },
   {
     depth: '240 m',
     tier: 'Cold',
     ring: 'twilight · archive class',
     body: 'Older slabs drop to archive storage classes by slab age (tiers hot_days / warm_days).',
+    color: '#0f6f8a',
+    ink: '#f0fbff',
   },
   {
     depth: '1 200 m',
     tier: 'Deep',
     ring: 'abyss · Glacier-class',
     body: 'The coldest class. warm-back returns a class to the surface only after showing the retrieval estimate.',
+    color: '#0a4a62',
+    ink: '#f0fbff',
   },
 ]
 const zoneNote = 'tier plan projects monthly cost; tier apply records each transition; manifests stay hot.'
@@ -140,11 +161,12 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
 
 <BaseLayout title={tr('meta.home.title')} description={tr('meta.home.description')} locale={locale} routePath="/">
   <!-- ============================== HERO ============================== -->
-  <section class="relative overflow-hidden">
-    <div class="shell grid items-center gap-12 pb-14 pt-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:pb-20 lg:pt-20">
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="chart-bg" aria-hidden="true"></div>
+    <div class="shell relative z-10 grid items-center gap-12 pb-14 pt-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-14 lg:pb-20 lg:pt-20">
       <div class="relative z-10">
         <p class="eyebrow rise">{tr('home.eyebrow')}</p>
-        <h1 class="display-1 rise rise-1 mt-6 max-w-[14ch]">{tr('home.title')}</h1>
+        <h1 class="display-1 rise rise-1 mt-6 max-w-[13ch]">{tr('home.title')}</h1>
         <p class="lead rise rise-2 mt-7 max-w-xl">
           <Fragment set:html={tr('home.lead', { name: '<strong class="font-semibold text-ink">Limnium</strong>' })} />
         </p>
@@ -166,20 +188,25 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
             <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <dl class="rise rise-4 mt-11 grid max-w-xl grid-cols-2 gap-x-8 gap-y-3.5 border-t border-line pt-6 text-sm">
+        <ul class="rise rise-4 mt-11 grid max-w-xl grid-cols-1 gap-x-8 gap-y-3 border-t border-line pt-6 text-sm sm:grid-cols-2">
           {
             badges.map((badge) => (
-              <div class="flex items-baseline gap-2.5">
-                <dt class="font-mono text-[0.72rem] text-accent" aria-hidden="true">{badge.mark}</dt>
-                <dd class="text-soft">{tr(badge.key)}</dd>
-              </div>
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-[5px] border border-accent/40 bg-accent/10 text-accent"
+                  aria-hidden="true"
+                >
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={badge.icon} />
+                </span>
+                <span class="text-soft">{tr(badge.key)}</span>
+              </li>
             ))
           }
-        </dl>
+        </ul>
       </div>
 
       <div class="rise rise-2 relative">
-        <figure class="plate-wash m-0 overflow-hidden shadow-[0_30px_80px_-40px_rgba(0,0,0,0.55)]">
+        <figure class="instrument plate-wash m-0 overflow-hidden shadow-[0_34px_90px_-46px_rgba(0,0,0,0.6)]">
           <figcaption
             class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.16em] text-muted"
           >
@@ -199,12 +226,17 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================== PROOF STRIP ============================== -->
-  <section class="border-y border-line bg-lake-900/60" aria-label={tr('home.compare.eyebrow')}>
-    <div class="shell grid gap-x-10 gap-y-4 py-7 sm:grid-cols-2 lg:grid-cols-4">
+  <section class="border-b border-line bg-lake-900/60" aria-label={tr('home.compare.eyebrow')}>
+    <div class="shell grid gap-x-8 gap-y-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
       {
         proofs.map((proof, index) => (
-          <div class="flex items-baseline gap-3">
-            <span class="font-mono text-[0.68rem] tracking-[0.14em] text-accent" aria-hidden="true">
+          <div
+            class:list={[
+              'flex items-baseline gap-3',
+              index > 0 && 'lg:border-l lg:border-line lg:pl-5',
+            ]}
+          >
+            <span class="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-accent" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
             <p class="text-[0.9rem] leading-snug text-soft">{proof}</p>
@@ -215,26 +247,31 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================== WHO IT'S FOR ============================== -->
-  <section class="shell py-14 lg:py-20" aria-labelledby="home-audiences">
+  <section class="shell section" aria-labelledby="home-audiences">
     <div class="max-w-2xl">
       <p class="eyebrow">{tr('home.audience.eyebrow')}</p>
-      <h2 id="home-audiences" class="display-2 mt-5">{tr('home.audience.heading')}</h2>
-      <p class="lead mt-5 text-base">{tr('home.audience.intro')}</p>
+      <h2 id="home-audiences" class="display-2 mt-4">{tr('home.audience.heading')}</h2>
+      <p class="lead mt-4 max-w-xl text-base">{tr('home.audience.intro')}</p>
     </div>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         audiences.map((audience) => (
           <a
             href={audience.href}
-            class="plate group flex flex-col p-6 transition-colors hover:border-line-strong"
+            class="plate plate-link group flex flex-col p-6"
           >
             <p class="flex items-center justify-between font-mono text-[0.68rem] tracking-[0.14em] text-faint">
-              <span class="text-accent" aria-hidden="true">{audience.glyph}</span>
+              <span
+                class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-lake-900 text-base text-accent"
+                aria-hidden="true"
+              >
+                {audience.glyph}
+              </span>
               <span>{audience.number}</span>
             </p>
             <h3 class="entry-title mt-5 transition-colors group-hover:text-accent">{audience.title}</h3>
             <p class="mt-3 flex-1 text-[0.93rem] leading-relaxed text-soft">{audience.card}</p>
-            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
               {tr('home.audience.link')}
             </span>
           </a>
@@ -242,11 +279,11 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
       }
       <a
         href={localePath(locale, '/solutions/')}
-        class="plate-soft group flex flex-col justify-between p-6 transition-colors hover:border-line-strong"
+        class="plate-soft plate-link group flex flex-col justify-between p-6"
       >
         <p class="field-label text-accent">{tr('nav.solutions')}</p>
         <p class="mt-4 text-[0.95rem] leading-relaxed text-soft">{tr('solutions.lead')}</p>
-        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
           {tr('solutions.link.all')}
         </span>
       </a>
@@ -254,27 +291,26 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================== WHY LIMNIUM WINS ============================== -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-why">
-    <div class="shell py-14 lg:py-20">
+  <section class="band" aria-labelledby="home-why">
+    <div class="shell section">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.why.eyebrow')}</p>
-        <h2 id="home-why" class="display-2 mt-5">{tr('home.why.heading')}</h2>
-        <p class="lead mt-5 text-base">{tr('home.why.intro')}</p>
+        <h2 id="home-why" class="display-2 mt-4">{tr('home.why.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('home.why.intro')}</p>
       </div>
-      <div class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+      <div class="mt-11 grid gap-x-12 gap-y-9 sm:grid-cols-2">
         {
           why.map((item) => (
-            <article class="border-t border-line pt-5">
+            <article class="relative border-t border-line pt-6">
+              <span class="absolute -top-px left-0 h-0.5 w-10 bg-accent" aria-hidden="true" />
               <p class="font-mono text-[0.7rem] tracking-[0.16em] text-accent">{item.number}</p>
-              <h3 class="font-display mt-2 text-[1.45rem] font-medium leading-tight tracking-[-0.01em] text-ink">
-                {item.title}
-              </h3>
-              <p class="mt-2 max-w-lg text-sm leading-relaxed text-soft">{item.body}</p>
+              <h3 class="display-3 mt-2 text-[1.5rem]">{item.title}</h3>
+              <p class="mt-2.5 max-w-lg text-[0.93rem] leading-relaxed text-soft">{item.body}</p>
             </article>
           ))
         }
       </div>
-      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <p class="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <a href={localePath(locale, '/features/')} class="link">{tr('footer.link.features')} →</a>
         <a href={localePath(locale, '/providers/')} class="link">{tr('footer.link.providers')} →</a>
         <a href={localePath(locale, '/benchmarks/')} class="link">{tr('footer.link.benchmarks')} →</a>
@@ -283,11 +319,11 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================ LAKE STRATA ============================ -->
-  <section class="border-b border-line bg-lake-900/60">
+  <section class="border-b border-line">
     <div class="shell grid gap-12 py-14 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-16 lg:py-24">
       <div>
         <p class="eyebrow">Multi-tier storage</p>
-        <h2 class="display-2 mt-5">
+        <h2 class="display-2 mt-4">
           Data sinks to the <span class="em-water">depth</span> it deserves.
         </h2>
         <p class="lead mt-5 max-w-md text-base">
@@ -306,33 +342,44 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
       </div>
 
       <div>
-        <ol class="border-t border-line">
-          {
-            zones.map((zone) => (
-              <li class="grid grid-cols-[4.5rem_1fr] gap-x-5 border-b border-line py-5 sm:grid-cols-[6rem_1fr] sm:gap-x-8">
-                <span class="pt-1.5 font-mono text-[0.72rem] tracking-[0.04em] text-muted">{zone.depth}</span>
-                <div>
-                  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 class="entry-title text-[1.45rem]">{zone.tier}</h3>
-                    <span class="entry-tag">{zone.ring}</span>
+        <div class="plate overflow-hidden">
+          <div class="flex items-center justify-between gap-3 border-b border-line bg-lake-900/70 px-4 py-2.5 font-mono text-[0.64rem] uppercase tracking-[0.16em] text-muted">
+            <span>Depth profile</span>
+            <span>0 m → 1 200 m</span>
+          </div>
+          <ol>
+            {
+              zones.map((zone) => (
+                <li class="grid grid-cols-[4.25rem_1fr] border-b border-line last:border-b-0 sm:grid-cols-[5.75rem_1fr]">
+                  <div
+                    class="flex items-center justify-center border-r border-line px-2 py-5 font-mono text-[0.72rem] tracking-[0.04em]"
+                    style={`background-color: ${zone.color}; color: ${zone.ink};`}
+                  >
+                    {zone.depth}
                   </div>
-                  <p class="mt-1.5 max-w-md text-sm leading-relaxed text-soft">{zone.body}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+                  <div class="px-5 py-4 sm:px-6 sm:py-5">
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 class="entry-title text-[1.4rem]">{zone.tier}</h3>
+                      <span class="entry-tag">{zone.ring}</span>
+                    </div>
+                    <p class="mt-1.5 max-w-md text-sm leading-relaxed text-soft">{zone.body}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
         <p class="mt-4 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-faint">{zoneNote}</p>
       </div>
     </div>
   </section>
 
   <!-- ============================= HOW IT WORKS ============================= -->
-  <section class="shell py-14 lg:py-24" aria-labelledby="home-how">
+  <section class="shell section" aria-labelledby="home-how">
     <div class="max-w-2xl">
       <p class="eyebrow">Mechanics</p>
-      <h2 id="home-how" class="display-2 mt-5">{tr('home.architecture.heading')}</h2>
-      <p class="lead mt-5 text-base">
+      <h2 id="home-how" class="display-2 mt-4">{tr('home.architecture.heading')}</h2>
+      <p class="lead mt-4 max-w-xl text-base">
         <Fragment
           set:html={tr('home.architecture.intro', {
             daemon: '<code class="font-mono text-[0.88em]">limniumd</code>',
@@ -341,38 +388,38 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
         />
       </p>
     </div>
-    <div class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+    <ol class="mt-11 grid gap-x-8 gap-y-8 sm:grid-cols-3">
       {
         steps.map((s) => (
-          <article class="border-t border-line pt-5">
-            <p class="flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.16em] text-accent">
-              <span>{s.n}</span>
+          <li class="border-t border-line pt-6">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 flex-none items-center justify-center rounded-md border border-accent/45 bg-accent/10 font-mono text-[0.66rem] font-medium text-accent">
+                {s.n}
+              </span>
               <span class="h-px flex-1 bg-line" aria-hidden="true" />
-            </p>
-            <h3 class="entry-title mt-4">{s.name}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-soft">{s.body}</p>
-          </article>
+            </div>
+            <h3 class="display-3 mt-4 text-[1.45rem]">{s.name}</h3>
+            <p class="mt-2 text-[0.93rem] leading-relaxed text-soft">{s.body}</p>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </section>
 
   <!-- ============================= TRUST BAND ============================= -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-trust">
-    <div class="shell py-14 lg:py-20">
+  <section class="band" aria-labelledby="home-trust">
+    <div class="shell section">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.trust.eyebrow')}</p>
-        <h2 id="home-trust" class="display-2 mt-5">{tr('home.trust.heading')}</h2>
-        <p class="lead mt-5 text-base">{tr('home.trust.intro')}</p>
+        <h2 id="home-trust" class="display-2 mt-4">{tr('home.trust.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('home.trust.intro')}</p>
       </div>
-      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      <div class="mt-10 grid gap-4 sm:grid-cols-2">
         {
           trust.map((item) => (
-            <article class="plate flex flex-col p-5">
+            <article class="plate flex flex-col p-5 sm:p-6">
               <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">{item.number}</p>
-              <h3 class="font-display mt-2 text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-ink">
-                {item.title}
-              </h3>
+              <h3 class="display-3 mt-2 text-[1.35rem]">{item.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{item.body}</p>
             </article>
           ))
@@ -385,15 +432,15 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================= MIGRATE STRIP ============================= -->
-  <section class="shell py-14 lg:py-20" aria-labelledby="home-migrate">
+  <section class="shell section" aria-labelledby="home-migrate">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.migrate.eyebrow')}</p>
-        <h2 id="home-migrate" class="display-2 mt-5">{tr('home.migrate.heading')}</h2>
-        <p class="lead mt-5 text-base">{tr('home.migrate.intro')}</p>
+        <h2 id="home-migrate" class="display-2 mt-4">{tr('home.migrate.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('home.migrate.intro')}</p>
       </div>
-      <a href={localePath(locale, '/migrate/')} class="link inline-block text-sm">
-        {tr('home.migrate.cta')}
+      <a href={localePath(locale, '/migrate/')} class="link-arrow text-sm">
+        {tr('home.migrate.cta')} <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
     <div class="mt-10 grid gap-5 sm:grid-cols-3">
@@ -409,17 +456,17 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================= EVIDENCE ============================= -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="home-compare">
-    <div class="shell py-14 lg:py-20">
+  <section class="band" aria-labelledby="home-compare">
+    <div class="shell section">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.compare.eyebrow')}</p>
-        <h2 id="home-compare" class="display-2 mt-5">{tr('home.compare.heading')}</h2>
-        <p class="lead mt-5 text-base">{tr('home.compare.intro')}</p>
+        <h2 id="home-compare" class="display-2 mt-4">{tr('home.compare.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('home.compare.intro')}</p>
       </div>
-      <ul class="mt-10 grid gap-x-10 gap-y-5 sm:grid-cols-3">
+      <ul class="mt-10 grid gap-4 sm:grid-cols-3">
         {
           stats.map((stat, index) => (
-            <li class="border-t border-line pt-5">
+            <li class="plate p-5">
               <p class="font-mono text-[0.68rem] tracking-[0.16em] text-accent">
                 {String(index + 1).padStart(2, '0')}
               </p>
@@ -428,14 +475,11 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
           ))
         }
       </ul>
-      <ul class="mt-9 flex flex-wrap gap-2.5">
+      <ul class="mt-8 flex flex-wrap gap-2">
         {
           comparisons.map((item) => (
             <li>
-              <a
-                href={item.href}
-                class="inline-flex rounded-full border border-line px-3.5 py-1.5 text-sm text-soft transition-colors hover:border-line-strong hover:text-ink"
-              >
+              <a href={item.href} class="chip">
                 {tr('compare.heading', { product: item.name })}
               </a>
             </li>
@@ -451,9 +495,9 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
 
   <!-- ============================= HONEST GAPS ============================= -->
   <section class="shell py-12 lg:py-16">
-    <div class="plate-soft max-w-4xl p-6 sm:p-8">
+    <div class="notice max-w-4xl p-6 sm:p-8">
       <p class="eyebrow">{tr('compare.index.eyebrow')}</p>
-      <h2 class="display-3 mt-4">{tr('compare.behind.heading')}</h2>
+      <h2 class="display-3 mt-3">{tr('compare.behind.heading')}</h2>
       <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">{tr('compare.behind.note')}</p>
       <a href={localePath(locale, '/compare/')} class="link mt-5 inline-block text-sm">
         {tr('home.gaps.cta')}
@@ -462,16 +506,14 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- =============================== LAWS =============================== -->
-  <section class="shell border-t border-line py-14 lg:py-20">
+  <section class="shell border-t border-line section" aria-labelledby="home-laws">
     <p class="eyebrow">The laws</p>
-    <h2 class="display-2 mt-5">{tr('home.principles.heading')}</h2>
+    <h2 id="home-laws" class="display-2 mt-4">{tr('home.principles.heading')}</h2>
     <div class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
       {
         principles.map(([title, body]) => (
           <article class="border-t border-line pt-5">
-            <h3 class="font-display text-[1.4rem] font-medium leading-tight tracking-[-0.01em] text-ink">
-              {title}
-            </h3>
+            <h3 class="display-3 text-[1.4rem]">{title}</h3>
             <p class="mt-2 max-w-md text-sm leading-relaxed text-soft">{body}</p>
           </article>
         ))
@@ -480,12 +522,14 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- =========================== FIELD NOTES =========================== -->
-  <section id="notes" class="border-y border-line bg-lake-900/60">
+  <section id="notes" class="band">
     <div class="shell grid gap-10 py-14 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-16 lg:py-20">
       <div class="lg:sticky lg:top-24 lg:self-start">
         <p class="eyebrow">Field notes</p>
-        <h2 class="display-2 mt-5">What changed recently</h2>
-        <a href={localePath(locale, '/blog/')} class="link mt-5 inline-block text-sm">All news →</a>
+        <h2 class="display-2 mt-4">What changed recently</h2>
+        <a href={localePath(locale, '/blog/')} class="link-arrow mt-5 inline-flex text-sm">
+          All news <span class="arrow" aria-hidden="true">→</span>
+        </a>
       </div>
       <ul>
         {
@@ -493,7 +537,7 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
             <li class="border-t border-line last:border-b">
               <a
                 href={localePath(locale, post.href)}
-                class="group flex items-baseline gap-4 py-3.5 sm:gap-6"
+                class="group flex items-baseline gap-4 py-4 sm:gap-6"
               >
                 <time class="w-[5.5rem] shrink-0 font-mono text-[0.68rem] tracking-[0.04em] text-faint" datetime={dateOf(post.href)}>
                   {dateOf(post.href)}
@@ -502,7 +546,7 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
                   {post.title}
                 </span>
                 <span
-                  class="ml-auto hidden shrink-0 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100 sm:inline"
+                  class="arrow ml-auto hidden shrink-0 font-mono text-xs text-accent opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 sm:inline"
                   aria-hidden="true"
                 >
                   →
@@ -516,11 +560,11 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
   </section>
 
   <!-- ============================= QUICKSTART ============================= -->
-  <section class="shell py-14 lg:py-24">
+  <section class="shell section">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-16">
       <div>
         <p class="eyebrow">First sounding</p>
-        <h2 class="display-2 mt-5">{tr('home.quickstart.heading')}</h2>
+        <h2 class="display-2 mt-4">{tr('home.quickstart.heading')}</h2>
         <p class="mt-5 max-w-md text-base leading-relaxed text-soft">
           <Fragment
             set:html={tr('home.quickstart.text', {
@@ -532,27 +576,26 @@ const dateOf = (href: string) => href.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1] 
           />
         </p>
       </div>
-      <div class="readout">
-        <div class="readout-head">
-          <span><span class="dot" aria-hidden="true"></span> Readout · shell</span>
-          <span>zsh</span>
-        </div>
-        <pre><code>limnium init
+      <Readout
+        locale={locale}
+        label="Readout · shell"
+        tag="zsh"
+        code={`limnium init
 limnium backup ~/Documents --tag first
 limnium snapshots
 limnium restore 1 --to /tmp/restored
-limnium verify</code></pre>
-      </div>
+limnium verify`}
+      />
     </div>
   </section>
 
   <!-- ============================= FINAL CTA ============================= -->
   <section class="border-t border-line">
-    <div class="shell flex flex-col items-start gap-6 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-16">
+    <div class="shell flex flex-col items-start gap-8 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-16">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.final.eyebrow')}</p>
-        <h2 class="display-2 mt-5">{tr('home.final.heading')}</h2>
-        <p class="lead mt-4 text-base">{tr('home.final.text')}</p>
+        <h2 class="display-2 mt-4">{tr('home.final.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('home.final.text')}</p>
       </div>
       <div class="flex flex-wrap gap-3">
         <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('home.cta.download')}</a>
