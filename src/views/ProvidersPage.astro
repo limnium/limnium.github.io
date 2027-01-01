@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -28,33 +29,36 @@ const caveats = PROVIDER_CAVEATS.map((key) => tr(key))
   locale={locale}
   routePath="/providers/"
 >
-  <!-- ============================== HERO ============================== -->
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">{tr('providers.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('providers.heading')}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('providers.lead')}</p>
-    <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
-      <a href={PROVIDER_DOCS_URL} class="btn btn-primary" rel="noopener noreferrer">
-        {tr('providers.cta.docs')}
-      </a>
-      <a href={localePath(locale, '/docs/')} class="btn btn-ghost">{tr('solutions.cta.docs')}</a>
-      <a href={localePath(locale, '/migrate/')} class="link text-sm">{tr('footer.link.migrate')} →</a>
-    </div>
-  </section>
+  <PageHero
+    eyebrow={tr('providers.eyebrow')}
+    title={tr('providers.heading')}
+    lead={tr('providers.lead')}
+  >
+    <a href={PROVIDER_DOCS_URL} class="btn btn-primary" rel="noopener noreferrer">
+      {tr('providers.cta.docs')}
+    </a>
+    <a href={localePath(locale, '/docs/')} class="btn btn-ghost">{tr('solutions.cta.docs')}</a>
+    <a href={localePath(locale, '/migrate/')} class="link-arrow text-sm">
+      {tr('footer.link.migrate')} <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </PageHero>
 
   <!-- ========================= DESTINATION PROVIDERS ========================= -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="providers-destinations">
-    <div class="shell py-12 lg:py-16">
+  <section class="band" aria-labelledby="providers-destinations">
+    <div class="shell section">
       <p class="eyebrow">{tr('providers.eyebrow')}</p>
-      <h2 id="providers-destinations" class="display-2 mt-5">{tr('providers.dest.heading')}</h2>
-      <p class="lead mt-4 max-w-2xl text-base">{tr('providers.dest.intro')}</p>
-      <div class="mt-9 grid gap-5 sm:grid-cols-2">
+      <h2 id="providers-destinations" class="display-2 mt-4">{tr('providers.dest.heading')}</h2>
+      <p class="lead mt-4 max-w-xl text-base">{tr('providers.dest.intro')}</p>
+      <div class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {
-          DESTINATION_PROVIDERS.map((row) => {
+          DESTINATION_PROVIDERS.map((row, index) => {
             const item = splitLead(tr(row.descriptionKey))
             return (
               <article id={`provider-${row.id}`} class="plate flex flex-col p-5">
-                <h3 class="entry-title text-[1.25rem]">{row.name}</h3>
+                <p class="font-mono text-[0.64rem] tracking-[0.14em] text-faint">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <h3 class="entry-title mt-2 text-[1.2rem]">{row.name}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-soft">{item.body || item.title}</p>
               </article>
             )
@@ -65,27 +69,25 @@ const caveats = PROVIDER_CAVEATS.map((key) => tr(key))
   </section>
 
   <!-- ============================ SAAS SOURCES ============================ -->
-  <section class="shell py-12 lg:py-16" aria-labelledby="providers-saas">
+  <section class="shell section" aria-labelledby="providers-saas">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-2xl">
         <p class="eyebrow">{tr('home.migrate.eyebrow')}</p>
-        <h2 id="providers-saas" class="display-2 mt-5">{tr('providers.saas.heading')}</h2>
-        <p class="lead mt-4 text-base">{tr('providers.saas.intro')}</p>
+        <h2 id="providers-saas" class="display-2 mt-4">{tr('providers.saas.heading')}</h2>
+        <p class="lead mt-4 max-w-xl text-base">{tr('providers.saas.intro')}</p>
       </div>
-      <a href={SAAS_SOURCES_DOC_URL} class="link text-sm" rel="noopener noreferrer">
-        {tr('providers.cta.saas')}
+      <a href={SAAS_SOURCES_DOC_URL} class="link-arrow text-sm" rel="noopener noreferrer">
+        {tr('providers.cta.saas')} <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
-    <div class="mt-8 grid gap-5 sm:grid-cols-3">
+    <div class="mt-9 grid gap-5 sm:grid-cols-3">
       {
         SAAS_SOURCES.map((row) => {
           const item = splitLead(tr(row.descriptionKey))
           return (
             <article id={`source-${row.id}`} class="border-t border-line pt-5">
               <h3 class="entry-title text-[1.25rem]">{row.name}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-soft">
-                {item.body || item.title}
-              </p>
+              <p class="mt-2 text-sm leading-relaxed text-soft">{item.body || item.title}</p>
             </article>
           )
         })
@@ -94,11 +96,11 @@ const caveats = PROVIDER_CAVEATS.map((key) => tr(key))
   </section>
 
   <!-- ============================= TRANSPORT ============================= -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="providers-transport">
-    <div class="shell grid gap-10 py-12 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16 lg:py-16">
+  <section class="band" aria-labelledby="providers-transport">
+    <div class="shell grid gap-10 section lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16">
       <div>
         <p class="eyebrow">{tr('providers.eyebrow')}</p>
-        <h2 id="providers-transport" class="display-2 mt-5">{tr('providers.transport.heading')}</h2>
+        <h2 id="providers-transport" class="display-2 mt-4">{tr('providers.transport.heading')}</h2>
         <div class="mt-8 border-t border-line pt-5">
           <h3 class="field-label">{tr('providers.tiers.heading')}</h3>
           <p class="mt-2 max-w-md text-sm leading-relaxed text-soft">{tr('providers.tiers.text')}</p>
@@ -123,16 +125,21 @@ const caveats = PROVIDER_CAVEATS.map((key) => tr(key))
   </section>
 
   <!-- ============================ HONEST LIMITS ============================ -->
-  <section class="shell grid gap-10 py-12 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16 lg:py-16">
+  <section class="shell grid gap-10 section lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16">
     <div>
       <p class="eyebrow">{tr('providers.eyebrow')}</p>
-      <h2 class="display-2 mt-5">{tr('providers.caveats.heading')}</h2>
+      <h2 class="display-2 mt-4">{tr('providers.caveats.heading')}</h2>
       <p class="mt-4 max-w-md text-sm leading-relaxed text-soft">{tr('home.compare.intro')}</p>
     </div>
     <ul class="space-y-3">
       {
-        caveats.map((caveat) => (
-          <li class="plate-soft px-4 py-3 text-sm leading-relaxed text-soft">{caveat}</li>
+        caveats.map((caveat, index) => (
+          <li class="relative border-l-2 border-accent-2/70 bg-lake-900/40 px-4 py-3 text-sm leading-relaxed text-soft">
+            <span class="mr-2 font-mono text-[0.64rem] tracking-[0.12em] text-accent-2" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {caveat}
+          </li>
         ))
       }
     </ul>

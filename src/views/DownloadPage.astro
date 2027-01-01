@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import Readout from '~/components/Readout.astro'
 import { RELEASES } from '~/data/site'
 import { SECURITY_POINTS, SYSTEM_REQUIREMENTS, VERIFY_STEPS, PLATFORM_ARTIFACTS, WHATS_NEW_COMMANDS } from '~/data/download'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
@@ -12,6 +13,15 @@ interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
 const requirementLabelKeys = ['download.req.system', 'download.req.architecture', 'download.req.trust']
+const badges = [
+  tr('download.badge.macos'),
+  tr('download.badge.universal'),
+  tr('download.badge.signed'),
+  'Homebrew cask + formula attached',
+  'Linux tar/deb/rpm',
+  'Windows zip + MSI',
+  'SBOM · checksums · attestations',
+]
 ---
 
 <BaseLayout
@@ -20,68 +30,65 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
   locale={locale}
   routePath="/download/"
 >
-  <section class="shell grid gap-12 pb-12 pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:pt-16">
-    <div>
-      <p class="eyebrow rise">{tr('download.eyebrow')}</p>
-      <h1 class="display-1 rise rise-1 mt-6 max-w-[13ch]">{tr('download.heading')}</h1>
-      <p class="lead rise rise-2 mt-6 max-w-xl">
-        <Fragment set:html={tr('download.lead', { name: '<strong class="font-semibold text-ink">Limnium</strong>' })} />
-      </p>
-      <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
-        <a
-          id="download-dmg"
-          href={RELEASES.latest}
-          rel="noopener"
-          data-i18n-label-version={tr('download.js.download')}
-          data-i18n-checking={tr('download.js.checking')}
-          data-i18n-no-release={tr('download.js.noRelease')}
-          data-i18n-latest={tr('download.js.latest')}
-          data-i18n-latest-version={tr('download.js.latestWithVersion')}
-          data-i18n-no-dmg={tr('download.js.noDmg')}
-          data-i18n-error={tr('download.js.error')}
-          class="btn btn-primary"
-        >
-          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M10 3v10M6 9l4 4 4-4M4 16h12" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span id="download-label">{tr('download.cta.download')}</span>
-        </a>
-        <a href={RELEASES.page} rel="noopener" class="btn btn-ghost">{tr('download.cta.releases')}</a>
+  <section class="page-hero">
+    <div class="chart-bg" aria-hidden="true"></div>
+    <div class="shell relative z-10 grid gap-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-14">
+      <div>
+        <p class="eyebrow rise">{tr('download.eyebrow')}</p>
+        <h1 class="display-1 rise rise-1 mt-5 max-w-[13ch]">{tr('download.heading')}</h1>
+        <p class="lead rise rise-2 mt-6 max-w-xl">
+          <Fragment set:html={tr('download.lead', { name: '<strong class="font-semibold text-ink">Limnium</strong>' })} />
+        </p>
+        <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
+          <a
+            id="download-dmg"
+            href={RELEASES.latest}
+            rel="noopener"
+            data-i18n-label-version={tr('download.js.download')}
+            data-i18n-checking={tr('download.js.checking')}
+            data-i18n-no-release={tr('download.js.noRelease')}
+            data-i18n-latest={tr('download.js.latest')}
+            data-i18n-latest-version={tr('download.js.latestWithVersion')}
+            data-i18n-no-dmg={tr('download.js.noDmg')}
+            data-i18n-error={tr('download.js.error')}
+            class="btn btn-primary"
+          >
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M10 3v10M6 9l4 4 4-4M4 16h12" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="download-label">{tr('download.cta.download')}</span>
+          </a>
+          <a href={RELEASES.page} rel="noopener" class="btn btn-ghost">{tr('download.cta.releases')}</a>
+        </div>
+        <p id="download-status" role="status" aria-live="polite" class="mt-5 max-w-xl text-sm leading-relaxed text-muted">
+          <Fragment
+            set:html={tr('download.status.initial', {
+              dmg: '<code class="font-mono text-[0.85em]">Limnium-*.dmg</code>',
+            })}
+          />
+        </p>
+        <ul class="mt-9 flex flex-wrap gap-2 border-t border-line pt-5 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-muted">
+          {badges.map((badge) => <li class="rounded-md border border-line px-2.5 py-1">{badge}</li>)}
+        </ul>
       </div>
-      <p id="download-status" role="status" aria-live="polite" class="mt-5 max-w-xl text-sm leading-relaxed text-muted">
-        <Fragment
-          set:html={tr('download.status.initial', {
-            dmg: '<code class="font-mono text-[0.85em]">Limnium-*.dmg</code>',
-          })}
-        />
-      </p>
-      <ul class="mt-9 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-5 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted">
-        <li>{tr('download.badge.macos')}</li>
-        <li>{tr('download.badge.universal')}</li>
-        <li>{tr('download.badge.signed')}</li>
-        <li>Homebrew cask + formula attached</li>
-        <li>Linux tar/deb/rpm</li>
-        <li>Windows zip + MSI</li>
-        <li>SBOM · checksums · attestations</li>
-      </ul>
-    </div>
 
-    <aside class="plate-wash self-start p-6 sm:p-7" aria-labelledby="release-status">
-      <p class="field-label text-accent">{tr('download.section.releaseStatus')}</p>
-      <h2 id="release-status" class="entry-title mt-3">{tr('download.releaseStatus.heading')}</h2>
-      <p class="mt-3 text-sm leading-relaxed text-soft">
-        <a class="link" href={RELEASES.latest} rel="noopener">Limnium 0.1.0</a> is the first release: a universal macOS DMG, Linux tarball/.deb/.rpm, a Windows CLI/daemon/app zip and MSI, a CycloneDX SBOM, and SHA-256 checksums, all attached to the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a>. This page reads the latest release from GitHub and never invents a version or links to a file that does not exist — the <a class="link" href="#cli">build-from-source path</a> stays available for the CLI and daemon.
-      </p>
-      <p class="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">
-        The owner-gated release workflow runs cargo-deny on the tagged commit, builds with a pinned Rust 1.100.1 toolchain and locked dependencies, pins every GitHub Action to a commit SHA, and attaches a Sigstore build-provenance attestation to every artifact (verify with <code class="font-mono text-[0.85em]">gh attestation verify &lt;file&gt; --repo limnium/limnium</code>). The 0.1.0 macOS DMG is ad-hoc signed — no Apple Developer ID / notarization secrets are configured in the repository yet, so Gatekeeper needs right-click → Open on first launch; Linux and Windows artifacts are unsigned and verified by their checksum files plus the attestations.
-      </p>
-    </aside>
+      <aside class="instrument plate-wash self-start p-6 sm:p-7" aria-labelledby="release-status">
+        <p class="field-label text-accent">{tr('download.section.releaseStatus')}</p>
+        <h2 id="release-status" class="entry-title mt-3 text-[1.45rem]">{tr('download.releaseStatus.heading')}</h2>
+        <p class="mt-3 text-sm leading-relaxed text-soft">
+          <a class="link" href={RELEASES.latest} rel="noopener">Limnium 0.1.0</a> is the first release: a universal macOS DMG, Linux tarball/.deb/.rpm, a Windows CLI/daemon/app zip and MSI, a CycloneDX SBOM, and SHA-256 checksums, all attached to the <a class="link" href={RELEASES.page} rel="noopener">GitHub releases page</a>. This page reads the latest release from GitHub and never invents a version or links to a file that does not exist — the <a class="link" href="#cli">build-from-source path</a> stays available for the CLI and daemon.
+        </p>
+        <p class="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">
+          The owner-gated release workflow runs cargo-deny on the tagged commit, builds with a pinned Rust 1.100.1 toolchain and locked dependencies, pins every GitHub Action to a commit SHA, and attaches a Sigstore build-provenance attestation to every artifact (verify with <code class="font-mono text-[0.85em]">gh attestation verify &lt;file&gt; --repo limnium/limnium</code>). The 0.1.0 macOS DMG is ad-hoc signed — no Apple Developer ID / notarization secrets are configured in the repository yet, so Gatekeeper needs right-click → Open on first launch; Linux and Windows artifacts are unsigned and verified by their checksum files plus the attestations.
+        </p>
+      </aside>
+    </div>
   </section>
 
-  <section class="shell py-12 lg:py-16" aria-labelledby="requirements">
+  <section class="shell section" aria-labelledby="requirements">
     <p class="eyebrow">{tr('download.section.requirements')}</p>
-    <h2 id="requirements" class="display-2 mt-5 max-w-2xl">{tr('download.requirements.heading')}</h2>
-    <div class="mt-9 grid gap-5 sm:grid-cols-3">
+    <h2 id="requirements" class="display-2 mt-4 max-w-2xl">{tr('download.requirements.heading')}</h2>
+    <div class="mt-9 grid gap-4 sm:grid-cols-3">
       {
         SYSTEM_REQUIREMENTS.map((item, index) => (
           <article class="plate p-6">
@@ -94,11 +101,11 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
     </div>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-12 lg:py-16" aria-labelledby="install">
-    <div class="shell">
+  <section class="band" aria-labelledby="install">
+    <div class="shell section">
       <p class="eyebrow">{tr('download.section.install')}</p>
-      <h2 id="install" class="display-2 mt-5 max-w-2xl">{tr('download.install.heading')}</h2>
-      <div class="mt-9 grid gap-5 lg:grid-cols-2">
+      <h2 id="install" class="display-2 mt-4 max-w-2xl">{tr('download.install.heading')}</h2>
+      <div class="mt-9 grid gap-4 lg:grid-cols-2">
         <article class="plate min-w-0 p-6 sm:p-7">
           <h3 class="entry-title">{tr('download.install.dmg')}</h3>
           <ol class="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-soft marker:font-mono marker:text-accent">
@@ -116,9 +123,13 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
 
         <article class="plate min-w-0 p-6 sm:p-7">
           <h3 class="entry-title">{tr('download.install.cask')}</h3>
-          <div class="readout mt-4">
-            <pre><code>brew install --cask limnium</code></pre>
-          </div>
+          <Readout
+            class="mt-4 min-w-0"
+            locale={locale}
+            label="Readout · shell"
+            tag="zsh"
+            code="brew install --cask limnium"
+          />
           <p class="mt-4 text-sm leading-relaxed text-soft">
             The cask installs <code>Limnium.app</code> from the signed DMG
             (<code>auto_updates true</code>; Sparkle owns post-install updates). The cask
@@ -134,17 +145,17 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
     </div>
   </section>
 
-  <section class="shell py-12 lg:py-16" aria-labelledby="platforms">
+  <section class="shell section" aria-labelledby="platforms">
     <p class="eyebrow">Linux and Windows</p>
-    <h2 id="platforms" class="display-2 mt-5 max-w-2xl">Cross-platform artifacts</h2>
+    <h2 id="platforms" class="display-2 mt-4 max-w-2xl">Cross-platform artifacts</h2>
     <p class="lead mt-5 max-w-2xl text-base">
       The release workflow builds every platform from the same workspace and attaches the artifacts plus per-platform
       checksums to the GitHub release. The 0.1.0 macOS app is ad-hoc signed — Developer ID signing and notarization
       wait on owner signing secrets — so Gatekeeper needs right-click → Open on first launch; Linux and Windows
       artifacts are unsigned and verified by checksum and build provenance. If no release is published yet, the
-      download button above links to the releases page rather than a guessed file.
+      download button above links to the releases page rather than to a guessed file.
     </p>
-    <div class="mt-9 grid gap-5 lg:grid-cols-2">
+    <div class="mt-9 grid gap-4 lg:grid-cols-2">
       {
         PLATFORM_ARTIFACTS.map((item) => (
           <article class="plate min-w-0 p-6">
@@ -152,9 +163,13 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
             <h3 class="entry-title mt-3 text-[1.3rem]">{item.title}</h3>
             <p class="mt-1.5 font-mono text-[0.7rem] tracking-[0.04em] text-muted">{item.artifacts}</p>
             <p class="mt-3 text-sm leading-relaxed text-soft">{item.body}</p>
-            <div class="readout mt-4">
-              <pre><code>{item.code}</code></pre>
-            </div>
+            <Readout
+              class="mt-4 min-w-0"
+              locale={locale}
+              label="Readout · shell"
+              tag={item.platform.toLowerCase()}
+              code={item.code}
+            />
           </article>
         ))
       }
@@ -171,25 +186,29 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
     </p>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-12 lg:py-16" aria-labelledby="verify">
-    <div class="shell">
+  <section class="band" aria-labelledby="verify">
+    <div class="shell section">
       <p class="eyebrow">{tr('download.section.verification')}</p>
-      <h2 id="verify" class="display-2 mt-5 max-w-2xl">{tr('download.verify.heading')}</h2>
+      <h2 id="verify" class="display-2 mt-4 max-w-2xl">{tr('download.verify.heading')}</h2>
       <p class="lead mt-5 max-w-2xl text-base">
         The 0.1.0 DMG and the app inside it are ad-hoc signed: Developer ID signing and notarization wait on owner
         secrets, so Gatekeeper requires right-click → Open on first launch. Checksums and the DMG come from the same
         GitHub release. Run the checksum check in the folder holding the downloaded assets; run the others after
         dragging Limnium to Applications.
       </p>
-      <div class="mt-9 grid gap-5 md:grid-cols-2">
+      <div class="mt-9 grid gap-4 md:grid-cols-2">
         {
           VERIFY_STEPS.map((step) => (
             <article class="plate min-w-0 p-6">
               <h3 class="entry-title text-[1.3rem]">{step.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{step.body}</p>
-              <div class="readout mt-4">
-                <pre><code>{step.code}</code></pre>
-              </div>
+              <Readout
+                class="mt-4 min-w-0"
+                locale={locale}
+                label="Readout · shell"
+                tag="zsh"
+                code={step.code}
+              />
             </article>
           ))
         }
@@ -200,21 +219,24 @@ const requirementLabelKeys = ['download.req.system', 'download.req.architecture'
     </div>
   </section>
 
-  <section class="shell py-12 lg:py-16" aria-labelledby="cli">
+  <section class="shell section" aria-labelledby="cli">
     <p class="eyebrow">{tr('download.section.cli')}</p>
-    <h2 id="cli" class="display-2 mt-5 max-w-2xl">{tr('download.cli.heading')}</h2>
+    <h2 id="cli" class="display-2 mt-4 max-w-2xl">{tr('download.cli.heading')}</h2>
     <div class="mt-9 grid gap-10 lg:grid-cols-2">
       <div class="min-w-0">
         <h3 class="entry-title text-[1.35rem]">{tr('download.cli.inside')}</h3>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           The app bundle includes <code>limnium</code> and <code>limniumd</code> in <code>/Applications/Limnium.app/Contents/Helpers</code>. Add the helpers to your PATH and check them:
         </p>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
-          <pre><code>export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code={`export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
 limnium --version
-limniumd --version</code></pre>
-        </div>
+limniumd --version`}
+        />
         <p class="mt-4 text-sm leading-relaxed text-muted">
           The GUI is a client of <code>limniumd</code>; the same vault works from both.
         </p>
@@ -225,22 +247,29 @@ limniumd --version</code></pre>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           The CLI/daemon formula builds <code>limnium</code> and <code>limniumd</code> from the release tag source:
         </p>
-        <div class="readout mt-4">
-          <pre><code>brew install limnium</code></pre>
-        </div>
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code="brew install limnium"
+        />
         <p class="mt-3 text-sm leading-relaxed text-muted">
           Available once the formula is accepted into Homebrew. The template lives at <code>packaging/homebrew-formula/limnium.rb</code> in the product repository, and its test runs <code>limnium --version</code>.
         </p>
 
         <h3 class="entry-title mt-8 text-[1.35rem]">{tr('download.cli.source')}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-soft">With Rust 1.85 or later:</p>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
-          <pre><code>git clone https://github.com/limnium/limnium
+        <p class="mt-2 text-sm leading-relaxed text-soft">With Rust 1.91 or later:</p>
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code={`git clone https://github.com/limnium/limnium
 cd limnium
 cargo build --release --locked -p limnium-cli --bins
-export PATH="$PWD/target/release:$PATH"</code></pre>
-        </div>
+export PATH="$PWD/target/release:$PATH"`}
+        />
       </div>
     </div>
     <p class="mt-8 max-w-3xl text-sm leading-relaxed text-soft">
@@ -248,18 +277,21 @@ export PATH="$PWD/target/release:$PATH"</code></pre>
     </p>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-12 lg:py-16" aria-labelledby="whats-new">
-    <div class="shell">
+  <section class="band" aria-labelledby="whats-new">
+    <div class="shell section">
       <p class="eyebrow">What’s new</p>
-      <h2 id="whats-new" class="display-2 mt-5 max-w-2xl">Recent commands at a glance</h2>
+      <h2 id="whats-new" class="display-2 mt-4 max-w-2xl">Recent commands at a glance</h2>
       <p class="lead mt-5 max-w-2xl text-base">
         The default build stays local and air-gapped. Every networked command is opt-in and previews its request or cost
         before doing anything.
       </p>
-      <div class="readout mt-7 max-w-4xl">
-        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · new commands</span><span>limnium</span></div>
-        <pre><code>{WHATS_NEW_COMMANDS.map((item) => item.cmd).join('\n')}</code></pre>
-      </div>
+      <Readout
+        class="mt-7 min-w-0 max-w-4xl"
+        locale={locale}
+        label="Readout · new commands"
+        tag="limnium"
+        code={WHATS_NEW_COMMANDS.map((item) => item.cmd).join('\n')}
+      />
       <ul class="mt-6 max-w-4xl space-y-3 text-sm leading-relaxed text-soft">
         {
           WHATS_NEW_COMMANDS.map((item) => (
@@ -278,14 +310,14 @@ export PATH="$PWD/target/release:$PATH"</code></pre>
     </div>
   </section>
 
-  <section class="shell py-12 lg:py-16" aria-labelledby="security">
+  <section class="shell section" aria-labelledby="security">
     <p class="eyebrow">{tr('download.section.security')}</p>
-    <h2 id="security" class="display-2 mt-5 max-w-2xl">{tr('download.security.heading')}</h2>
-    <div class="mt-9 grid gap-5 sm:grid-cols-2">
+    <h2 id="security" class="display-2 mt-4 max-w-2xl">{tr('download.security.heading')}</h2>
+    <div class="mt-9 grid gap-4 sm:grid-cols-2">
       {
         SECURITY_POINTS.map((point) => (
-          <article class="plate p-5">
-            <h3 class="font-semibold text-ink">{point.title}</h3>
+          <article class="plate p-5 sm:p-6">
+            <h3 class="font-display text-[1.1rem] font-semibold text-ink">{point.title}</h3>
             <p class="mt-1.5 text-sm leading-relaxed text-soft">{point.body}</p>
           </article>
         ))
@@ -297,9 +329,9 @@ export PATH="$PWD/target/release:$PATH"</code></pre>
   </section>
 
   <section class="shell pb-16 pt-4" aria-labelledby="download-next">
-    <div class="plate-wash relative overflow-hidden p-7 sm:p-10">
+    <div class="instrument plate-wash relative overflow-hidden p-7 sm:p-10">
       <p class="eyebrow">{tr('download.section.next')}</p>
-      <h2 id="download-next" class="display-2 mt-5 max-w-2xl">{tr('download.next.heading')}</h2>
+      <h2 id="download-next" class="display-2 mt-4 max-w-2xl">{tr('download.next.heading')}</h2>
       <p class="lead mt-4 max-w-2xl text-base">
         The getting-started guide covers onboarding, sources, schedules, restore, and the CLI quickstart.
       </p>

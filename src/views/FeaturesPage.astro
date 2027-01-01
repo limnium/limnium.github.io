@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -77,7 +78,7 @@ const sections = [
       ['Reclaim simulator and historical diff', 'limnium reclaim simulate is read-only and combines retention preview, cleanup candidates, tier projection, monthly cost, and disk-fill forecast. space diff shows per-snapshot growth, disappeared data, top folders, and largest files.'],
       ['Safe cleanup: plan, confirm, execute, vault undo', 'reclaim cleanup writes a stateless plan with a content fingerprint, size, mtime, and deterministic plan_id, and can snapshot the source into the vault first. execute requires the exact plan id, revalidates every file, moves files to the OS-native Trash when available — macOS LimniumTrash.dylib (NSFileManager Trash with Finder Put Back), the freedesktop.org Trash specification on Linux (.trashinfo plus topdir fallback), and the Windows Recycle Bin via SHFileOperationW on a dedicated STA thread with FOF_ALLOWUNDO (reporting the deterministic $Recycle.Bin marker because the shell does not return the generated name; a failed batch says how many files remain in the Recycle Bin instead of claiming a rollback, and items the Recycle Bin cannot accept may be permanently removed, so keep the vault backup) — with a same-volume rename fallback, graceful native-API fallback, and an explicit --trash-dir (still a same-volume rename). Reports record actual destinations, files are never deleted by Limnium, and rename-path failures roll back. undo restores the pre-cleanup vault snapshot. The same flow runs over daemon IPC and in the GUI with exact-plan-id confirmation.'],
       ['Smart junk scanner', 'limnium space junk finds cache, temp, logs, stale installers, old large files, and empty files/directories under explicit roots only, with deterministic categories, bounds, and symlink skipping. --plan-out builds a cleanup plan (single root, optional vault backup) that feeds the existing confirmed execute/undo flow. The desktop app adds Review → Smart junk & old large files over daemon SpaceJunk IPC with a folder picker, the read-only report, and the same exact-plan-id confirmed cleanup/undo flow.'],
-      ['Exact, near, and perceptual duplicates', 'Exact clusters compare content-defined chunk hashes; near clusters use Jaccard chunk overlap; perceptual clusters use pure-Rust 128-bit aHash+dHash fingerprints for PNG, JPEG, BMP, PNM, WebP, GIF, TIFF (including planar PlanarConfiguration 2 layouts across classic or BigTIFF files with LZW, Deflate, PackBits, JPEG-in-TIFF, or uncompressed data, and RGBPalette at 1/2/4/8-bit depths in strips or tiles with Deflate/PackBits/LZW/uncompressed data, JPEG-in-TIFF palette compression via 8-bit grayscale index JPEG chunks, and sample-level Predictor 2 for every 1/2/4/8-bit palette depth), HEIC/HEIF and AVIF still images and image sequences (avis/heics), and the first keyframe of AV1, HEVC, VP9, and H.264 video tracks in MP4/MOV (ISOBMFF) and Matroska/WebM (bounded EBML reader, non-supported tracks skipped silently; dedicated VP9-in-ISOBMFF fixtures included), with HDR tone mapping for H.264/HEVC/AV1 PQ and HLG colour metadata; plus 128-bit pitch-contour and loudness-envelope fingerprints for WAV/PCM including MS/IMA ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC PCM plus AIFF-C IMA4 ADPCM and MACE3/MACE6, CAF PCM and IMA4 ADPCM, M4A/AAC, and ALAC audio, and Matroska/WebM audio (Vorbis, FLAC, MP3, AAC, PCM, Opus) routed by track table. Image hashes are canonicalized across four 90-degree rotations with a mean-luma penalty so inverted images stay distinct. HEIC/HEIF (HEVC hvc1) and AVIF (AV1 av01) stills and sequences decode through heifer 0.10.1 and heifer-av1-dec 0.10.1, HEVC video keyframes through heifer-hevc-dec 0.10.1, VP9 through vp9dec 0.2.0, H.264 through rusty_h264-decoder 0.17.4 (SPS VUI colour metadata drives YUV→RGB: full/limited range and BT.601/BT.709/BT.2020 matrix), and Opus through symphonia-opus 0.1.3 — pure Rust, no C, MSRV 1.85, single-threaded under a shared 64 MiB file / 16M pixel cap (audio capped at 30 s). HDR transfers linearize with SMPTE ST 2084 (PQ) or the BT.2100 HLG inverse OETF and 1 000 cd/m² reference OOTF, convert BT.2020/Display P3 D65 linear primaries to BT.709, apply an extended-Reinhard tone map, and encode to sRGB before hashing. Magic bytes are sniffed first; media kinds never cluster together.'],
+      ['Exact, near, and perceptual duplicates', 'Exact clusters compare content-defined chunk hashes; near clusters use Jaccard chunk overlap; perceptual clusters use pure-Rust 128-bit aHash+dHash fingerprints for PNG, JPEG, BMP, PNM, WebP, GIF, TIFF (including planar PlanarConfiguration 2 layouts across classic or BigTIFF files with LZW, Deflate, PackBits, JPEG-in-TIFF, or uncompressed data, and RGBPalette at 1/2/4/8-bit depths in strips or tiles with Deflate/PackBits/LZW/uncompressed data, JPEG-in-TIFF palette compression via 8-bit grayscale index JPEG chunks, and sample-level Predictor 2 for every 1/2/4/8-bit palette depth), HEIC/HEIF and AVIF still images and image sequences (avis/heics), and the first keyframe of AV1, HEVC, VP9, and H.264 video tracks in MP4/MOV (ISOBMFF) and Matroska/WebM (bounded EBML reader, non-supported tracks skipped silently; dedicated VP9-in-ISOBMFF fixtures included), with HDR tone mapping for H.264/HEVC/AV1 PQ and HLG colour metadata; plus 128-bit pitch-contour and loudness-envelope fingerprints for WAV/PCM including MS/IMA ADPCM, MP3, FLAC, Ogg Vorbis, Ogg Opus, AIFF/AIFC PCM plus AIFF-C IMA4 ADPCM and MACE3/MACE6, CAF PCM and IMA4 ADPCM, M4A/AAC, and ALAC audio, and Matroska/WebM audio (Vorbis, FLAC, MP3, AAC, PCM, Opus) routed by track table. Image hashes are canonicalized across four 90-degree rotations with a mean-luma penalty so inverted images stay distinct. HEIC/HEIF (HEVC hvc1) and AVIF (AV1 av01) stills and sequences decode through heifer 0.10.1 and heifer-av1-dec 0.10.1, HEVC video keyframes through heifer-hevc-dec 0.10.1, VP9 through vp9dec 0.2.0, H.264 through rusty_h264-decoder 0.17.4 (SPS VUI colour metadata drives YUV→RGB: full/limited range and BT.601/BT.709/BT.2020 matrix), and Opus through symphonia-opus 0.1.3 — pure Rust, no C, MSRV 1.91, single-threaded under a shared 64 MiB file / 16M pixel cap (audio capped at 30 s). HDR transfers linearize with SMPTE ST 2084 (PQ) or the BT.2100 HLG inverse OETF and 1 000 cd/m² reference OOTF, convert BT.2020/Display P3 D65 linear primaries to BT.709, apply an extended-Reinhard tone map, and encode to sRGB before hashing. Magic bytes are sniffed first; media kinds never cluster together.'],
       ['100k-file benchmark', 'scripts/bench-space-100k.sh builds a synthetic 100k-file mixed tree (80,600 text, 15,000 binary, 4,000 large, 400 images) and times release-build scans against documented budgets. Measured: whole-tree space scan about 1.5 s to JSON (2.6 s text), the full exact + near + perceptual duplicates scan 34.4 s, and the perceptual image pass under 0.3 s.'],
       ['Recurring duplicate monitor', 'An opt-in daemon schedule (--duplicates-monitor 1h) runs the same live scan, keeps a silent baseline, detects new cluster keys deterministically, and raises duplicates_found alerts through the alert center and opt-in webhooks with counts, reclaimable bytes, and capped keys — never file paths. It never deletes. The first successful scan is the baseline.'],
       ['Photos and Music library discovery', 'limnium space libraries lists existing well-known Photos and Music library directories under a home directory so they can be scanned directly with space scan or duplicates scan.'],
@@ -163,46 +164,62 @@ const slugify = (text: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
-const toc = sections.map((group) => ({ id: slugify(group.head), head: group.head }))
+const toc = sections.map((group, index) => ({
+  id: slugify(group.head),
+  head: group.head,
+  n: String(index + 1).padStart(2, '0'),
+}))
 ---
 
 <BaseLayout title={tr('meta.features.title')} description={tr('meta.features.description')} locale={locale} routePath="/features/">
-  <section class="shell pb-8 pt-12 lg:pt-16">
-    <p class="eyebrow rise">Features</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[15ch]">The vault model, <span class="em-water">end to end.</span></h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">
-      Every capability is a consequence of one design: a flat, content-addressed vault, a resident daemon, and clients that stay thin.
-    </p>
-    <p class="rise rise-3 mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-      <a class="link" href={localePath(locale, '/solutions/')}>Solutions by audience →</a>
-      <a class="link" href={localePath(locale, '/providers/')}>Providers &amp; sources →</a>
-      <a class="link" href={localePath(locale, '/migrate/')}>Migrate from restic, Borg or Time Machine →</a>
-      <a class="link" href={localePath(locale, '/compare/')}>Compare with other tools →</a>
-    </p>
-  </section>
+  <PageHero
+    eyebrow="Features"
+    title={'The vault model, <span class="em-water">end to end.</span>'}
+    lead="Every capability is a consequence of one design: a flat, content-addressed vault, a resident daemon, and clients that stay thin."
+  >
+    <a class="link text-sm" href={localePath(locale, '/solutions/')}>Solutions by audience →</a>
+    <a class="link text-sm" href={localePath(locale, '/providers/')}>Providers &amp; sources →</a>
+    <a class="link text-sm" href={localePath(locale, '/migrate/')}>Migrate from restic, Borg or Time Machine →</a>
+    <a class="link text-sm" href={localePath(locale, '/compare/')}>Compare with other tools →</a>
+  </PageHero>
 
-  <nav class="shell pb-12" aria-label="On this page">
-    <p class="field-label">On this page</p>
-    <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-      {
-        toc.map((item) => (
-          <li>
-            <a href={`#${item.id}`} class="link">
-              {item.head}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <nav
+    class="sticky top-[4.25rem] z-30 border-y border-line bg-lake-950/90 backdrop-blur-md"
+    aria-label="On this page"
+  >
+    <div class="shell flex items-center gap-4 py-3">
+      <p class="field-label hidden flex-none whitespace-nowrap md:block">On this page</p>
+      <ul class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
+        {
+          toc.map((item) => (
+            <li class="shrink-0">
+              <a href={`#${item.id}`} class="chip whitespace-nowrap">
+                <span class="chip-n">{item.n}</span>
+                {item.head}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </nav>
 
   {
     sections.map((group, index) => (
-      <section id={slugify(group.head)} class:list={['border-t border-line', index % 2 === 1 && 'bg-lake-900/50']}>
-        <div class="shell grid gap-8 py-12 lg:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] lg:gap-16 lg:py-16">
-          <div class="lg:sticky lg:top-24 lg:self-start">
-            <p class="field-label">{group.items.length} entries</p>
-            <h2 class="display-3 mt-3">{group.head}</h2>
+      <section
+        id={slugify(group.head)}
+        class:list={['border-t border-line', index % 2 === 1 && 'bg-lake-900/45']}
+      >
+        <div class="shell grid gap-8 py-12 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-16 lg:py-16">
+          <div class="lg:sticky lg:top-36 lg:self-start">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-[0.7rem] font-medium tracking-[0.16em] text-accent">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="h-px w-8 bg-line-strong" aria-hidden="true" />
+            </div>
+            <p class="field-label mt-4">{group.items.length} entries</p>
+            <h2 class="display-3 mt-2">{group.head}</h2>
           </div>
           <div class="feature-columns">
             {group.items.map(([title, body]) => (

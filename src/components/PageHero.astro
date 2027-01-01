@@ -1,0 +1,53 @@
+---
+interface Crumb {
+  label: string
+  href?: string
+}
+
+interface Props {
+  eyebrow: string
+  /** Heading text; may contain inline markup such as `<span class="em-water">`. */
+  title: string
+  /** Lead paragraph; may contain inline links or code. */
+  lead?: string
+  crumbs?: Crumb[]
+  class?: string
+}
+
+const { eyebrow, title, lead, crumbs = [], class: className = '' } = Astro.props
+const hasActions = Astro.slots.has('default')
+---
+
+<section class:list={['page-hero', className]}>
+  <div class="chart-bg" aria-hidden="true"></div>
+  <div class="shell">
+    {
+      crumbs.length > 0 && (
+        <nav class="crumbs rise mb-6" aria-label="Breadcrumb">
+          {crumbs.map((crumb, index) => (
+            <>
+              {index > 0 && <span class="sep" aria-hidden="true">/</span>}
+              {crumb.href ? (
+                <a href={crumb.href}>{crumb.label}</a>
+              ) : (
+                <span aria-current="page">{crumb.label}</span>
+              )}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    <div class="rise">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="display-1 rise rise-1 mt-5 max-w-[22ch]" set:html={title}></h1>
+      {lead && <p class="lead rise rise-2 mt-5 max-w-2xl" set:html={lead}></p>}
+    </div>
+    {
+      hasActions && (
+        <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</section>

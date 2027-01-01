@@ -22,9 +22,9 @@ const options = LOCALES.map((code) => ({
 
 {
   variant === 'header' ? (
-    <details class="language-switcher relative">
+    <details class="language-switcher disclosure relative">
       <summary
-        class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-transparent px-3 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
+        class="lang-btn"
         aria-label={t(locale, 'common.languageSwitcher')}
         title={t(locale, 'common.languageSwitcher')}
       >
@@ -35,7 +35,7 @@ const options = LOCALES.map((code) => ({
         <span class="hidden sm:inline">{current.label}</span>
         <span class="sr-only sm:hidden">{current.label}</span>
       </summary>
-      <ul class="plate absolute right-0 top-11 z-50 max-h-80 w-48 overflow-y-auto p-1.5 text-sm shadow-2xl">
+      <ul class="menu-panel max-h-80 w-52 overflow-y-auto text-sm">
         {options.map((option) => (
           <li>
             <a
@@ -44,11 +44,14 @@ const options = LOCALES.map((code) => ({
               lang={option.htmlLang}
               aria-current={option.current ? 'true' : undefined}
               class:list={[
-                'block rounded-lg px-3 py-2 transition-colors',
-                option.current ? 'bg-lake-900 font-medium text-accent' : 'text-muted hover:text-ink',
+                'flex items-center justify-between gap-2 rounded-md px-3 py-2 transition-colors',
+                option.current
+                  ? 'bg-lake-900 font-medium text-accent'
+                  : 'text-muted hover:bg-lake-900/70 hover:text-ink',
               ]}
             >
-              {option.label}
+              <span>{option.label}</span>
+              {option.current && <span class="font-mono text-[0.62rem]" aria-hidden="true">●</span>}
             </a>
           </li>
         ))}
@@ -57,7 +60,7 @@ const options = LOCALES.map((code) => ({
   ) : (
     <nav
       aria-label={t(locale, 'common.languageSwitcher')}
-      class="language-switcher flex flex-wrap items-center gap-x-3 gap-y-1"
+      class="language-switcher flex flex-wrap items-center gap-x-3 gap-y-1.5"
     >
       {options.map((option) => (
         <a
@@ -66,8 +69,10 @@ const options = LOCALES.map((code) => ({
           lang={option.htmlLang}
           aria-current={option.current ? 'true' : undefined}
           class:list={[
-            'transition-colors hover:text-[color:var(--footer-ink)]',
-            option.current ? 'font-medium text-[color:var(--footer-ink)]' : 'text-[color:var(--footer-muted)]',
+            'text-[0.78rem] transition-colors hover:text-[color:var(--footer-ink)]',
+            option.current
+              ? 'font-medium text-[color:var(--footer-ink)] underline decoration-[color:var(--footer-accent)] decoration-2 underline-offset-4'
+              : 'text-[color:var(--footer-muted)]',
           ]}
         >
           {option.label}

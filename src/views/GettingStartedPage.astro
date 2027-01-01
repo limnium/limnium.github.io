@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
+import Readout from '~/components/Readout.astro'
 import { RELEASES } from '~/data/site'
 import { SECURITY_POINTS, SYSTEM_REQUIREMENTS, VERIFY_STEPS, WHATS_NEW_COMMANDS } from '~/data/download'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
@@ -56,46 +58,55 @@ const onboardingSteps = [
   locale={locale}
   routePath="/docs/getting-started/"
 >
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">{tr('gettingStarted.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[14ch]">{tr('gettingStarted.heading')}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('gettingStarted.lead')}</p>
-    <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
-      <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('gettingStarted.cta.download')}</a>
-      <a href={RELEASES.page} rel="noopener" class="btn btn-ghost">{tr('gettingStarted.cta.releases')}</a>
-    </div>
-    <nav class="plate-wash mt-10 max-w-3xl p-5" aria-label={tr('gettingStarted.toc.heading')}>
+  <PageHero
+    eyebrow={tr('gettingStarted.eyebrow')}
+    title={tr('gettingStarted.heading')}
+    lead={tr('gettingStarted.lead')}
+  >
+    <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('gettingStarted.cta.download')}</a>
+    <a href={RELEASES.page} rel="noopener" class="btn btn-ghost">{tr('gettingStarted.cta.releases')}</a>
+  </PageHero>
+
+  <div class="shell pb-16">
+    <nav class="plate-wash p-5 sm:p-6" aria-label={tr('gettingStarted.toc.heading')}>
       <p class="field-label">{tr('gettingStarted.toc.heading')}</p>
-      <ol class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <ol class="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
         {
           toc.map((item) => (
             <li>
-              <a href={`#${item.id}`} class="link">
-                {item.label}
+              <a
+                href={`#${item.id}`}
+                class="group inline-flex items-baseline gap-2 text-soft transition-colors hover:text-accent"
+              >
+                <span class="group-hover:underline group-hover:underline-offset-4">{item.label}</span>
               </a>
             </li>
           ))
         }
       </ol>
     </nav>
-  </section>
+  </div>
 
-  <section class="shell border-t border-line py-10 lg:py-14" aria-labelledby="install">
+  <section class="shell pb-12 lg:pb-16" aria-labelledby="install">
     <p class="eyebrow">{tr('gettingStarted.step', { n: 1 })}</p>
     <h2 id="install" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.install')}</h2>
     <p class="lead mt-5 max-w-2xl text-base">
       Limnium for macOS ships as a universal app — ad-hoc signed in 0.1.0 until Developer ID and notarization secrets are configured. There are two ways to install it:
     </p>
-    <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted">
-      {SYSTEM_REQUIREMENTS.map((item) => <li>{item.title}</li>)}
+    <ul class="mt-5 flex flex-wrap gap-2 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-muted">
+      {SYSTEM_REQUIREMENTS.map((item) => <li class="rounded-md border border-line px-2.5 py-1">{item.title}</li>)}
     </ul>
 
-    <div class="mt-8 grid gap-5 lg:grid-cols-2">
+    <div class="mt-8 grid gap-4 lg:grid-cols-2">
       <article class="plate min-w-0 p-6">
         <h3 class="entry-title text-[1.35rem]">{tr('gettingStarted.optionA')}</h3>
-        <div class="readout mt-4">
-          <pre><code>brew install --cask limnium</code></pre>
-        </div>
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code="brew install --cask limnium"
+        />
         <p class="mt-4 text-sm leading-relaxed text-soft">
           The cask installs <code>Limnium.app</code> from the signed DMG. It works once the cask is accepted into Homebrew; until then, use the direct download. The recipe lives at <code>packaging/homebrew-cask/limnium.rb</code> in the product repository.
         </p>
@@ -123,7 +134,7 @@ const onboardingSteps = [
     <p class="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
       Before first launch, verify the checksum, Gatekeeper acceptance, and app self-test — see <a class="link" href="#verify">Verify the install</a>.
     </p>
-    <div class="plate-wash mt-6 max-w-3xl p-5">
+    <div class="notice mt-6 max-w-3xl">
       <p class="field-label text-accent">Linux and Windows</p>
       <p class="mt-2 text-sm leading-relaxed text-soft">
         The release workflow also builds a Linux tarball, .deb and .rpm (CLI, daemon, and the GPUI app when
@@ -138,15 +149,15 @@ const onboardingSteps = [
     </div>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14" aria-labelledby="onboarding">
-    <div class="shell">
+  <section class="band" aria-labelledby="onboarding">
+    <div class="shell section">
       <p class="eyebrow">{tr('gettingStarted.step', { n: 2 })}</p>
       <h2 id="onboarding" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.onboarding')}</h2>
       <p class="lead mt-5 max-w-2xl text-base">
         On first launch (or when the active vault is missing or uninitialized), Limnium opens a full-window setup wizard.
         It covers six steps:
       </p>
-      <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
           onboardingSteps.map((step, index) => (
             <li class="plate p-5">
@@ -163,7 +174,7 @@ const onboardingSteps = [
     </div>
   </section>
 
-  <section class="shell py-10 lg:py-14" aria-labelledby="sources">
+  <section class="shell section" aria-labelledby="sources">
     <p class="eyebrow">{tr('gettingStarted.step', { n: 3 })}</p>
     <h2 id="sources" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.sources')}</h2>
     <div class="mt-6 grid gap-10 lg:grid-cols-2">
@@ -174,17 +185,20 @@ const onboardingSteps = [
         <p class="mt-4 max-w-2xl text-[0.96rem] leading-relaxed text-soft">
           The same settings from the CLI:
         </p>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>schedule</span></div>
-          <pre><code>limnium init                                    # ~/.limnium/vault (or --vault DIR)
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · limnium"
+          tag="schedule"
+          code={`limnium init                                    # ~/.limnium/vault (or --vault DIR)
 limnium schedule --source ~/Documents --rpo 5m  # what to protect, how often
 limnium schedule --pause                        # pause scheduled cycles (manual backups still run)
 limnium schedule --resume                       # resume scheduled cycles
 limnium daemon install                          # launchd (macOS) / systemd (Linux)
 limnium daemon status                           # installed? loaded?
 limnium status --daemon                         # CLI as a client of the daemon
-limnium --daemon schedule --list                # inspect the active schedule</code></pre>
-        </div>
+limnium --daemon schedule --list                # inspect the active schedule`}
+        />
         <p class="mt-4 max-w-2xl text-[0.96rem] leading-relaxed text-soft">
           Scheduled snapshots can be paused without stopping manual backups: use the macOS menu-bar extra's
           Pause/Resume action or <code>limnium schedule --pause</code> /
@@ -198,13 +212,16 @@ limnium --daemon schedule --list                # inspect the active schedule</c
           execution, restore orchestration, and scrubs. Retaining the baseline from the app or from the CLI works the
           same way:
         </p>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>first snapshot</span></div>
-          <pre><code>limnium backup ~/Documents --tag first
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · limnium"
+          tag="first snapshot"
+          code={`limnium backup ~/Documents --tag first
 limnium snapshots
 limnium status
-limnium verify</code></pre>
-        </div>
+limnium verify`}
+        />
         <p class="mt-4 text-sm leading-relaxed text-muted">
           From here, incremental snapshots record only changed bytes, and retention policy is applied after every
           snapshot the daemon takes. Schedule choices in the wizard are 5 minutes, 15 minutes, 1 hour, or daily.
@@ -213,8 +230,8 @@ limnium verify</code></pre>
     </div>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14" aria-labelledby="restore">
-    <div class="shell">
+  <section class="band" aria-labelledby="restore">
+    <div class="shell section">
       <p class="eyebrow">{tr('gettingStarted.step', { n: 4 })}</p>
       <h2 id="restore" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.restore')}</h2>
       <div class="mt-6 grid items-start gap-10 lg:grid-cols-2">
@@ -230,16 +247,19 @@ limnium verify</code></pre>
           </p>
         </div>
         <div class="min-w-0">
-          <div class="readout">
-            <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>restore</span></div>
-            <pre><code>limnium snapshots
+          <Readout
+            class="min-w-0"
+            locale={locale}
+            label="Readout · limnium"
+            tag="restore"
+            code={`limnium snapshots
 limnium ls 1
 limnium cat 1 Documents/notes.md
 limnium restore 1 --to /tmp/restored
 limnium restore 1 --path Documents/notes.md --to /tmp/restored
 limnium verify
-limnium verify --frames --sample 64</code></pre>
-          </div>
+limnium verify --frames --sample 64`}
+          />
         </div>
       </div>
       <p class="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
@@ -249,7 +269,7 @@ limnium verify --frames --sample 64</code></pre>
     </div>
   </section>
 
-  <section class="shell py-10 lg:py-14" aria-labelledby="cli-quickstart">
+  <section class="shell section" aria-labelledby="cli-quickstart">
     <p class="eyebrow">{tr('gettingStarted.step', { n: 5 })}</p>
     <h2 id="cli-quickstart" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.cli')}</h2>
     <div class="mt-6 grid gap-10 lg:grid-cols-2">
@@ -258,45 +278,58 @@ limnium verify --frames --sample 64</code></pre>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           The app bundle ships <code>limnium</code> and <code>limniumd</code> in <code>/Applications/Limnium.app/Contents/Helpers</code>. Add them to your PATH:
         </p>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
-          <pre><code>export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code={`export PATH="/Applications/Limnium.app/Contents/Helpers:$PATH"
 limnium --version
-limniumd --version</code></pre>
-        </div>
+limniumd --version`}
+        />
         <h3 class="entry-title mt-8 text-[1.35rem]">{tr('gettingStarted.standalone')}</h3>
         <p class="mt-2 text-sm leading-relaxed text-soft">
           The Homebrew formula builds both binaries from the release tag once accepted:
         </p>
-        <div class="readout mt-4">
-          <pre><code>brew install limnium</code></pre>
-        </div>
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code="brew install limnium"
+        />
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          Or build from source with Rust 1.85 or later:
+          Or build from source with Rust 1.91 or later:
         </p>
-        <div class="readout mt-3">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · shell</span><span>zsh</span></div>
-          <pre><code>git clone https://github.com/limnium/limnium
+        <Readout
+          class="mt-3 min-w-0"
+          locale={locale}
+          label="Readout · shell"
+          tag="zsh"
+          code={`git clone https://github.com/limnium/limnium
 cd limnium
 cargo build --release --locked -p limnium-cli --bins
-export PATH="$PWD/target/release:$PATH"</code></pre>
-        </div>
+export PATH="$PWD/target/release:$PATH"`}
+        />
       </div>
       <div class="min-w-0">
         <h3 class="entry-title text-[1.35rem]">{tr('gettingStarted.basicFlow')}</h3>
-        <div class="readout mt-4">
-          <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · limnium</span><span>basic flow</span></div>
-          <pre><code>limnium init
+        <Readout
+          class="mt-4 min-w-0"
+          locale={locale}
+          label="Readout · limnium"
+          tag="basic flow"
+          code={`limnium init
 limnium backup ~/Documents --tag first
 limnium snapshots
 limnium status
 limnium restore 1 --to /tmp/restored
-limnium verify</code></pre>
-        </div>
+limnium verify`}
+        />
         <p class="mt-4 text-sm leading-relaxed text-soft">
           <code>limnium init</code> creates a vault at <code>~/.limnium/vault</code> (or <code>--vault DIR</code>). The full command surface is in the <a class="link" href={localePath(locale, '/docs/')}>docs</a> and the <a class="link" href="https://github.com/limnium/limnium" rel="noopener">limnium/limnium repository</a>.
         </p>
-        <div class="plate-wash mt-6 p-5">
+        <div class="notice mt-6">
           <p class="field-label text-accent">{tr('gettingStarted.headsUp')}</p>
           <p class="mt-2 text-sm leading-relaxed text-soft">
             The GUI and the CLI are both clients of <code>limniumd</code> over local IPC.
@@ -313,10 +346,13 @@ limnium verify</code></pre>
         flows never delete — they move to Trash after an exact plan-id confirmation and can be undone from a vault
         snapshot.
       </p>
-      <div class="readout mt-4">
-        <div class="readout-head"><span><span class="dot" aria-hidden="true"></span> Readout · new commands</span><span>limnium</span></div>
-        <pre><code>{WHATS_NEW_COMMANDS.map((item) => item.cmd).join('\n')}</code></pre>
-      </div>
+      <Readout
+        class="mt-4 min-w-0"
+        locale={locale}
+        label="Readout · new commands"
+        tag="limnium"
+        code={WHATS_NEW_COMMANDS.map((item) => item.cmd).join('\n')}
+      />
       <ul class="mt-5 space-y-3 text-sm leading-relaxed text-soft">
         {
           WHATS_NEW_COMMANDS.map((item) => (
@@ -334,22 +370,26 @@ limnium verify</code></pre>
     </div>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14" aria-labelledby="verify">
-    <div class="shell">
+  <section class="band" aria-labelledby="verify">
+    <div class="shell section">
       <p class="eyebrow">{tr('gettingStarted.step', { n: 6 })}</p>
       <h2 id="verify" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.verify')}</h2>
       <p class="lead mt-5 max-w-2xl text-base">
         The 0.1.0 app and DMG are ad-hoc signed (Developer ID signing and notarization wait on owner secrets). Release assets include <code>SHA256SUMS</code> alongside the DMG. Run the checksum check in the folder holding the downloaded assets; run the others after dragging Limnium to Applications.
       </p>
-      <div class="mt-8 grid gap-5 md:grid-cols-2">
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
         {
           VERIFY_STEPS.map((step) => (
             <article class="plate min-w-0 p-6">
               <h3 class="entry-title text-[1.3rem]">{step.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{step.body}</p>
-              <div class="readout mt-4">
-                <pre><code>{step.code}</code></pre>
-              </div>
+              <Readout
+                class="mt-4 min-w-0"
+                locale={locale}
+                label="Readout · shell"
+                tag="zsh"
+                code={step.code}
+              />
             </article>
           ))
         }
@@ -360,14 +400,14 @@ limnium verify</code></pre>
     </div>
   </section>
 
-  <section class="shell py-10 lg:py-14" aria-labelledby="security">
+  <section class="shell section" aria-labelledby="security">
     <p class="eyebrow">{tr('gettingStarted.step', { n: 7 })}</p>
     <h2 id="security" class="display-2 mt-4 max-w-2xl">{tr('gettingStarted.section.security')}</h2>
-    <div class="mt-8 grid gap-5 sm:grid-cols-2">
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
       {
         SECURITY_POINTS.map((point) => (
-          <article class="plate p-5">
-            <h3 class="font-semibold text-ink">{point.title}</h3>
+          <article class="plate p-5 sm:p-6">
+            <h3 class="font-display text-[1.1rem] font-semibold text-ink">{point.title}</h3>
             <p class="mt-1.5 text-sm leading-relaxed text-soft">{point.body}</p>
           </article>
         ))
@@ -379,23 +419,23 @@ limnium verify</code></pre>
   </section>
 
   <section class="shell pb-16 pt-2" aria-labelledby="getting-started-next">
-    <div class="plate-wash p-7 sm:p-10">
+    <div class="instrument plate-wash p-7 sm:p-10">
       <p class="eyebrow">{tr('gettingStarted.next.eyebrow')}</p>
       <h2 id="getting-started-next" class="display-2 mt-4">{tr('gettingStarted.next.heading')}</h2>
-      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <a href={localePath(locale, '/download/')} class="plate group block p-5 transition-colors hover:border-line-strong">
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <a href={localePath(locale, '/download/')} class="plate plate-link group block p-5">
           <span class="entry-title block text-[1.2rem] transition-colors group-hover:text-accent">{tr('gettingStarted.next.download')}</span>
           <span class="mt-1.5 block text-sm leading-relaxed text-soft">Latest DMG lookup, Homebrew, system requirements, and verification.</span>
         </a>
-        <a href={localePath(locale, '/docs/')} class="plate group block p-5 transition-colors hover:border-line-strong">
+        <a href={localePath(locale, '/docs/')} class="plate plate-link group block p-5">
           <span class="entry-title block text-[1.2rem] transition-colors group-hover:text-accent">{tr('gettingStarted.next.docs')}</span>
           <span class="mt-1.5 block text-sm leading-relaxed text-soft">Backup, restore, retention, tiers, recovery, and serve commands.</span>
         </a>
-        <a href={localePath(locale, '/features/')} class="plate group block p-5 transition-colors hover:border-line-strong">
+        <a href={localePath(locale, '/features/')} class="plate plate-link group block p-5">
           <span class="entry-title block text-[1.2rem] transition-colors group-hover:text-accent">{tr('gettingStarted.next.features')}</span>
           <span class="mt-1.5 block text-sm leading-relaxed text-soft">The vault model end to end: dedup, integrity, encryption, restore.</span>
         </a>
-        <a href="https://github.com/limnium/limnium/issues" rel="noopener" class="plate group block p-5 transition-colors hover:border-line-strong">
+        <a href="https://github.com/limnium/limnium/issues" rel="noopener" class="plate plate-link group block p-5">
           <span class="entry-title block text-[1.2rem] transition-colors group-hover:text-accent">{tr('gettingStarted.next.issues')}</span>
           <span class="mt-1.5 block text-sm leading-relaxed text-soft">Report a problem or follow what is planned next in the product repository.</span>
         </a>

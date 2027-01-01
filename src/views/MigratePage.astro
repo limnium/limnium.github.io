@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
+import Readout from '~/components/Readout.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -26,38 +28,36 @@ const caveats = MIGRATION_CAVEATS.map((key) => tr(key))
   locale={locale}
   routePath="/migrate/"
 >
-  <!-- ============================== HERO ============================== -->
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="eyebrow rise">{tr('migrate.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">{tr('migrate.heading')}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('migrate.lead')}</p>
-    <p class="rise rise-3 mt-6 max-w-2xl rounded-xl border border-line bg-lake-900/60 px-4 py-3 text-sm leading-relaxed text-soft">
-      {tr('migrate.intro')}
-    </p>
-  </section>
+  <PageHero
+    eyebrow={tr('migrate.eyebrow')}
+    title={tr('migrate.heading')}
+    lead={tr('migrate.lead')}
+  >
+    <p class="notice max-w-2xl text-sm leading-relaxed text-soft">{tr('migrate.intro')}</p>
+  </PageHero>
 
   <!-- ============================== SOURCES ============================== -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="migrate-sources">
-    <div class="shell py-12 lg:py-16">
+  <section class="band" aria-labelledby="migrate-sources">
+    <div class="shell section">
       <p class="eyebrow">{tr('migrate.eyebrow')}</p>
-      <h2 id="migrate-sources" class="display-2 mt-5">{tr('migrate.attach.heading')}</h2>
-      <div class="mt-9 grid gap-6 lg:grid-cols-3">
+      <h2 id="migrate-sources" class="display-2 mt-4">{tr('migrate.attach.heading')}</h2>
+      <div class="mt-9 grid gap-4 lg:grid-cols-3">
         {
-          MIGRATION_SOURCES.map((source) => (
+          MIGRATION_SOURCES.map((source, index) => (
             <article class="plate flex flex-col p-6">
-              <p class="entry-tag">0{MIGRATION_SOURCES.indexOf(source) + 1}</p>
-              <h3 class="entry-title mt-2">{source.name}</h3>
+              <p class="entry-tag text-accent">0{index + 1}</p>
+              <h3 class="entry-title mt-2 text-[1.5rem]">{source.name}</h3>
               <p class="mt-3 text-sm leading-relaxed text-soft">{tr(`migrate.${source.id}.summary`)}</p>
               <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-soft">
                 {tr(`migrate.${source.id}.preserved`)}
               </p>
-              <div class="readout mt-5 min-w-0">
-                <div class="readout-head">
-                  <span><span class="dot" aria-hidden="true"></span> Readout · limnium</span>
-                  <span>zsh</span>
-                </div>
-                <pre><code>{source.commands}</code></pre>
-              </div>
+              <Readout
+                class="mt-5 min-w-0"
+                locale={locale}
+                label="Readout · limnium"
+                tag="zsh"
+                code={source.commands}
+              />
               <p class="mt-4 text-xs leading-relaxed text-muted">{tr(`migrate.${source.id}.caveat`)}</p>
             </article>
           ))
@@ -68,16 +68,16 @@ const caveats = MIGRATION_CAVEATS.map((key) => tr(key))
   </section>
 
   <!-- ============================== AFTER ============================== -->
-  <section class="shell grid gap-10 py-12 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-16 lg:py-16">
+  <section class="shell grid gap-10 section lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-16">
     <div>
       <p class="eyebrow">{tr('migrate.eyebrow')}</p>
-      <h2 class="display-2 mt-5">{tr('migrate.steps.heading')}</h2>
+      <h2 class="display-2 mt-4">{tr('migrate.steps.heading')}</h2>
       <div class="mt-8 border-t border-line pt-5">
         <h3 class="field-label">{tr('migrate.caveats.heading')}</h3>
         <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-soft">
           {caveats.map((caveat) => (
             <li class="flex gap-2.5">
-              <span class="mt-0.5 font-mono text-accent" aria-hidden="true">—</span>
+              <span class="mt-0.5 font-mono text-accent-2" aria-hidden="true">—</span>
               <span>{caveat}</span>
             </li>
           ))}

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -28,11 +29,18 @@ if (!competitor) {
 }
 const rows = comparisonRows(competitor)
 const others = COMPETITORS.filter((item) => item.slug !== slug)
+const win = rows.filter((row) => row.verdict === 'win').length
+const parity = rows.filter((row) => row.verdict === 'parity').length
+const gap = rows.filter((row) => row.verdict === 'gap').length
+const total = rows.length
+const winPct = ((win / total) * 100).toFixed(1)
+const parityPct = ((parity / total) * 100).toFixed(1)
+const gapPct = ((gap / total) * 100).toFixed(1)
 
 const verdictClass: Record<ComparisonVerdict, string> = {
-  win: 'border-accent/50 bg-accent/10 text-accent',
-  parity: 'border-line-strong bg-lake-900 text-soft',
-  gap: 'border-line bg-lake-900 text-muted',
+  win: 'verdict verdict-win',
+  parity: 'verdict verdict-parity',
+  gap: 'verdict verdict-gap',
 }
 const verdictLabel: Record<ComparisonVerdict, string> = {
   win: 'WIN',
@@ -47,36 +55,60 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
   locale={locale}
   routePath={`/compare/${competitor.slug}/`}
 >
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <p class="mb-6 text-sm">
-      <a class="link" href={localePath(locale, '/compare/')}>{tr('compare.eyebrow')}</a>
-      <span class="mx-2 text-faint" aria-hidden="true">/</span>
-      <span class="text-muted">{competitor.name}</span>
-    </p>
-    <p class="eyebrow rise">{tr('compare.eyebrow')}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[16ch]">
-      {tr('compare.heading', { product: competitor.name })}
-    </h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{tr('compare.lead')}</p>
-    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-soft">{competitor.summary}</p>
-  </section>
+  <PageHero
+    crumbs={[
+      { label: tr('compare.eyebrow'), href: localePath(locale, '/compare/') },
+      { label: competitor.name },
+    ]}
+    eyebrow={tr('compare.eyebrow')}
+    title={tr('compare.heading', { product: competitor.name })}
+    lead={tr('compare.lead')}
+  >
+    <p class="max-w-2xl text-sm leading-relaxed text-soft">{competitor.summary}</p>
+  </PageHero>
 
-  <section class="shell border-t border-line py-10 lg:py-14">
-    <h2 class="display-2">{tr('compare.matrix.heading')}</h2>
-    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-soft">
-      <strong class="font-semibold text-ink">{tr('compare.verdict.win')}</strong> ·{' '}
-      <strong class="font-semibold text-ink">{tr('compare.verdict.parity')}</strong> ·{' '}
-      <strong class="font-semibold text-ink">{tr('compare.verdict.gap')}</strong>
-    </p>
-    <div class="plate mt-6 overflow-x-auto">
+  <section class="shell pb-12 lg:pb-16">
+    <div class="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-8">
+      <div>
+        <h2 class="display-2">{tr('compare.matrix.heading')}</h2>
+        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-soft">
+          <strong class="font-semibold text-ink">{tr('compare.verdict.win')}</strong> ·{' '}
+          <strong class="font-semibold text-ink">{tr('compare.verdict.parity')}</strong> ·{' '}
+          <strong class="font-semibold text-ink">{tr('compare.verdict.gap')}</strong>
+        </p>
+      </div>
+      <div class="w-full max-w-xs">
+        <div class="score-bar" aria-hidden="true">
+          <span class="score-win" style={`width:${winPct}%`} />
+          <span class="score-parity" style={`width:${parityPct}%`} />
+          <span class="score-gap" style={`width:${gapPct}%`} />
+        </div>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <span class="score-legend">
+            <span class="score-swatch score-win" aria-hidden="true" />
+            WIN {win}
+          </span>
+          <span class="score-legend">
+            <span class="score-swatch score-parity" aria-hidden="true" />
+            PARITY {parity}
+          </span>
+          <span class="score-legend">
+            <span class="score-swatch score-gap" aria-hidden="true" />
+            GAP {gap}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="plate table-wrap mt-6">
       <table class="data-table min-w-[900px]">
         <thead>
           <tr>
-            <th>{tr('compare.capability')}</th>
-            <th>Limnium</th>
-            <th>{competitor.name}</th>
-            <th>{tr('compare.verdict')}</th>
-            <th>{tr('compare.evidence')}</th>
+            <th scope="col">{tr('compare.capability')}</th>
+            <th scope="col">Limnium</th>
+            <th scope="col">{competitor.name}</th>
+            <th scope="col">{tr('compare.verdict')}</th>
+            <th scope="col">{tr('compare.evidence')}</th>
           </tr>
         </thead>
         <tbody>
@@ -87,14 +119,7 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
                 <td class="text-ink">{row.limnium}</td>
                 <td>{row.competitor}</td>
                 <td>
-                  <span
-                    class:list={[
-                      'inline-block rounded-full border px-2 py-0.5 font-mono text-[0.62rem] tracking-[0.08em]',
-                      verdictClass[row.verdict],
-                    ]}
-                  >
-                    {verdictLabel[row.verdict]}
-                  </span>
+                  <span class={verdictClass[row.verdict]}>{verdictLabel[row.verdict]}</span>
                 </td>
                 <td class="text-xs leading-relaxed">
                   <a class="link" href={row.limniumEvidence} rel="noopener noreferrer">
@@ -117,22 +142,22 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
     </p>
   </section>
 
-  <section class="border-y border-line bg-lake-900/50 py-10 lg:py-14">
-    <div class="shell">
-      <h2 class="display-2">{tr('compare.behind.heading')}</h2>
+  <section class="band" aria-labelledby="compare-gaps">
+    <div class="shell section">
+      <h2 id="compare-gaps" class="display-2">{tr('compare.behind.heading')}</h2>
       <p class="mt-3 max-w-2xl text-sm leading-relaxed text-soft">
         {tr('compare.behind.note')}
       </p>
       <ul class="mt-6 grid gap-3 sm:grid-cols-2">
         {
-          COMPARISON_GAPS.map((gap) => (
+          COMPARISON_GAPS.map((gapItem) => (
             <li class="plate px-4 py-3 text-sm">
               <a
                 class="link"
-                href={gap.url.startsWith('/') ? localePath(locale, gap.url) : gap.url}
-                rel={gap.url.startsWith('/') ? undefined : 'noopener noreferrer'}
+                href={gapItem.url.startsWith('/') ? localePath(locale, gapItem.url) : gapItem.url}
+                rel={gapItem.url.startsWith('/') ? undefined : 'noopener noreferrer'}
               >
-                {gap.label}{gap.url.startsWith('/') ? '' : ' ↗'}
+                {gapItem.label}{gapItem.url.startsWith('/') ? '' : ' ↗'}
               </a>
             </li>
           ))
@@ -141,25 +166,25 @@ const verdictLabel: Record<ComparisonVerdict, string> = {
     </div>
   </section>
 
-  <section class="shell py-10 lg:py-14">
+  <section class="shell section">
     <h2 class="display-2">{tr('compare.more.heading')}</h2>
-    <ul class="mt-6 flex flex-wrap gap-3">
+    <ul class="mt-6 flex flex-wrap gap-2">
       {
         others.map((item) => (
           <li>
-            <a class="link text-sm" href={localePath(locale, `/compare/${item.slug}/`)}>
+            <a class="chip" href={localePath(locale, `/compare/${item.slug}/`)}>
               {tr('compare.heading', { product: item.name })}
             </a>
           </li>
         ))
       }
       <li>
-        <a class="link text-sm" href={localePath(locale, '/compare/')}>
+        <a class="chip" href={localePath(locale, '/compare/')}>
           {tr('compare.index.eyebrow')}
         </a>
       </li>
       <li>
-        <a class="link text-sm" href={localePath(locale, COMPARISON_BENCHMARKS_URL)}>
+        <a class="chip" href={localePath(locale, COMPARISON_BENCHMARKS_URL)}>
           {tr('compare.benchmarks')}
         </a>
       </li>

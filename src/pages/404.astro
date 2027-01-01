@@ -4,24 +4,27 @@ import LakeProfile from '~/components/LakeProfile.astro'
 ---
 
 <BaseLayout title="Page not found — Limnium" noindex>
-  <section class="shell grid items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16 lg:py-24">
-    <div>
-      <p class="eyebrow">Error 404</p>
-      <h1 class="display-1 mt-6 max-w-[12ch]">This byte is not <span class="em-water">in the lake.</span></h1>
-      <p class="lead mt-6 max-w-lg">
-        The page you asked for is not in the vault. Return to the surface.
-      </p>
-      <a class="btn btn-primary mt-8" href="/">Back home</a>
+  <section class="page-hero">
+    <div class="chart-bg" aria-hidden="true"></div>
+    <div class="shell relative z-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16">
+      <div>
+        <p class="eyebrow">Error 404</p>
+        <h1 class="display-1 mt-5 max-w-[12ch]">This byte is not <span class="em-water">in the lake.</span></h1>
+        <p class="lead mt-6 max-w-lg">
+          The page you asked for is not in the vault. Return to the surface.
+        </p>
+        <a class="btn btn-primary mt-8" href="/">Back home</a>
+      </div>
+      <figure class="instrument plate-wash m-0 overflow-hidden">
+        <figcaption class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.16em] text-muted">
+          <span class="inline-flex items-center gap-2">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent-2" aria-hidden="true"></span>
+            Sounding · no hit
+          </span>
+          <span>depth 0 m</span>
+        </figcaption>
+        <LakeProfile />
+      </figure>
     </div>
-    <figure class="plate-wash m-0 overflow-hidden">
-      <figcaption class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.16em] text-muted">
-        <span class="inline-flex items-center gap-2">
-          <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent-2" aria-hidden="true"></span>
-          Sounding · no hit
-        </span>
-        <span>depth 0 m</span>
-      </figcaption>
-      <LakeProfile />
-    </figure>
   </section>
 </BaseLayout>

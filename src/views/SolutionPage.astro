@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
+import Readout from '~/components/Readout.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
@@ -34,6 +36,12 @@ const compareHref = competitor ? localePath(locale, `/compare/${competitor.slug}
 const compareLabel = competitor
   ? tr('solutions.compareCta', { product: competitor.name })
   : tr('solutions.cta.compare')
+const sectionNav = [
+  { href: '#solutions-pain', label: tr('solutions.pain.heading') },
+  { href: '#solutions-does', label: tr('solutions.does.heading') },
+  { href: '#solutions-proof', label: tr('solutions.proof.heading') },
+  { href: '#solutions-try', label: tr('solutions.try.label') },
+]
 ---
 
 <BaseLayout
@@ -42,33 +50,50 @@ const compareLabel = competitor
   locale={locale}
   routePath={`/solutions/${slug}/`}
 >
-  <!-- ============================== HERO ============================== -->
-  <section class="shell pb-10 pt-12 lg:pt-16">
-    <nav class="mb-6 text-sm" aria-label="Breadcrumb">
-      <a class="link" href={localePath(locale, '/solutions/')}>{tr('solutions.eyebrow')}</a>
-      <span class="mx-2 text-faint" aria-hidden="true">/</span>
-      <span class="text-muted">{title}</span>
-    </nav>
-    <p class="eyebrow rise">{title}</p>
-    <h1 class="display-1 rise rise-1 mt-6 max-w-[18ch]">{heading}</h1>
-    <p class="lead rise rise-2 mt-6 max-w-2xl">{lead}</p>
-    <div class="rise rise-3 mt-8 flex flex-wrap items-center gap-3">
-      <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('solutions.cta.download')}</a>
-      <a href={localePath(locale, '/docs/')} class="btn btn-ghost">{tr('solutions.cta.docs')}</a>
-      <a href={compareHref} class="link text-sm">{compareLabel} →</a>
-    </div>
-  </section>
+  <PageHero
+    crumbs={[
+      { label: tr('solutions.eyebrow'), href: localePath(locale, '/solutions/') },
+      { label: title },
+    ]}
+    eyebrow={title}
+    title={heading}
+    lead={lead}
+  >
+    <a href={localePath(locale, '/download/')} class="btn btn-primary">{tr('solutions.cta.download')}</a>
+    <a href={localePath(locale, '/docs/')} class="btn btn-ghost">{tr('solutions.cta.docs')}</a>
+    <a href={compareHref} class="link-arrow text-sm">
+      {compareLabel} <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </PageHero>
+
+  <nav class="shell pb-2" aria-label="On this page">
+    <ul class="flex flex-wrap gap-2 border-t border-line pt-5">
+      {
+        sectionNav.map((item, index) => (
+          <li>
+            <a href={item.href} class="chip">
+              <span class="chip-n">{String(index + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
   <!-- ================================ PAIN ================================ -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="solutions-pain">
-    <div class="shell py-12 lg:py-16">
-      <p class="eyebrow">{tr('solutions.eyebrow')}</p>
-      <h2 id="solutions-pain" class="display-2 mt-5 max-w-[18ch]">{tr('solutions.pain.heading')}</h2>
-      <ol class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+  <section class="band mt-10" aria-labelledby="solutions-pain">
+    <div class="shell section">
+      <div class="max-w-2xl">
+        <p class="eyebrow">{tr('solutions.eyebrow')}</p>
+        <h2 id="solutions-pain" class="display-2 mt-4">{tr('solutions.pain.heading')}</h2>
+      </div>
+      <ol class="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-3">
         {
           pains.map((item) => (
-            <li class="border-t border-line pt-5">
-              <p class="font-mono text-[0.7rem] tracking-[0.16em] text-accent">{item.number}</p>
+            <li class="relative border-t border-line pt-6">
+              <span class="absolute -top-px left-0 h-0.5 w-10 bg-accent-2" aria-hidden="true" />
+              <p class="font-mono text-[0.7rem] tracking-[0.16em] text-accent-2">{item.number}</p>
               <h3 class="entry-title mt-3 text-[1.2rem]">{item.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{item.body}</p>
             </li>
@@ -79,16 +104,16 @@ const compareLabel = competitor
   </section>
 
   <!-- ============================ WHAT IT DOES ============================ -->
-  <section class="shell py-12 lg:py-16" aria-labelledby="solutions-does">
+  <section class="shell section" aria-labelledby="solutions-does">
     <div class="max-w-2xl">
       <p class="eyebrow">{title}</p>
-      <h2 id="solutions-does" class="display-2 mt-5">{tr('solutions.does.heading')}</h2>
+      <h2 id="solutions-does" class="display-2 mt-4">{tr('solutions.does.heading')}</h2>
     </div>
     <div class="mt-9 grid gap-x-12 sm:grid-cols-2">
       {
         does.map((item) => (
           <article class="entry">
-            <p class="entry-tag">{item.number}</p>
+            <p class="entry-tag text-accent">{item.number}</p>
             <h3 class="entry-title mt-2 text-[1.2rem]">{item.title}</h3>
             <p class="mt-2 max-w-lg text-[0.93rem] leading-relaxed text-soft">{item.body}</p>
           </article>
@@ -98,17 +123,16 @@ const compareLabel = competitor
   </section>
 
   <!-- =============================== PROOF =============================== -->
-  <section class="border-y border-line bg-lake-900/60" aria-labelledby="solutions-proof">
-    <div class="shell py-12 lg:py-16">
+  <section class="band" aria-labelledby="solutions-proof">
+    <div class="shell section">
       <p class="eyebrow">{tr('home.compare.eyebrow')}</p>
-      <h2 id="solutions-proof" class="display-2 mt-5">{tr('solutions.proof.heading')}</h2>
-      <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      <h2 id="solutions-proof" class="display-2 mt-4">{tr('solutions.proof.heading')}</h2>
+      <div class="mt-9 grid gap-4 sm:grid-cols-3">
         {
           proofs.map((proof) => (
-            <article class="plate flex flex-col p-5">
-              <h3 class="font-display text-[1.3rem] font-medium leading-snug tracking-[-0.01em] text-ink">
-                {proof.title}
-              </h3>
+            <article class="plate flex flex-col p-5 sm:p-6">
+              <span class="h-1 w-8 rounded-full bg-accent" aria-hidden="true" />
+              <h3 class="display-3 mt-4 text-[1.28rem]">{proof.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-soft">{proof.body}</p>
             </article>
           ))
@@ -118,22 +142,22 @@ const compareLabel = competitor
   </section>
 
   <!-- ============================== TRY IT ============================== -->
-  <section class="shell grid gap-10 py-12 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16 lg:py-16">
+  <section id="solutions-try" class="shell grid gap-10 py-14 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16 lg:py-20">
     <div>
       <p class="eyebrow">{tr('solutions.try.label')}</p>
-      <h2 class="display-2 mt-5 max-w-[16ch]">{tr(`solutions.${slug}.caption`)}</h2>
+      <h2 class="display-2 mt-4 max-w-[16ch]">{tr(`solutions.${slug}.caption`)}</h2>
       <div class="mt-8 border-t border-line pt-5">
         <h3 class="field-label">{tr('solutions.limits.heading')}</h3>
         <p class="mt-2 max-w-md text-sm leading-relaxed text-soft">{tr(`solutions.${slug}.limits`)}</p>
       </div>
     </div>
-    <div class="readout min-w-0 self-start">
-      <div class="readout-head">
-        <span><span class="dot" aria-hidden="true"></span> Readout · limnium</span>
-        <span>zsh</span>
-      </div>
-      <pre><code>{audience.snippet}</code></pre>
-    </div>
+    <Readout
+      class="min-w-0 self-start"
+      locale={locale}
+      label="Readout · limnium"
+      tag="zsh"
+      code={audience.snippet}
+    />
   </section>
 
   <!-- ============================== NEXT STEP ============================== -->
@@ -141,7 +165,7 @@ const compareLabel = competitor
     <div class="shell grid items-start gap-8 py-12 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,0.5fr)] lg:gap-16 lg:py-16">
       <div>
         <p class="eyebrow">{tr('solutions.next.heading')}</p>
-        <h2 class="display-2 mt-5">{tr('home.final.heading')}</h2>
+        <h2 class="display-2 mt-4">{tr('home.final.heading')}</h2>
         <p class="lead mt-4 max-w-md text-base">{tr('solutions.next.text')}</p>
       </div>
       <div class="flex flex-wrap gap-3 lg:justify-end lg:self-center">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 
@@ -10,47 +11,46 @@ const { locale = DEFAULT_LOCALE } = Astro.props
 ---
 
 <BaseLayout title={t(locale, 'meta.terms.title')} description={t(locale, 'meta.terms.description')} locale={locale} routePath="/terms/">
-  <section class="shell pb-8 pt-12 lg:pt-16">
-    <p class="eyebrow">Legal</p>
-    <h1 class="display-1 mt-6">Terms of use</h1>
-    <p class="lead mt-6 max-w-2xl">
-      Limnium is an open-source project of Ribose Inc. The documentation and software presented on this site are
-      governed by open licenses.
-    </p>
-  </section>
+  <PageHero
+    eyebrow="Legal"
+    title="Terms of use"
+    lead="Limnium is an open-source project of Ribose Inc. The documentation and software presented on this site are governed by open licenses."
+  />
 
-  <section class="shell border-t border-line py-8">
-    <h2 class="display-3">Site content license</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>
-        Unless otherwise noted, the documentation and prose on www.limnium.org are licensed under the{' '}
-        <a class="link" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.
-      </p>
-      <p>
-        You may share and adapt the content for any purpose, provided appropriate credit is given to Ribose and a link
-        to the license is included.
-      </p>
-    </div>
-  </section>
+  <div class="shell pb-16">
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">Site content license</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>
+          Unless otherwise noted, the documentation and prose on www.limnium.org are licensed under the{' '}
+          <a class="link" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.
+        </p>
+        <p>
+          You may share and adapt the content for any purpose, provided appropriate credit is given to Ribose and a link
+          to the license is included.
+        </p>
+      </div>
+    </section>
 
-  <section class="shell border-t border-line py-8">
-    <h2 class="display-3">Software and trademarks</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>
-        The Limnium software is open source and published in the{' '}
-        <a class="link" href="https://github.com/limnium" rel="noopener">limnium GitHub organization</a>{' '}under its repository licenses: Apache-2.0 for the product workspace, Apache-2.0 OR MIT for the LimniFS engine.
-      </p>
-      <p>The Limnium name, logo, and Ribose name remain the property of Ribose Inc.</p>
-    </div>
-  </section>
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">Software and trademarks</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>
+          The Limnium software is open source and published in the{' '}
+          <a class="link" href="https://github.com/limnium" rel="noopener">limnium GitHub organization</a>{' '}under its repository licenses: Apache-2.0 for the product workspace, Apache-2.0 OR MIT for the LimniFS engine.
+        </p>
+        <p>The Limnium name, logo, and Ribose name remain the property of Ribose Inc.</p>
+      </div>
+    </section>
 
-  <section class="shell border-t border-line py-8 pb-16">
-    <h2 class="display-3">External links</h2>
-    <div class="mt-4 max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
-      <p>
-        This site links to resources operated by Ribose and partner organizations. Those sites are subject to their
-        own terms of service.
-      </p>
-    </div>
-  </section>
+    <section class="grid gap-6 border-t border-line py-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12">
+      <h2 class="display-3">External links</h2>
+      <div class="max-w-3xl space-y-4 text-[0.96rem] leading-relaxed text-soft">
+        <p>
+          This site links to resources operated by Ribose and partner organizations. Those sites are subject to their
+          own terms of service.
+        </p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
