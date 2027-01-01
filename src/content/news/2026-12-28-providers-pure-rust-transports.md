@@ -3,19 +3,22 @@ title: "Every provider in pure Rust: rustls HTTPS, OAuth clouds, SFTP, SMB2/3, F
 description: "Limnium's provider stack carries no C crypto and spawns no subprocesses: in-process rustls HTTPS for S3 and WebDAV, OAuth2 device and loopback flows for Dropbox, Google Drive and OneDrive, a self-contained SSH-2 + SFTP v3 client, a pure-Rust SMB2/3 transport, a read-only FUSE snapshot mount, client certificates and private CA trust, and OS-keychain credential references."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T05:37:08+08:00"
+updatedAt: "2027-01-02T00:38:00+08:00"
 subjects:
   - Limnium
   - Providers
   - Security
 ---
 
-A backup tool that shells out to `openssl`, links `libssh2`, or loads
-`libsmbclient` has an attack surface it cannot audit. Limnium's provider stack
-was built the other way round: one pure-Rust HTTP/1.1 client, one pure-Rust TLS
-stack, and no subprocess anywhere between the vault and its storage. Over the
-December wave that rule held while the stack grew from S3-compatible buckets and
-WebDAV to three consumer clouds, SSH-2/SFTP, SMB2/3, a FUSE mount, mutual TLS,
-and keychain-backed credentials.
+If your backup tool shells out to `openssl`, links `libssh2`, or loads
+`libsmbclient`, it has an attack surface you cannot audit. Limnium's provider
+stack was built the other way round: one pure-Rust HTTP/1.1 client, one pure-Rust
+TLS stack, and no subprocess anywhere between the vault and its storage. Over
+the December wave that rule held while the stack grew from S3-compatible buckets
+and WebDAV to three consumer clouds, SSH-2/SFTP, SMB2/3, a FUSE mount, mutual
+TLS, and keychain-backed credentials — so you can point a vault at the storage
+you already have without adding C crypto or a subprocess to the trust boundary.
 
 Three site posts are folded into this page, and each former URL redirects to its
 entry at the end. Material those posts carried outside the transport story sits
@@ -34,7 +37,8 @@ in the repository.
 
 ## HTTPS without C crypto
 
-S3-compatible and WebDAV endpoints accept both `http://` and `https://`. HTTPS
+S3-compatible and WebDAV endpoints accept both `http://` and `https://`. You can
+use either scheme; HTTPS
 runs in-process over rustls 0.23 with the pure-Rust RustCrypto crypto provider
 (`rustls-rustcrypto`) and the bundled Mozilla root store (`webpki-roots`, pinned
 at 0.26.7). There is no `aws-lc-rs`, `ring`, `openssl`, or `native-tls` in the
@@ -42,10 +46,10 @@ core or CLI dependency tree, and no subprocess fallback.
 
 Server certificates are verified against the Mozilla roots, with the endpoint
 host used for SNI and for hostname or IP verification; invalid server names are
-rejected at configuration time. There is no skip-verify switch, and a failed TLS
+rejected at configuration time. There is no skip-verify switch, so a failed TLS
 handshake — unknown issuer, wrong host, expired certificate — is reported as a
-transport error and not retried. Private or enterprise CA root stores were not
-configurable in that pass: the documented route was `http://` to a local
+transport error and not retried. In that pass you could not configure private
+or enterprise CA root stores: the documented route was `http://` to a local
 TLS-terminating proxy, which the client-certificate and private-CA work later in
 the wave superseded. Plain `http://` stays supported for local proxies,
 gateways, and private networks.
@@ -66,7 +70,7 @@ no C crypto. PEM chains and PKCS#8, PKCS#1, and SEC1 keys are validated before
 the socket binds, and `Server::url()` reports `https://` so `limnium agent`,
 remote restores, and `target add --serve-url` switch over automatically,
 verifying against the OS native trust store with no skip-verify switch. Plain
-HTTP remains the default.
+HTTP remains the default until you pass a certificate and key.
 
 The next step added mutual TLS. `--tls-client-ca <client-ca.pem>` (or
 `tls_client_ca` in `serve.json`) makes the server request and require a client
@@ -86,7 +90,8 @@ client-flag work below closed.
 ## Client certificates and private CA trust for every HTTPS client
 
 Every HTTPS client surface then accepted private trust anchors and client
-certificates:
+certificates, so you can verify Limnium Serve and private endpoints against the
+CAs you run:
 
 - `limnium agent`, `limnium restore --from <url>`, and
   `limnium target add --serve-url <url>` take `--tls-ca <ca.pem>`,
@@ -106,9 +111,9 @@ certificates:
 
 ## OAuth2: Dropbox, Google Drive, and OneDrive
 
-Dropbox, Google Drive, and OneDrive are opt-in storage providers alongside
-S3-compatible buckets and WebDAV. Each speaks its HTTPS REST API over the
-existing pure-Rust HTTP/1.1 client — no C, no subprocesses — and plugs into
+You can add Dropbox, Google Drive, and OneDrive as opt-in storage providers
+alongside S3-compatible buckets and WebDAV. Each speaks its HTTPS REST API over
+the existing pure-Rust HTTP/1.1 client — no C, no subprocesses — and plugs into
 routing, placement, `provider sync`, cost preview, the usage ledger, and ranged
 restore.
 
@@ -130,7 +135,8 @@ refuses with `PolicyRefused` — a policy answer, not a silent downgrade.
 An SFTP server — OpenSSH `internal-sftp`, a NAS, a self-hosted host — became a
 first-class provider endpoint through a self-contained pure-Rust SSH-2 + SFTP
 v3 client: no C or assembly crypto, no subprocesses
-([#144](https://github.com/limnium/limnium/pull/144)).
+([#144](https://github.com/limnium/limnium/pull/144)). You can point a vault at
+it through the same provider commands as S3 and WebDAV.
 
 The reason it had not existed earlier was concrete dependency evidence, not
 disinterest: `russh` 0.63.1 (MSRV 1.85) would not compile without `ring` or
@@ -193,7 +199,7 @@ remain out of scope.
 Windows shares, Samba, and NAS appliances are now first-class provider endpoints
 through a pure-Rust SMB2/3 client built on the `smb2` crate — no C or FFI, no
 `libsmbclient`, no subprocesses, no OS mount — and opt-in: nothing is contacted
-until an SMB endpoint is configured and an operation is requested.
+until you configure an SMB endpoint and request an operation.
 
 The transport speaks named-account NTLM authentication with credential
 references only (`env:`, `file:`, or `keychain:`), requires request signing by
@@ -205,7 +211,7 @@ timeouts, and retries, and plugs into the full provider stack: routing,
 placement, cloud sync with resume, restore, bootstrap (`--create-bucket`),
 connection tests (`--write-probe`), and WORM refusal (`PolicyRefused`).
 
-Endpoints are configured with `limnium provider add`/`setup` flags (`--smb-host`,
+You configure endpoints with `limnium provider add`/`setup` flags (`--smb-host`,
 `--smb-port`, `--smb-share`, `--smb-username`, `--smb-password-ref`,
 `--smb-domain`, `--smb-prefix`, `--smb-require-encryption`, `--smb-timeout-ms`,
 `--smb-max-attempts`), all drivable through `limniumd` with `--daemon`, or
@@ -215,7 +221,7 @@ mapping, routing, sync, restore, and WORM refusal.
 
 ## A read-only FUSE snapshot mount
 
-`limnium mount <seq|latest> <mountpoint>` exposes a snapshot as a normal
+`limnium mount <seq|latest> <mountpoint>` lets you browse a snapshot as a normal
 read-only filesystem for Finder, any editor, and any script: `--path` selects a
 subtree, `--json` emits a machine-readable ready line, and `--identity` unlocks
 encrypted vaults.
@@ -238,20 +244,27 @@ and serve-target configurations can now be `keychain:SERVICE/ACCOUNT` references
 alongside `env:VAR` and `file:PATH`. Backends are the macOS login Keychain
 through the bundled `LimniumKeychain.dylib` Security.framework shim, Linux
 Secret Service over the session D-Bus, and Windows Credential Manager — with no
-plaintext fallback. Store entries with `limnium secret set <ref> --stdin` and
-remove them with `limnium secret delete <ref>`; `ai config --key-ref` and
+plaintext fallback. You store entries with `limnium secret set <ref> --stdin`
+and remove them with `limnium secret delete <ref>`; `ai config --key-ref` and
 `target add --token-ref` select keychain references. Secrets still resolve in
-memory and stay redacted everywhere.
+memory and stay redacted everywhere. For example:
 
-## Honest gaps
+```sh
+limnium provider oauth <provider>                     # Dropbox, Google Drive, or OneDrive
+limnium secret set keychain:limnium/backup --stdin    # secret read from STDIN
+limnium mount latest /mnt/snap                        # read-only FUSE snapshot mount
+```
+
+## Honest gaps and limitations
 
 Private CA root stores were not configurable for in-process TLS in the first
 HTTPS pass, and there is no built-in ACME; certificate files reload without a
-restart, but issuance is the operator's job. None of the three consumer cloud
-APIs exposes Object Lock, so consumer-cloud targets cannot carry WORM-eligible
-placement. SFTP refuses `ProxyCommand` and port forwarding, and its `Match`
-support covers four criteria. The FUSE mount is read-only by construction, and
-Windows has no FUSE path — `limnium serve --webdav` is the Windows answer.
+restart, but issuance is your job. None of the three consumer cloud APIs exposes
+Object Lock, so consumer-cloud targets cannot carry WORM-eligible placement.
+SFTP refuses `ProxyCommand` and port forwarding, and its `Match` support covers
+four criteria. The FUSE mount is read-only by construction, so you cannot write
+through it, and Windows has no FUSE path — `limnium serve --webdav` is the
+Windows answer.
 
 ## The posts folded into this page
 

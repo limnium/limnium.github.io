@@ -5,12 +5,27 @@ import PageHero from '~/components/PageHero.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
+import { SITE } from '~/data/site'
+import { blogJsonLd, blogUrl, breadcrumbJsonLd } from '~/lib/structured-data'
 
 interface Props {
   locale?: Locale
 }
 const { locale = DEFAULT_LOCALE } = Astro.props
 const tr = (key: string) => t(locale, key)
+const jsonLd = [
+  blogJsonLd(locale),
+  breadcrumbJsonLd(
+    [
+      {
+        name: SITE.name,
+        url: `${SITE.url.replace(/\/$/, '')}${localePath(locale, '/')}`,
+      },
+      { name: tr('nav.news'), url: blogUrl(locale) },
+    ],
+    blogUrl(locale),
+  ),
+]
 
 const posts = (await getCollection('news', ({ data }) => !data.draft))
   .map((post) => {
@@ -20,7 +35,7 @@ const posts = (await getCollection('news', ({ data }) => !data.draft))
   .sort((a, b) => b.isoDate.localeCompare(a.isoDate))
 ---
 
-<BaseLayout title={tr('meta.news.title')} description={tr('meta.news.description')} locale={locale} routePath="/blog/">
+<BaseLayout title={tr('meta.news.title')} description={tr('meta.news.description')} locale={locale} routePath="/blog/" jsonLd={jsonLd}>
   <PageHero
     eyebrow={tr('blog.eyebrow')}
     title={tr('blog.heading')}

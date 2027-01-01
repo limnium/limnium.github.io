@@ -4,6 +4,13 @@ import BaseLayout from '~/layouts/BaseLayout.astro'
 import { DEFAULT_LOCALE, type Locale } from '~/i18n/config'
 import { t } from '~/i18n'
 import { localePath } from '~/i18n/routes'
+import { SITE } from '~/data/site'
+import {
+  blogUrl,
+  breadcrumbJsonLd,
+  newsArticleJsonLd,
+  newsPostUrl,
+} from '~/lib/structured-data'
 
 interface Props {
   post: CollectionEntry<'news'>
@@ -12,6 +19,20 @@ interface Props {
 const { post, locale = DEFAULT_LOCALE } = Astro.props
 const { Content } = await render(post)
 const isoDate = post.data.date ? post.data.date.toISOString().slice(0, 10) : post.id.slice(0, 10)
+const canonicalUrl = newsPostUrl(post, locale)
+const blogIndexUrl = blogUrl(locale)
+const homeUrl = `${SITE.url.replace(/\/$/, '')}${localePath(locale, '/')}`
+const jsonLd = [
+  newsArticleJsonLd(post, locale, canonicalUrl),
+  breadcrumbJsonLd(
+    [
+      { name: SITE.name, url: homeUrl },
+      { name: t(locale, 'nav.news'), url: blogIndexUrl },
+      { name: post.data.title, url: canonicalUrl },
+    ],
+    canonicalUrl,
+  ),
+]
 ---
 
 <BaseLayout
@@ -19,6 +40,7 @@ const isoDate = post.data.date ? post.data.date.toISOString().slice(0, 10) : pos
   description={post.data.description}
   locale={locale}
   routePath={`/blog/${post.id}/`}
+  jsonLd={jsonLd}
 >
   <article>
     <header class="page-hero border-b border-line">

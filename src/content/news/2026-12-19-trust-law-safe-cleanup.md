@@ -3,6 +3,7 @@ title: "How Limnium keeps AI and cleanup safe: Trust law, confirmation, and vaul
 description: "Limnium's safety model for AI assistance and disk cleanup is structural: exact content-hash duplicates are the only auto-selectable candidates, similar items go to review, every move needs an exact plan-id confirmation, and a vault snapshot is the undo point."
 author: "Limnium"
 date: 2026-12-19
+publishedAt: "2026-12-19T01:18:55+08:00"
 subjects:
   - Limnium
   - Trust law

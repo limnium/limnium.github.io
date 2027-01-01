@@ -3,6 +3,8 @@ title: "One codebase, three desktops: Linux CI, the Windows app, trays, notifica
 description: "Limnium's GPUI desktop app reached macOS, Linux, and Windows from one source tree: a blocking Linux desktop CI gate, a Win32 app over named-pipe daemon IPC, notification-area and StatusNotifierItem trays beside the macOS menu-bar extra, native notifications on all three desktops, Quick Look, app-side Finder domain registration and a metadata-only Spotlight importer, and deterministic packages with SBOM and build provenance."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T05:37:08+08:00"
+updatedAt: "2027-01-02T00:38:00+08:00"
 subjects:
   - Limnium
   - Desktop app
@@ -14,8 +16,8 @@ The 0.1.0 release ships a desktop application for macOS, Linux, and Windows from
 one source tree, built on GPUI 0.2.2. That sentence was false at the start of
 the December wave: the app was macOS-first, Linux was unbuilt, Windows had no
 app at all, and only one platform had a tray or a native notification. This page
-tells how the other two platforms arrived, what each of them got, and how the
-packages are produced.
+tells how the other two platforms arrived, what you get on each of them, and
+how the packages are produced.
 
 Two site posts are folded into this page, and each former URL redirects to its
 entry at the end. The platform work that rode along in other posts is covered
@@ -38,7 +40,7 @@ checks, Cmd-Q — gated per platform, and renders through Vulkan on Wayland or
 X11. The structural change is the gate: a dedicated job runs clippy, the tests,
 and a full `limnium-app` build on Ubuntu 22.04, blocking, alongside macOS app CI,
 so Linux breakage stops a pull request instead of shipping
-([#125](https://github.com/limnium/limnium/pull/125)). The Linux app needs its
+([#125](https://github.com/limnium/limnium/pull/125)). On Linux you need the
 documented runtime libraries.
 
 ## The Windows app arrives
@@ -48,7 +50,7 @@ MSVC toolchain, and a `windows-latest` CI job runs the same clippy, test, and
 build gate as macOS
 ([#143](https://github.com/limnium/limnium/pull/143)). The app is a daemon
 client over the Windows named pipe (`\\.\pipe\limnium-<vault-hash>`) for every
-app method, using the same IPC call path as the CLI, and falls back to the
+app method, using the same IPC call path as the CLI, and switches to the
 offline state when the daemon is unreachable.
 
 The service side arrived in the same stretch: `limniumd --service-run` speaks the
@@ -69,7 +71,7 @@ title (protected, delayed, at risk, paused, backing up, offline), a status line,
 **Open Limnium**, **Back Up Now**, a **Pause**/**Resume** toggle, and a live
 progress line (`Backing up · N / M files`). Menu clicks queue action codes polled
 once a second; a persisted `menu_bar_status` preference (default on) and a
-Settings → Alerts toggle control the item. A later polish pass moved the icons
+Settings → Alerts toggle let you control the item. A later polish pass moved the icons
 to template SF Symbols and added **Pause for 1 hour**, **Pause until tomorrow**,
 and **Quit Limnium**, with timed pauses (`limnium schedule --pause-for
 30m|2h|1d`) persisting a deadline in `daemon.json` and resuming automatically.
@@ -78,16 +80,23 @@ Pause is daemon state, not window state: `limnium schedule --pause` / `--resume`
 (with `--daemon` parity) persist `paused` in `daemon.json`. Due scheduled cycles
 and continuous-sync triggers are skipped, while manual backups — `limnium
 backup`, `Request::Backup`, the menu-bar **Back Up Now** — still run. Status
-reports `schedule_paused` with `paused.reason = "user"`.
+reports `schedule_paused` with `paused.reason = "user"`. The same controls work
+from the tray or your terminal:
+
+```sh
+limnium schedule --pause-for 30m    # timed pause; resumes automatically
+limnium schedule --pause            # pause until you resume
+limnium status                      # reports schedule_paused and its reason
+```
 
 On Linux the app serves its tray directly over the session D-Bus with a pure-Rust
 `org.kde.StatusNotifierItem` + `com.canonical.dbusmenu` service (`zbus` 5 on a
 background thread; no C dependency and no GPUI tray API). With a session bus and
 an SNI host — KDE Plasma, the XFCE panel, the GNOME AppIndicator extension,
-waybar — the menu offers Open Limnium, Back Up Now, Pause/Resume, a status line,
-and live backup progress. With no bus or no host it is a graceful no-op: Settings
-explains the requirement, and the in-app status bar plus `limnium schedule
---pause` / `--resume` remain.
+waybar — the menu offers you Open Limnium, Back Up Now, Pause/Resume, a status
+line, and live backup progress. With no bus or no host it is a graceful no-op:
+Settings tells you what is missing, and you can still use the in-app status bar
+plus `limnium schedule --pause` / `--resume`.
 
 On Windows the app serves a native Win32 notification-area tray:
 `Shell_NotifyIconW`, a hidden message window, and `TrackPopupMenu` behind one
@@ -113,8 +122,8 @@ GPUI 0.2.2 has no notification API, so delivery uses the audited shim pattern:
 `Contents/Frameworks/LimniumNotify.dylib`. A foreground delegate shows banners
 while Limnium is frontmost; unbundled processes report unavailable. Settings →
 Alerts holds the persisted `native_notifications` toggle (default on) and a
-**Send Test Notification** button, and re-enabling asks macOS again and
-re-baselines.
+**Send Test Notification** button, so you can check delivery on your machine;
+re-enabling asks macOS again and re-baselines.
 
 Native alerts then reached the other two desktops
 ([#147](https://github.com/limnium/limnium/pull/147)): Linux via
@@ -141,7 +150,7 @@ macOS live-disk rows (top directories, largest files) and live duplicate member
 rows open a Quick Look panel through the audited `LimniumQuickLook.dylib` shim —
 `QLPreviewView` in an `NSPanel`, main-thread marshalled, with no `qlmanage`
 subprocess. Unbundled dev builds and non-macOS platforms toast that Quick Look is
-unavailable and keep Reveal and Open.
+unavailable; you can still use Reveal and Open.
 
 ## Finder and Spotlight: two read-only extensions
 
@@ -160,8 +169,9 @@ runtime behind the same `dlopen` pattern as the other native shims. Settings →
 **Finder integration** shows the live domain status and offers **Enable Finder
 browsing**, **Disable Finder browsing**, and **Refresh**, with idempotent,
 five-second-bounded add and remove calls. Registering the
-`com.limnium.Limnium.FileProvider` domain is what lets a signed, notarized
-Limnium.app surface snapshots in Finder through the read-only extension. The
+`com.limnium.Limnium.FileProvider` domain is what lets you browse snapshots in
+Finder through the read-only extension when a signed, notarized Limnium.app is
+installed. The
 packaging script builds and signs the dylib, `release-preflight.sh` checks it is
 present, universal, and FileProvider-linked, `Limnium --self-test` checks its
 presence, and CI compiles the shim.
@@ -180,13 +190,14 @@ and dates, and builds a bounded `textContent` from the metadata block plus
 512 KiB / 20,000-row cap with a fixed truncation marker. It never opens slab
 files or file payloads, never mutates, and never spawns subprocesses; non-snapshot
 URLs are left untouched. `release-preflight.sh` and `Limnium --self-test` validate
-the appex and the exported UTI, and CI compiles it with clang. Indexing only
-applies where Spotlight indexes the vault — hidden directories such as
-`~/.limnium` are not indexed.
+the appex and the exported UTI, and CI compiles it with clang. Spotlight
+indexes your vault only where Spotlight indexes the directory — hidden
+directories such as `~/.limnium` are not indexed.
 
 ## Packages, and what a signed release still waits on
 
-The release workflow attaches artifacts for all three platforms:
+The release workflow attaches artifacts you can download for all three
+platforms:
 
 - **macOS 14+**: the universal `Limnium.app` DMG through the signing,
   notarization, and stapling pipeline, with a preflight audit, `SHA256SUMS`, an
@@ -210,10 +221,24 @@ Interface catalogs cover 11 locales for the app, the CLI, and the site.
 
 The honest boundary is unchanged and worth repeating: a signed, notarized release
 needs owner-provided Developer ID, notary, and Sparkle secrets, so the 0.1.0 DMG
-is ad-hoc signed and the download page points at the releases page rather than
-inventing a version. What 0.1.0 shipped, and how to verify it, is in
+is ad-hoc signed and the download page points you at the releases page rather
+than inventing a version. What 0.1.0 shipped, and how to verify it, is in
 [Limnium 0.1.0: recovery kits, bootable media, WORM holds and a signed catalog
 anchor](/blog/2026-12-28-limnium-0-1-0-recovery-integrity/).
+
+## Limitations
+
+- macOS Developer ID signing and notarization wait on owner-provided secrets;
+  until they are configured, Gatekeeper needs right-click to Open on first
+  launch.
+- Linux and Windows artifacts are unsigned by a platform certificate; their
+  integrity record is `SHA256SUMS` plus GitHub Actions build provenance.
+- Live OS banners, menu clicks, Quick Look panels, Finder domains, and real
+  Spotlight indexing remain manual checklist items rather than automated tests.
+- Linux needs the documented runtime libraries; the optional `.deb`, `.rpm`,
+  AppImage, and WiX MSI are built only when their tools are available.
+- Spotlight indexes only where Spotlight indexes the vault, and hidden
+  directories such as `~/.limnium` are not indexed.
 
 ## The posts folded into this page
 

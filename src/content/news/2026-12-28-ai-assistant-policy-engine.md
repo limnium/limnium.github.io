@@ -3,6 +3,7 @@ title: "The AI assistant and the policy engine: streaming, history, tools and gu
 description: "Limnium's opt-in AI assistant went from one bounded prompt to streaming answers, an eight-turn history and a capped read-only tool loop, drivable through daemon IPC and the desktop app — every step advisory under the Trust law. The same stretch completed the policy engine: an enforced free-space floor, dedup-aware reclamation in the what-if projection, day-scoped bandwidth windows with per-window rates, a separate anomaly cadence, and desktop legal-hold management."
 author: "Limnium"
 date: 2026-12-28
+publishedAt: "2026-12-28T05:37:08+08:00"
 subjects:
   - Limnium
   - AI
